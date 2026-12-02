@@ -1190,10 +1190,12 @@ tr.fila-arrastrable{ cursor:default; }
   font-size:13px; color:var(--navy-900);
   width:68px; text-align:right; flex-shrink:0;
 }
+/* v2.8.3: más grande y fácil de tocar (antes 22 px con letra de 12) */
 .ticket-row .ti-remove{
-  width:22px; height:22px; border-radius:5px; border:none;
+  width:34px; height:34px; border-radius:8px; border:none;
   background:none; color:var(--slate-400); cursor:pointer;
-  font-size:12px; flex-shrink:0; touch-action:manipulation;
+  font-size:16px; line-height:1; flex-shrink:0; touch-action:manipulation;
+  display:inline-flex; align-items:center; justify-content:center;
 }
 .ticket-row .ti-remove:hover{ color:var(--red-500); background:var(--red-50); }
 
@@ -1288,7 +1290,8 @@ tr.fila-arrastrable{ cursor:default; }
   cursor:pointer; transition:.15s; touch-action:manipulation;
 }
 .discount-mode-btn:hover{ border-color:var(--slate-300); }
-.discount-mode-btn.active[data-modo="DESCUENTO"]{ background:var(--red-500); border-color:var(--red-500); color:#fff; }
+/* v2.8.3: elegir "Descuento" no es una acción peligrosa: azul oscuro, no rojo */
+.discount-mode-btn.active[data-modo="DESCUENTO"]{ background:var(--navy-900); border-color:var(--navy-900); color:#fff; }
 .discount-mode-btn.active[data-modo="RECARGO"]{ background:var(--green-600); border-color:var(--green-600); color:#fff; }
 .discount-mode-btn.active[data-modo="NO"]{ background:var(--green-600); border-color:var(--green-600); color:#fff; }
 .discount-mode-btn.active[data-modo="SI"]{ background:var(--navy-900); border-color:var(--navy-900); color:#fff; }
@@ -2856,3 +2859,31 @@ a[data-target="pedidos"]{ position:relative; }
 .pedido-pago-online { display:inline-block; font-size:11.5px; font-weight:600; padding:2px 8px; border-radius:999px; }
 .pedido-pago-online.pagado { background:#dcfce7; color:#166534; }
 .pedido-pago-online.pendiente { background:#fef3c7; color:#92400e; }
+
+/* ===================== v2.8.3 ===================== */
+/* Botones del ticket con texto debajo del dibujo */
+.pos-action-btn.pos-btn-con-texto{
+  flex-direction:column; gap:1px; width:auto; min-width:54px;
+  padding:6px 7px; line-height:1.05;
+}
+.pos-action-btn .pos-action-lbl{ font-size:10px; font-weight:700; letter-spacing:.01em; }
+
+/* Pago dividido */
+.mfv-mixto-grid{
+  display:grid; grid-template-columns:auto 1fr; gap:6px 10px; align-items:center;
+}
+.mfv-mixto-grid label{ font-size:13px; font-weight:600; color:var(--slate-600); margin:0; }
+.mfv-mixto-resto{ margin-top:8px; font-size:13px; font-weight:700; color:var(--orange-600, #c2410c); }
+.mfv-mixto-resto.ok{ color:var(--green-600, #16a34a); }
+.mfv-mixto-resto.error{ color:var(--red-500, #ef4444); }
+
+/* Marca del negocio en el menú lateral */
+.sidebar-brand-logo-img{ width:100%; height:100%; object-fit:contain; border-radius:inherit; background:#fff; }
+.sidebar-brand-texto{ display:flex; flex-direction:column; min-width:0; }
+.sidebar-brand-negocio{ font-weight:700; font-size:14px; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+.sidebar-brand .label{ min-width:0; }
+#sidebarLabelTexto{ display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:150px; }
+.sidebar-brand .mark.con-logo{ background:#fff; padding:3px; overflow:hidden; }
+/* v2.8.3: con "Dividir" son 4 (o 5 en depósito) — todos en una fila */
+#mfvPayMethods{ grid-template-columns:repeat(auto-fit, minmax(64px, 1fr)); }

@@ -18,7 +18,7 @@
   }catch(err){}
 })();
 </script>
-<link rel="stylesheet" href="admin.css?v=9">
+<link rel="stylesheet" href="admin.css?v=10">
 <link rel="stylesheet" href="estilos/capa-oscura.css">
 <link rel="stylesheet" href="estilos/estilos.css">
 </head>
@@ -382,12 +382,12 @@
       </div>
       <div class="ps-divider"></div>
       <div>
-        <div class="ps-label">Ticket Promedio</div>
+        <div class="ps-label" title="Lo vendido en el mostrador este mes dividido por la cantidad de ventas del mes">Ticket Promedio (mes)</div>
         <div class="ps-value" id="posTicketPromBanner">$0</div>
       </div>
       <div class="ps-divider"></div>
       <div>
-        <div class="ps-label">Total Pedidos</div>
+        <div class="ps-label" title="Cantidad de ventas de mostrador de hoy (sin anuladas)">Ventas hoy (cant.)</div>
         <div class="ps-value" id="posTotalPedBanner">0</div>
       </div>
       <div style="margin-left:auto;">
@@ -1124,11 +1124,12 @@
           <!-- 4 botones compactos en fila -->
           <div class="pos-action-bar">
             <button class="pos-action-btn pos-btn-finalize" id="btnFinalizarVenta" onclick="abrirModalFinalizarVenta()">Finalizar <kbd>F2</kbd></button>
-            <button class="pos-action-btn pos-btn-print"   id="btnImprimirTicket" onclick="imprimirTicketThermal()" title="Imprimir" disabled>🖨️</button>
-            <button class="pos-action-btn pos-btn-pedido"  id="btnGenerarPedido"  onclick="abrirModalPedidoAdmin()" title="Pedido">📦</button>
-            <button class="pos-action-btn pos-btn-cotizar" id="btnCotizarPOS" data-solo-deposito style="display:none;" onclick="abrirCotizacionDesdePOS()" title="Cotización (A4)">📝</button>
-            <button class="pos-action-btn pos-btn-traspaso" id="btnTraspasoPOS" data-solo-deposito style="display:none;" onclick="traspasoDesdePOS()" title="Mandar al local (traspaso)">🚚</button>
-            <button class="pos-action-btn pos-btn-clear"   id="btnVaciarTicket"   onclick="vaciarTicketPOS()"       title="Vaciar">🗑️</button>
+            <!-- v2.8.3: cada botón dice qué hace (antes era solo el dibujo) -->
+            <button class="pos-action-btn pos-btn-print pos-btn-con-texto"   id="btnImprimirTicket" onclick="imprimirTicketThermal()" title="Imprimir el ticket sin cobrar (presupuesto)" aria-label="Imprimir el ticket sin cobrar" disabled><span aria-hidden="true">🖨️</span><span class="pos-action-lbl">Imprimir</span></button>
+            <button class="pos-action-btn pos-btn-pedido pos-btn-con-texto"  id="btnGenerarPedido"  onclick="abrirModalPedidoAdmin()" title="Guardar como pedido: no cobra y aparta el stock" aria-label="Guardar como pedido"><span aria-hidden="true">📦</span><span class="pos-action-lbl">Pedido</span></button>
+            <button class="pos-action-btn pos-btn-cotizar pos-btn-con-texto" id="btnCotizarPOS" data-solo-deposito style="display:none;" onclick="abrirCotizacionDesdePOS()" title="Cotización (A4)" aria-label="Cotización"><span aria-hidden="true">📝</span><span class="pos-action-lbl">Cotizar</span></button>
+            <button class="pos-action-btn pos-btn-traspaso pos-btn-con-texto" id="btnTraspasoPOS" data-solo-deposito style="display:none;" onclick="traspasoDesdePOS()" title="Mandar al local (traspaso)" aria-label="Traspaso al local"><span aria-hidden="true">🚚</span><span class="pos-action-lbl">Traspaso</span></button>
+            <button class="pos-action-btn pos-btn-clear pos-btn-con-texto"   id="btnVaciarTicket"   onclick="vaciarTicketPOS()"       title="Vaciar el ticket" aria-label="Vaciar el ticket"><span aria-hidden="true">🗑️</span><span class="pos-action-lbl">Vaciar</span></button>
           </div>
         </div>
       </div>
@@ -1213,6 +1214,7 @@
             <option value="EFECTIVO">Efectivo</option>
             <option value="TRANSFERENCIA">Transferencia</option>
             <option value="TARJETA">Tarjeta</option>
+            <option value="MIXTO">Dividido</option>
           </select>
         </div>
         <div>
@@ -1503,12 +1505,13 @@
 
     <!-- ===== Pestaña VENTAS ===== -->
     <div class="rep-pane active" id="repPane-ventas">
-      <!-- Resumen general fijo (no usa el filtro de fecha, es histórico/del mes) -->
+      <!-- Resumen general fijo (no usa el filtro de fecha: es del mes en curso,
+           salvo "Pedidos recibidos", que es desde el inicio) — v2.8.3 -->
       <div class="card p-3 mb-3">
         <div class="row g-3">
-          <div class="col-6 col-md-4"><div class="card p-3 metric-card"><h6>Ventas Totales</h6><h2 id="ventasTotales">$0</h2></div></div>
-          <div class="col-6 col-md-4"><div class="card p-3 metric-card"><h6>Total Pedidos</h6><h2 id="totalPedidos">0</h2></div></div>
-          <div class="col-6 col-md-4"><div class="card p-3 metric-card"><h6>Ticket Promedio</h6><h2 id="ticketPromedio">$0</h2></div></div>
+          <div class="col-6 col-md-4"><div class="card p-3 metric-card"><h6>Ventas del mes</h6><h2 id="ventasTotales">$0</h2></div></div>
+          <div class="col-6 col-md-4"><div class="card p-3 metric-card"><h6 title="Cantidad de pedidos recibidos desde que se usa el sistema">Pedidos recibidos (cant.)</h6><h2 id="totalPedidos">0</h2></div></div>
+          <div class="col-6 col-md-4"><div class="card p-3 metric-card"><h6 title="Ventas del mes (mostrador + pedidos cobrados) dividido por la cantidad de ventas del mes">Ticket promedio del mes</h6><h2 id="ticketPromedio">$0</h2></div></div>
         </div>
       </div>
 
@@ -4785,7 +4788,22 @@
           <button class="pay-method-btn"        data-val="TRANSFERENCIA" onclick="mfvElegirPago(this,'TRANSFERENCIA')">Transfer.</button>
           <button class="pay-method-btn"        data-val="TARJETA"       onclick="mfvElegirPago(this,'TARJETA')">       Tarjeta</button>
           <button class="pay-method-btn"        data-val="DOLARES" data-solo-deposito style="display:none;" onclick="mfvElegirPago(this,'DOLARES')">Dólares</button>
+          <button class="pay-method-btn"        data-val="MIXTO" title="Parte en efectivo, parte con transferencia o tarjeta" onclick="mfvElegirPago(this,'MIXTO')">Dividir</button>
         </div>
+      </div>
+
+      <!-- Pago dividido (v2.8.3): cuánto entra por cada forma de pago -->
+      <div id="mfvMixtoWrap" style="display:none;">
+        <div class="mfv-label">¿Cuánto paga con cada una?</div>
+        <div class="mfv-mixto-grid">
+          <label for="mfvMixtoEfectivo">Efectivo</label>
+          <input type="number" id="mfvMixtoEfectivo" class="recibido-input" min="0" placeholder="0" oninput="mfvActualizarMixto(this)" onfocus="mfvProponerRestoMixto(this)">
+          <label for="mfvMixtoTransferencia">Transferencia</label>
+          <input type="number" id="mfvMixtoTransferencia" class="recibido-input" min="0" placeholder="0" oninput="mfvActualizarMixto(this)" onfocus="mfvProponerRestoMixto(this)">
+          <label for="mfvMixtoTarjeta">Tarjeta</label>
+          <input type="number" id="mfvMixtoTarjeta" class="recibido-input" min="0" placeholder="0" oninput="mfvActualizarMixto(this)" onfocus="mfvProponerRestoMixto(this)">
+        </div>
+        <div id="mfvMixtoResto" class="mfv-mixto-resto">Falta asignar: —</div>
       </div>
 
       <!-- Depósito: cobro en dólares (si no alcanza, el resto en pesos; si sobra, vuelto en pesos) -->
@@ -4966,7 +4984,7 @@
 <script src="temporadas.js"></script>
 <script src="informe-errores.js"></script>
 <script src="veek-auth.js"></script>
-<script src="admin.js"></script>
+<script src="admin.js?v=2.8.3"></script>
 <script src="deposito.js"></script>
 <script src="deposito-docs.js"></script>
 <script src="deposito-ficha.js"></script>

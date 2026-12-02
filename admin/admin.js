@@ -851,13 +851,70 @@ const SIDEBAR_BRAND_DEFAULT = {
 };
 
 /** Applies the saved letter/name to the sidebar in the DOM — runs on every page load, not just inside Configuración */
-function aplicarSidebarBrand(cfg) {
-  const markEl  = document.getElementById("sidebarMark");
-  const textoEl = document.getElementById("sidebarLabelTexto");
+/* v2.8.3: si no se configuró letra/nombre propios, el panel usa el nombre del
+   negocio y su logo (si tiene uno propio), en vez de quedar un cuadrado vacío.
+   Se guarda en localStorage para que aparezca al instante (y en el login). */
+const CLAVE_MARCA_PANEL = "veekpos_marca_panel_v1";
 
-  if (markEl)  markEl.textContent  = (cfg.sidebarMark  || SIDEBAR_BRAND_DEFAULT.sidebarMark).toUpperCase();
-  if (textoEl) textoEl.textContent = (cfg.sidebarTexto || SIDEBAR_BRAND_DEFAULT.sidebarTexto).toUpperCase();
+function _urlLogoNegocio(cfg) {
+  const icono = String((cfg && cfg.iconoUrl) || "").trim();
+  if (!icono || icono === "icon-512.png" || icono === "icon-192.png") return ""; // ícono genérico: mejor la inicial
+  if (/^(https?:|data:)/i.test(icono)) return icono;
+  const base = String((cfg && cfg.urlCatalogo) || "").trim().replace(/\/+$/, "");
+  if (base) return base + "/" + icono.replace(/^\/+/, "");
+  if (/^https?:$/i.test(location.protocol)) return "../" + icono.replace(/^\/+/, "");
+  return "";
 }
+
+function marcaPanelDesdeConfig(cfg) {
+  cfg = cfg || {};
+  const nombre = String(cfg.sidebarTexto || cfg.nombre || "").trim();
+  const letra  = String(cfg.sidebarMark || "").trim() || (nombre ? nombre.charAt(0) : "");
+  return {
+    nombre,
+    letra: letra.toUpperCase(),
+    logo: cfg.sidebarMark ? "" : _urlLogoNegocio(cfg) // si eligió letra a mano, se respeta
+  };
+}
+
+function pintarMarcaPanel(markEl, textoEl, marca) {
+  if (!marca) return;
+  if (textoEl && marca.nombre) {
+    textoEl.textContent = marca.nombre.toUpperCase();
+    textoEl.title = marca.nombre;
+  }
+  if (!markEl) return;
+  markEl.textContent = marca.letra || "";
+  if (marca.logo) {
+    const img = document.createElement("img");
+    img.className = "sidebar-brand-logo-img";
+    img.alt = "";
+    img.onload = () => { markEl.textContent = ""; markEl.appendChild(img); markEl.classList.add("con-logo"); };
+    img.onerror = () => { markEl.classList.remove("con-logo"); };
+    img.src = marca.logo;
+  } else {
+    markEl.classList.remove("con-logo");
+  }
+}
+
+function aplicarSidebarBrand(cfg) {
+  const marca = marcaPanelDesdeConfig(cfg);
+  pintarMarcaPanel(document.getElementById("sidebarMark"), document.getElementById("sidebarLabelTexto"), marca);
+  if (marca.nombre) {
+    try { localStorage.setItem(CLAVE_MARCA_PANEL, JSON.stringify(marca)); } catch (e) {}
+  }
+}
+
+/* Pinta al instante la última marca conocida, antes de que conteste el backend */
+(function marcaPanelCacheada() {
+  try {
+    const marca = JSON.parse(localStorage.getItem(CLAVE_MARCA_PANEL) || "null");
+    if (!marca) return;
+    const aplicar = () => pintarMarcaPanel(document.getElementById("sidebarMark"), document.getElementById("sidebarLabelTexto"), marca);
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", aplicar, { once: true });
+    else aplicar();
+  } catch (e) {}
+})();
 
 /** Loads the saved letter/name into the "Apariencia del panel admin" form */
 function cargarSidebarForm(cfg) {
@@ -2014,17 +2071,22 @@ async function cargarMetricas() {
     actualizarElemento("ventasPedidosMes", "$" + pedMes.toLocaleString("es-AR"));
     actualizarElemento("posVentasHoyBanner",  "$" + posHoy.toLocaleString("es-AR"));
     actualizarElemento("posVentasMesBanner",  "$" + posMes.toLocaleString("es-AR"));
-    actualizarElemento("posTicketPromBanner", tp);
-    actualizarElemento("posTotalPedBanner",   data.totalVentasPOS || 0);
+    // v2.8.3: el banner es del mostrador: su ticket promedio es solo POS del
+    // mes, y el último número es la cantidad de ventas de hoy (antes decía
+    // "Total pedidos" y mostraba la cantidad histórica de ventas POS).
+    const cantPOSMes = Number(data.cantidadVentasPOSMes || 0);
+    actualizarElemento("posTicketPromBanner", "$" + Math.round(cantPOSMes > 0 ? posMes / cantPOSMes : 0).toLocaleString("es-AR"));
+    actualizarElemento("posTotalPedBanner",   Number(data.cantidadVentasPOSHoy || 0).toLocaleString("es-AR"));
   }
 
-  // Mostrar caché inmediatamente si existe
+  // Mostrar caché inmediatamente si existe (v2.8.3: con la hora real de
+  // esos datos, no "En vivo")
   try {
     const raw = localStorage.getItem(CACHE_KEY);
     if (raw) {
       const { ts, data } = JSON.parse(raw);
       aplicarMetricas(data);
-      marcarActualizacionEnVivo();
+      marcarActualizacionEnVivo(false, ts);
       if (Date.now() - ts < CACHE_TTL) return; // fresco — no recargar
     }
   } catch(e) {}
@@ -2043,17 +2105,21 @@ async function cargarMetricas() {
 }
 
 /** Updates the "live" badge on the dashboard so users can see the data is fresh */
-function marcarActualizacionEnVivo(fallo) {
+function marcarActualizacionEnVivo(fallo, desdeCacheTs) {
   const badge = document.getElementById("posLiveBadge");
   if (!badge) return;
-  const hora = new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  const hora = new Date(desdeCacheTs || Date.now()).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
   if (fallo) {
     badge.classList.add("ps-badge-error");
-    badge.innerHTML = `⚠️ Sin conexión`;
+    // v2.8.3: se aclara de cuándo son los números que quedaron en pantalla
+    badge.innerHTML = `⚠️ Sin conexión` + (badge.dataset.ultimaHora ? ` · datos de las ${badge.dataset.ultimaHora}` : "");
     return;
   }
   badge.classList.remove("ps-badge-error");
-  badge.innerHTML = `En vivo · ${hora}`;
+  badge.dataset.ultimaHora = hora;
+  // "En vivo" solo cuando los números recién llegaron del servidor; si son
+  // los guardados en esta computadora, se muestra su hora (v2.8.3)
+  badge.innerHTML = desdeCacheTs ? `Actualizado · ${hora}` : `En vivo · ${hora}`;
   badge.classList.remove("pulse");
   void badge.offsetWidth;
   badge.classList.add("pulse");
@@ -2777,9 +2843,13 @@ function mostrarSeccion(id) {
   if (id === "cierreCaja") {
     const selector = document.getElementById("ccFechaSelector");
     if (selector && !selector.value) {
-      const ayer = new Date();
-      ayer.setDate(ayer.getDate() - 1);
-      selector.value = _fechaISOEnZona(ayer);
+      // v2.8.3: abre en HOY (antes en ayer: al cerrar la caja a la noche se
+      // veía $0 y había que cambiar la fecha). De madrugada (antes de las 6)
+      // se sigue abriendo en el día anterior, para los turnos que pasan la
+      // medianoche.
+      const fecha = new Date();
+      if (fecha.getHours() < 6) fecha.setDate(fecha.getDate() - 1);
+      selector.value = _fechaISOEnZona(fecha);
     }
     cargarResumenCierreCaja(selector ? selector.value : null);
   }
@@ -3089,7 +3159,8 @@ async function registrarVentaCobrada(venta) {
           carrito: venta.carrito,
           clienteVentaId: venta.clienteVentaId,
           montoUsd: venta.montoUsd || "",
-          tipoCambio: venta.tipoCambio || ""
+          tipoCambio: venta.tipoCambio || "",
+          pagosMixtos: venta.pagosMixtos || ""
         })
       },
       { timeoutMs: 15000 } // mutación: sin reintento automático propio (lo maneja la cola)
@@ -3161,7 +3232,8 @@ async function sincronizarVentasPendientes(manual) {
             carrito: venta.carrito,
             clienteVentaId: venta.clienteVentaId,
             montoUsd: venta.montoUsd || "",
-            tipoCambio: venta.tipoCambio || ""
+            tipoCambio: venta.tipoCambio || "",
+            pagosMixtos: venta.pagosMixtos || ""
           })
         },
         { timeoutMs: 15000 }
@@ -3910,6 +3982,36 @@ async function abrirDetallePedido(pedidoId) {
     cerrarModalDetallePedido();
   }
 }
+
+/* v2.8.3: Esc cierra los modales de consulta (detalle de pedido, cliente, boletas…).
+   Solo los que no pierden datos: los formularios siguen cerrándose con su botón.
+   Si hay un modal de confirmación abierto encima, no se toca nada. */
+const MODALES_CIERRE_CON_ESC = [
+  ["historialProductosModalBackdrop", () => cerrarHistorialProductos()],
+  ["papeleraProductosModalBackdrop",  () => cerrarPapeleraProductos()],
+  ["pedidoDetalleModalBackdrop", () => {
+    if (_carritoEdicionPedido) { toast("Guardá o descartá los cambios del pedido antes de cerrar", "info"); return; }
+    cerrarModalDetallePedido();
+  }],
+  ["detalleClienteModalBackdrop",    () => cerrarModalDetalleCliente()],
+  ["detalleBoletaModalBackdrop",     () => cerrarModalDetalleBoleta()],
+  ["boletasProveedorModalBackdrop",  () => cerrarModalBoletasProveedor()],
+  ["cuponRepModalBackdrop",          () => cerrarReporteCupon()]
+];
+
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || e.defaultPrevented) return;
+  const confirmGen = document.getElementById("modalConfirmGenericoBackdrop");
+  if (confirmGen && confirmGen.classList.contains("show")) return;
+  for (const [id, cerrar] of MODALES_CIERRE_CON_ESC) {
+    const el = document.getElementById(id);
+    if (el && el.classList.contains("show")) {
+      e.preventDefault();
+      try { cerrar(); } catch (err) { console.warn("No se pudo cerrar el modal con Esc:", err); }
+      return;
+    }
+  }
+});
 
 function cerrarModalDetallePedido() {
   document.getElementById("pedidoDetalleModalBackdrop").classList.remove("show");
@@ -9491,6 +9593,10 @@ function abrirModalFinalizarVenta() {
   mfvActualizarVisibilidadQR();
   verificarMpDisponibleParaModal();
 
+  // Pago dividido: vacío cada vez que se abre
+  MFV_PARTES_MIXTO.forEach(([, id]) => { const el = document.getElementById(id); if (el) el.value = ""; });
+  if (mfvFormaPago === "MIXTO") mfvActualizarMixto();
+
   // Recibido
   document.getElementById("mfvRecibido").value = "";
   document.getElementById("mfvCambio").textContent = "—";
@@ -9525,6 +9631,7 @@ function mfvElegirPago(btn, valor) {
   mfvActualizarVisibilidadQR();
   if (valor === "EFECTIVO") setTimeout(() => document.getElementById("mfvRecibido").focus(), 50);
   if (valor === "DOLARES") setTimeout(() => { const el = document.getElementById("mfvUsdRecibido"); if (el) { el.focus(); el.select(); } }, 50);
+  if (valor === "MIXTO") setTimeout(() => { const el = document.getElementById("mfvMixtoEfectivo"); if (el) el.focus(); }, 50);
 }
 
 /** Consulta (una sola vez por apertura del modal) si Mercado Pago está configurado y usable, sin bloquear la apertura del modal */
@@ -9577,9 +9684,68 @@ function mfvElegirGenerarQR(valor) {
   mfvActualizarVisibilidadQR();
 }
 
+/* ---- Pago dividido (v2.8.3) ---- */
+const MFV_PARTES_MIXTO = [["EFECTIVO", "mfvMixtoEfectivo", "Efectivo"], ["TRANSFERENCIA", "mfvMixtoTransferencia", "Transferencia"], ["TARJETA", "mfvMixtoTarjeta", "Tarjeta"]];
+
+function _mfvTotalActual() {
+  const subtotal = ticketPOS.reduce((acc, item) => acc + (item.PRECIO * item.cantidad), 0);
+  const val = Number(document.getElementById("mfvDescuentoValor")?.value) || 0;
+  let monto = mfvTipoDescuento === "PORCENTAJE" ? subtotal * val / 100 : val;
+  monto = Math.max(0, monto);
+  return mfvModoDescuento === "RECARGO" ? subtotal + monto : subtotal - Math.min(monto, subtotal);
+}
+
+/** Partes cargadas: [{ forma, monto }] (solo las mayores a 0) */
+function mfvLeerPartesMixto() {
+  return MFV_PARTES_MIXTO
+    .map(([forma, id]) => ({ forma, monto: Math.round((Number(document.getElementById(id)?.value) || 0) * 100) / 100 }))
+    .filter(p => p.monto > 0);
+}
+
+/**
+ * Al escribir un monto, si queda UNA sola forma sin completar, se le pone
+ * lo que falta (lo más común: "5.000 en efectivo y el resto con tarjeta").
+ */
+/** Al entrar a una forma de pago vacía, propone lo que falta (queda seleccionado: si escribís, se reemplaza) */
+function mfvProponerRestoMixto(input) {
+  if (!input || input.value) return;
+  const total = _mfvTotalActual();
+  const cargado = mfvLeerPartesMixto().reduce((a, p) => a + p.monto, 0);
+  const resto = Math.round((total - cargado) * 100) / 100;
+  if (cargado > 0 && resto > 0) {
+    input.value = resto;
+    try { input.select(); } catch (e) {}
+    mfvActualizarMixto(input);
+  }
+}
+
+function mfvActualizarMixto(origen) {
+  const total = _mfvTotalActual();
+  const suma = mfvLeerPartesMixto().reduce((a, p) => a + p.monto, 0);
+  const dif = Math.round((total - suma) * 100) / 100;
+  const el = document.getElementById("mfvMixtoResto");
+  if (!el) return;
+  el.classList.toggle("ok", dif === 0 && suma > 0);
+  el.classList.toggle("error", dif < 0);
+  el.textContent = dif === 0 ? (suma > 0 ? "✓ Cubre el total" : "Falta asignar: —")
+    : dif > 0 ? `Falta asignar: $${dif.toLocaleString("es-AR")}`
+    : `Se pasa por $${Math.abs(dif).toLocaleString("es-AR")}`;
+}
+
+/** Texto para el ticket y las observaciones: "Efectivo $5.000 + Tarjeta $4.900" */
+function textoPagoMixto(partes) {
+  return (partes || []).map(p => {
+    const def = MFV_PARTES_MIXTO.find(x => x[0] === p.forma);
+    return (def ? def[2] : p.forma) + " $" + Number(p.monto).toLocaleString("es-AR");
+  }).join(" + ");
+}
+
 function mfvMostrarRecibido() {
   const wrap = document.getElementById("mfvRecibidoWrap");
   if (wrap) wrap.style.display = mfvFormaPago === "EFECTIVO" ? "block" : "none";
+  const mixto = document.getElementById("mfvMixtoWrap");
+  if (mixto) mixto.style.display = mfvFormaPago === "MIXTO" ? "block" : "none";
+  if (mfvFormaPago === "MIXTO") mfvActualizarMixto();
   const usd = document.getElementById("mfvUsdWrap");
   if (usd) usd.style.display = mfvFormaPago === "DOLARES" ? "block" : "none";
   if (mfvFormaPago === "DOLARES" && typeof depMfvPreparar === "function") depMfvPreparar();
@@ -9636,6 +9802,7 @@ function mfvActualizarDescuento() {
     info.style.display = "none";
   }
   if (mfvFormaPago === "EFECTIVO") mfvCalcularCambio();
+  if (mfvFormaPago === "MIXTO") mfvActualizarMixto();
   if (mfvFormaPago === "DOLARES" && typeof depMfvActualizar === "function") depMfvActualizar();
 }
 
@@ -9680,6 +9847,21 @@ async function confirmarFinalizarVenta() {
     const subtotalUsd = ticketPOS.reduce((acc, item) => acc + (item.PRECIO * item.cantidad), 0);
     pagoUsd = typeof depMfvLeerPago === "function" ? depMfvLeerPago(calcularDescuentoPOS(subtotalUsd).total) : null;
     if (!pagoUsd || pagoUsd.error) { toast((pagoUsd && pagoUsd.error) || "Revisá el cobro en dólares", "error"); return; }
+  }
+
+  // Pago dividido (v2.8.3): las partes tienen que sumar justo el total
+  let pagosMixtos = null;
+  if (mfvFormaPago === "MIXTO") {
+    const partes = mfvLeerPartesMixto();
+    const subtotalMx = ticketPOS.reduce((acc, item) => acc + (item.PRECIO * item.cantidad), 0);
+    const totalMx = calcularDescuentoPOS(subtotalMx).total;
+    const suma = Math.round(partes.reduce((a, p) => a + p.monto, 0) * 100) / 100;
+    if (partes.length < 2) { toast("Para dividir el pago cargá al menos dos formas de pago", "error"); return; }
+    if (Math.abs(suma - totalMx) > 0.009) {
+      toast(suma < totalMx ? `Falta asignar $${(totalMx - suma).toLocaleString("es-AR")}` : `Las partes se pasan del total por $${(suma - totalMx).toLocaleString("es-AR")}`, "error");
+      return;
+    }
+    pagosMixtos = partes;
   }
 
   const btnPago = document.querySelector(`#mfvPayMethods .pay-method-btn[data-val="${mfvFormaPago}"]`);
@@ -9742,7 +9924,7 @@ async function confirmarFinalizarVenta() {
     total, subtotal,
     descuento: montoDescuento,
     descuentoEtiqueta: etiquetaDescuento,
-    formaPago: formaPagoPOS,
+    formaPago: pagosMixtos ? "Dividido: " + textoPagoMixto(pagosMixtos) : formaPagoPOS,
     fecha: fechaVenta,
     recibido: formaPagoPOS === "EFECTIVO" ? recibido : 0, // para "Recibido / Cambio" en el ticket
     pagoUsd: pagoUsd || null
@@ -9766,6 +9948,12 @@ async function confirmarFinalizarVenta() {
     ventaParaGuardar.tipoCambio = pagoUsd.tipoCambio;
     const obsUsd = depTextoPagoUsd(pagoUsd);
     ventaParaGuardar.observaciones = ventaParaGuardar.observaciones ? ventaParaGuardar.observaciones + " · " + obsUsd : obsUsd;
+  }
+  if (pagosMixtos) {
+    // El cierre de caja suma cada parte en su columna (efectivo, transferencia, tarjeta)
+    ventaParaGuardar.pagosMixtos = pagosMixtos;
+    const obsMx = "Pago dividido: " + textoPagoMixto(pagosMixtos);
+    ventaParaGuardar.observaciones = ventaParaGuardar.observaciones ? ventaParaGuardar.observaciones + " · " + obsMx : obsMx;
   }
   // v2.8.1: si el programa se corta entre vaciar el ticket y terminar de
   // registrar, al volver a abrir se termina de registrar sola (mismo
@@ -12216,7 +12404,7 @@ function _aplicarReporteVentas(data, tbody, resumenWrap) {
   const r = data.resumen || {};
   resumenWrap.innerHTML = `
     <div class="col-6 col-md-3"><div class="card p-2 text-center"><div class="text-muted" style="font-size:11.5px;">Total POS</div><div class="money fw-bold">$${Number(r.totalPOS || 0).toLocaleString("es-AR")}</div></div></div>
-    <div class="col-6 col-md-3"><div class="card p-2 text-center"><div class="text-muted" style="font-size:11.5px;">Total Pedidos</div><div class="money fw-bold">$${Number(r.totalPedidos || 0).toLocaleString("es-AR")}</div></div></div>
+    <div class="col-6 col-md-3"><div class="card p-2 text-center"><div class="text-muted" style="font-size:11.5px;">Cobrado en pedidos</div><div class="money fw-bold">$${Number(r.totalPedidos || 0).toLocaleString("es-AR")}</div></div></div>
     <div class="col-6 col-md-3"><div class="card p-2 text-center"><div class="text-muted" style="font-size:11.5px;">Total general</div><div class="money fw-bold">$${Number(r.totalGeneral || 0).toLocaleString("es-AR")}</div></div></div>
     <div class="col-6 col-md-3"><div class="card p-2 text-center"><div class="text-muted" style="font-size:11.5px;">Ticket promedio</div><div class="money fw-bold">$${Number(r.ticketPromedio || 0).toLocaleString("es-AR")}</div></div></div>`;
 
