@@ -677,7 +677,7 @@ function programarGuardado(codigo, nuevoStock){
     const estadoEl = document.getElementById("estado-" + codigo);
     if(estadoEl){ estadoEl.textContent = "Guardando..."; estadoEl.classList.remove("error"); }
 
-    guardadoPendiente[codigo] = setTimeout(() => guardarStock(codigo, nuevoStock), 500);
+    guardadoPendiente[codigo] = setTimeout(() => { delete guardadoPendiente[codigo]; guardarStock(codigo, nuevoStock); }, 500);
 }
 
 async function guardarStock(codigo, nuevoStock){
@@ -687,6 +687,14 @@ async function guardarStock(codigo, nuevoStock){
     const tarjeta = document.getElementById("tarjeta-" + codigo);
     const estadoEl = document.getElementById("estado-" + codigo);
     if(tarjeta) tarjeta.classList.add("guardando");
+
+    // v2.8.1: se manda también el stock que esta pantalla tenía como base
+    // (STOCK_ANTERIOR) y el backend aplica solo la diferencia. Antes se
+    // mandaba el número absoluto y se borraban las ventas hechas mientras
+    // tanto. La base pasa al valor enviado ANTES de esperar la respuesta,
+    // así dos guardados seguidos no suman la misma diferencia dos veces.
+    const stockAnterior = Number(producto.STOCK) || 0;
+    producto.STOCK = nuevoStock;
 
     try{
         // actualizarProducto sobreescribe el producto entero — hay que
@@ -700,7 +708,10 @@ async function guardarStock(codigo, nuevoStock){
             CATEGORIA: producto.CATEGORIA || "",
             PRECIO: producto.PRECIO || 0,
             STOCK: nuevoStock,
+            STOCK_ANTERIOR: stockAnterior,
             IMAGEN: producto.IMAGEN || "",
+            COLOR: producto.COLOR || "",
+            IMAGENES: producto.IMAGENES || "",
             PUBLICADO: producto.PUBLICADO || "SI",
             DESTACADO: producto.DESTACADO || "NO",
             OFERTA: producto.OFERTA || "NO",
@@ -716,7 +727,16 @@ async function guardarStock(codigo, nuevoStock){
             throw new Error(data.message || "No se pudo guardar");
         }
 
-        producto.STOCK = nuevoStock;
+        // Stock real de la hoja (puede incluir ventas de otras cajas)
+        if(data.stockNuevo !== undefined && data.stockNuevo !== null){
+            const real = Number(data.stockNuevo) || 0;
+            const deriva = real - nuevoStock;
+            if(deriva !== 0){
+                producto.STOCK = (Number(producto.STOCK) || 0) + deriva;
+                const inp = document.getElementById("stock-" + codigo);
+                if(inp && !guardadoPendiente[codigo]){ inp.value = producto.STOCK; inp.className = claseStock(producto.STOCK); }
+            }
+        }
         if(estadoEl){ estadoEl.textContent = "✓ Guardado"; estadoEl.classList.remove("error"); }
         if(tarjeta){
             tarjeta.classList.add("recien-guardado");
@@ -725,6 +745,8 @@ async function guardarStock(codigo, nuevoStock){
         setTimeout(() => { if(estadoEl && estadoEl.textContent === "✓ Guardado") estadoEl.textContent = ""; }, 2000);
 
     }catch(error){
+        // No se aplicó: se vuelve a la base anterior (el reintento manda la diferencia completa)
+        producto.STOCK = (Number(producto.STOCK) || 0) - (nuevoStock - stockAnterior);
         console.error("Error guardando stock:", error);
         if(estadoEl){ estadoEl.textContent = "⚠️ No se guardó — reintentá"; estadoEl.classList.add("error"); }
         mostrarToast(`No se pudo actualizar el stock de "${producto.PRODUCTO}" — revisá la conexión`, "error");

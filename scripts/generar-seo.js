@@ -207,7 +207,12 @@ function pie() {
 }
 
 function barraSuperior() {
-    return `<div class="top"><div class="wrap" style="padding-top:0;padding-bottom:0"><a href="${esc(SITE_URL)}/">${esc(NEGOCIO)}</a></div></div>`;
+    // v2.8.1: el botón de arrepentimiento también arriba en fichas y categorías
+    // (quien llega desde Google Shopping entra directo acá: es su "primer acceso").
+    const arr = fs.existsSync(path.join(ROOT, "arrepentimiento", "index.html"))
+        ? `<a href="${esc(SITE_URL)}/arrepentimiento/" style="float:right;font-weight:600;font-size:14px">Botón de arrepentimiento</a>`
+        : "";
+    return `<div class="top"><div class="wrap" style="padding-top:0;padding-bottom:0">${arr}<a href="${esc(SITE_URL)}/">${esc(NEGOCIO)}</a></div></div>`;
 }
 
 function tarjetas(items, ancho) {

@@ -127,7 +127,7 @@ ${extraHead || ""}
 <style>${CSS}</style>
 </head>
 <body>
-<div class="top"><div class="wrap"><a href="${esc(SITE)}/">${esc(NEGOCIO)}</a></div></div>
+<div class="top"><div class="wrap">${POL.arrepentimiento && ruta !== "arrepentimiento" ? `<a href="${esc(SITE)}/arrepentimiento/" style="float:right;font-weight:600;font-size:14px">Botón de arrepentimiento</a>` : ""}<a href="${esc(SITE)}/">${esc(NEGOCIO)}</a></div></div>
 <main class="wrap">
 ${cuerpo}
 </main>
@@ -161,7 +161,7 @@ function htmlDevoluciones() {
     // 1) Cambios y devoluciones
     if (!POL.aceptaCambios && !POL.aceptaDevoluciones) {
         secciones.push(`<h2>Cambios y devoluciones</h2>
-<div class="destacado"><strong>No realizamos cambios ni devoluciones</strong>${d.activo ? ", salvo por productos con defecto de fábrica (ver abajo)" : ""}.</div>
+${!POL.arrepentimiento && !d.activo ? `<div class="destacado"><strong>No realizamos cambios ni devoluciones.</strong></div>` : `<div class="destacado"><strong>No realizamos cambios por talle, color o gusto.</strong> Sí aceptamos devoluciones ${POL.arrepentimiento ? `<strong>dentro de los 10 días corridos</strong> desde que recibís el pedido si compraste como consumidor final (<a href="#arrepentimiento">derecho de arrepentimiento</a>, con la devolución a nuestro cargo)` : ""}${POL.arrepentimiento && d.activo ? " y " : ""}${d.activo ? "por productos con defecto de fábrica (ver abajo)" : ""}.</div>`}
 <p>Te pedimos revisar bien tu pedido antes de confirmarlo: modelos, colores, medidas y cantidades.</p>`);
     } else {
         const que = POL.aceptaCambios && POL.aceptaDevoluciones ? "cambios y devoluciones" : POL.aceptaCambios ? "cambios" : "devoluciones";
@@ -205,7 +205,7 @@ ${POL.aceptaDevoluciones ? "<li><strong>Devolución:</strong> te reintegramos el
     secciones.push(`<p class="act">Esta política no limita los derechos que la Ley 24.240 de Defensa del Consumidor otorga a los consumidores finales.</p>`);
 
     const desc = !POL.aceptaCambios && !POL.aceptaDevoluciones
-        ? `${NEGOCIO} no realiza cambios ni devoluciones.` + (d.activo ? ` Productos con defecto de fábrica: avisá dentro de ${dias(d.plazoDias)} y ${d.compensacion === "cupon" ? "te damos un cupón por el valor equivalente" : d.compensacion === "reemplazo" ? "te lo reemplazamos" : "te reintegramos el importe"}.` : "")
+        ? `${NEGOCIO} no realiza cambios por gusto.` + (POL.arrepentimiento ? " Consumidores finales: devolución en 10 días corridos (arrepentimiento), a cargo de la tienda." : "") + (d.activo ? ` Productos con defecto de fábrica: avisá dentro de ${dias(d.plazoDias)} y ${d.compensacion === "cupon" ? "te damos un cupón por el valor equivalente" : d.compensacion === "reemplazo" ? "te lo reemplazamos" : "te reintegramos el importe"}.` : "")
         : `Cambios y devoluciones en ${NEGOCIO}: ${dias(POL.plazoCambiosDias)} desde la entrega. Condiciones, defectos de fábrica y derecho de arrepentimiento.`;
 
     const ld = {
@@ -235,25 +235,65 @@ ${secciones.join("\n\n")}`
 
 function htmlArrepentimiento() {
     const canal = WA ? "WhatsApp" : POL.email ? "correo" : "";
+    // v2.8.1: la solicitud se registra en el backend (hoja ARREPENTIMIENTOS)
+    // y el código lo da el servidor. Antes el código se armaba en el
+    // navegador y, si el cliente no tocaba "Enviar por WhatsApp", la tienda
+    // nunca se enteraba aunque el cliente ya tenía "su código".
+    const API = String(process.env.API_URL_ESCRITURA || CFG.crudo.apiUrl || "").trim();
     const script = `
 (function(){
-  var WA = ${JSON.stringify(WA || "")}, EMAIL = ${JSON.stringify(POL.email || "")}, NEG = ${JSON.stringify(NEGOCIO)};
-  var f = document.getElementById("form-arr"), res = document.getElementById("resultado");
+  var API = ${JSON.stringify(API)}, WA = ${JSON.stringify(WA || "")}, EMAIL = ${JSON.stringify(POL.email || "")}, NEG = ${JSON.stringify(NEGOCIO)};
+  var f = document.getElementById("form-arr"), res = document.getElementById("resultado"), btn = document.getElementById("arr-btn");
+  var v = function(id){ return (document.getElementById(id).value || "").trim(); };
+  var idSolicitud = "S" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  function textoMensaje(codigo){
+    return "SOLICITUD DE ARREPENTIMIENTO (revocación de compra)\\n" +
+      "Código: " + codigo + "\\nNombre: " + v("arr-nombre") + "\\nDNI: " + v("arr-dni") +
+      (v("arr-contacto") ? "\\nContacto: " + v("arr-contacto") : "") +
+      (v("arr-pedido") ? "\\nN° de pedido: " + v("arr-pedido") : "") +
+      (v("arr-fecha") ? "\\nFecha de recepción: " + v("arr-fecha") : "") +
+      (v("arr-obs") ? "\\nComentario: " + v("arr-obs") : "");
+  }
+  function linkContacto(codigo){
+    var t = textoMensaje(codigo);
+    if (WA) return "https://wa.me/" + WA + "?text=" + encodeURIComponent(t);
+    if (EMAIL) return "mailto:" + EMAIL + "?subject=" + encodeURIComponent("Arrepentimiento " + codigo + " - " + NEG) + "&body=" + encodeURIComponent(t);
+    return "";
+  }
+  function mostrar(codigo, registrada, fecha){
+    document.getElementById("arr-codigo").textContent = codigo;
+    document.getElementById("arr-ok").classList.toggle("oculto", !registrada);
+    document.getElementById("arr-pend").classList.toggle("oculto", registrada);
+    if (fecha) document.getElementById("arr-fecha-reg").textContent = fecha;
+    var a = document.getElementById("arr-enviar"), href = linkContacto(codigo);
+    if (href) { a.href = href; a.classList.remove("oculto"); } else a.classList.add("oculto");
+    f.classList.add("oculto"); res.classList.remove("oculto");
+    try { res.scrollIntoView({ block: "start" }); } catch (e) {}
+  }
   f.addEventListener("submit", function(ev){
     ev.preventDefault();
-    var d = new Date(), p = function(n){ return String(n).padStart(2, "0"); };
-    var codigo = "ARR-" + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + "-" + Math.random().toString(36).slice(2, 6).toUpperCase();
-    var v = function(id){ return (document.getElementById(id).value || "").trim(); };
-    var texto = "SOLICITUD DE ARREPENTIMIENTO (revocación de compra)\\n" +
-      "Código: " + codigo + "\\nNombre: " + v("arr-nombre") + "\\nDNI: " + v("arr-dni") +
-      "\\nN° de pedido: " + v("arr-pedido") + "\\nFecha de recepción: " + v("arr-fecha") +
-      (v("arr-obs") ? "\\nComentario: " + v("arr-obs") : "");
-    document.getElementById("arr-codigo").textContent = codigo;
-    var a = document.getElementById("arr-enviar");
-    a.href = WA ? "https://wa.me/" + WA + "?text=" + encodeURIComponent(texto)
-               : "mailto:" + EMAIL + "?subject=" + encodeURIComponent("Arrepentimiento " + codigo + " - " + NEG) + "&body=" + encodeURIComponent(texto);
-    f.classList.add("oculto"); res.classList.remove("oculto");
-    a.focus();
+    if (btn.disabled) return;
+    btn.disabled = true; btn.textContent = "Enviando…";
+    var cuerpo = JSON.stringify({ action: "arrepentimiento", idSolicitud: idSolicitud, nombre: v("arr-nombre"), dni: v("arr-dni"),
+      contacto: v("arr-contacto"), pedido: v("arr-pedido"), fechaRecepcion: v("arr-fecha"), comentario: v("arr-obs") });
+    var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var timer = setTimeout(function(){ if (ctrl) ctrl.abort(); }, 25000);
+    var sinServidor = function(){
+      // No se pudo registrar (sin conexión o servidor caído): queda el envío por WhatsApp/correo
+      var d = new Date(), p = function(n){ return String(n).padStart(2, "0"); };
+      mostrar("ARR-" + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + "-" + Math.random().toString(36).slice(2, 8).toUpperCase(), false, "");
+    };
+    if (!API) { clearTimeout(timer); sinServidor(); return; }
+    fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: cuerpo, signal: ctrl ? ctrl.signal : undefined })
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        clearTimeout(timer);
+        if (d && d.success && d.codigo) { mostrar(d.codigo, true, d.fecha || ""); return; }
+        btn.disabled = false; btn.textContent = "Solicitar arrepentimiento";
+        if (d && d.message && !/ocupado/i.test(d.message)) { alert(d.message); return; }
+        sinServidor();
+      })
+      .catch(function(){ clearTimeout(timer); sinServidor(); });
   });
 })();`;
     return pagina({
@@ -262,30 +302,52 @@ function htmlArrepentimiento() {
         descripcion: `Solicitá la revocación de tu compra en ${NEGOCIO} dentro de los 10 días corridos desde que la recibiste (Ley 24.240, art. 34).`,
         script,
         cuerpo: `<h1>Botón de arrepentimiento</h1>
-<p>Si compraste como consumidor final, podés <strong>revocar tu compra dentro de los 10 días corridos</strong> desde que recibiste el pedido (artículo 34 de la Ley 24.240 y artículo 1110 del Código Civil y Comercial). No necesitás registrarte ni explicar el motivo.</p>
+<p>Si compraste como consumidor final, podés <strong>revocar tu compra dentro de los 10 días corridos</strong> desde que recibiste el pedido (artículo 34 de la Ley 24.240 y artículo 1110 del Código Civil y Comercial). No necesitás registrarte ni explicar el motivo. El costo de la devolución corre por nuestra cuenta.</p>
 <p>No aplica a productos comprados para reventa o para un proceso productivo, ni a productos usados o consumidos. Ver la <a href="${esc(SITE)}/devoluciones/">política de devoluciones</a>.</p>
 
 <form id="form-arr">
 <label for="arr-nombre">Nombre y apellido</label>
-<input id="arr-nombre" required autocomplete="name">
+<input id="arr-nombre" required autocomplete="name" maxlength="120">
 <label for="arr-dni">DNI</label>
-<input id="arr-dni" required inputmode="numeric">
-<label for="arr-pedido">Número de pedido</label>
-<input id="arr-pedido" required>
-<label for="arr-fecha">Fecha en que recibiste el pedido</label>
-<input id="arr-fecha" type="date" required>
+<input id="arr-dni" required inputmode="numeric" maxlength="20">
+<label for="arr-contacto">Teléfono o correo (opcional, para avisarte)</label>
+<input id="arr-contacto" autocomplete="email" maxlength="120">
+<label for="arr-pedido">Número de pedido (opcional, si lo tenés)</label>
+<input id="arr-pedido" maxlength="40">
+<label for="arr-fecha">Fecha en que recibiste el pedido (opcional)</label>
+<input id="arr-fecha" type="date">
 <label for="arr-obs">Comentario (opcional)</label>
-<textarea id="arr-obs" rows="3"></textarea>
-<p style="margin-top:16px"><button class="btn" type="submit">Solicitar arrepentimiento</button></p>
+<textarea id="arr-obs" rows="3" maxlength="1000"></textarea>
+<p style="margin-top:16px"><button class="btn" id="arr-btn" type="submit">Solicitar arrepentimiento</button></p>
 </form>
 
-<div id="resultado" class="oculto destacado">
-<p>Tu código de arrepentimiento es:</p>
+<div id="resultado" class="oculto destacado" aria-live="polite">
+<div id="arr-ok">
+<p><strong>✓ Recibimos tu solicitud.</strong> <span id="arr-fecha-reg"></span></p>
+<p>Código de tu solicitud:</p>
 <p class="codigo" id="arr-codigo"></p>
-<p>Guardalo. Para completar la solicitud, envianos el mensaje ya armado por ${canal || "nuestros canales de contacto"}. Te confirmamos la recepción dentro de las 24 horas y coordinamos la devolución, sin costo para vos.</p>
-<p><a class="btn" id="arr-enviar" href="#" target="_blank" rel="noopener">Enviar solicitud${canal ? " por " + canal : ""}</a></p>
+<p>Guardalo. Te vamos a contactar para coordinar la devolución, sin costo para vos.${canal ? ` Si querés, también podés mandarnos el detalle por ${canal}:` : ""}</p>
+</div>
+<div id="arr-pend" class="oculto">
+<p><strong>No pudimos registrar la solicitud automáticamente</strong> (puede ser la conexión).</p>
+<p>Para completarla, envianos el mensaje ya armado${canal ? " por " + canal : ""}. Te confirmamos la recepción dentro de las 24 horas.</p>
+</div>
+<p><a class="btn oculto" id="arr-enviar" href="#" target="_blank" rel="noopener">Enviar${canal ? " por " + canal : ""}</a></p>
 </div>`
     });
+}
+
+/* ---------------- enlace en el encabezado del catálogo (v2.8.1) ----------------
+   La Disposición 954/2025 pide el botón "en lugar destacado y en el primer
+   acceso". En el pie no alcanza: el catálogo carga más productos al bajar y
+   el pie casi nunca se ve. Va en la barra superior (entre
+   <!-- ARREPENTIMIENTO-NAV:INICIO --> y <!-- ARREPENTIMIENTO-NAV:FIN -->). */
+const NAV_INI = "<!-- ARREPENTIMIENTO-NAV:INICIO -->";
+const NAV_FIN = "<!-- ARREPENTIMIENTO-NAV:FIN -->";
+function enlaceNav() {
+    return NAV_INI + (POL.arrepentimiento
+        ? `<a class="btn-arrepentimiento-top" href="arrepentimiento/">Botón de arrepentimiento</a>`
+        : "") + NAV_FIN;
 }
 
 /* ------------------------------ index.html ------------------------------ */
@@ -312,7 +374,10 @@ function actualizarIndex() {
         if (ancla === -1) return console.warn("⚠️  index.html: no encontré el pie (footer-copyright); agregá los enlaces a mano.");
         nuevo = html.slice(0, ancla) + enlacesPie() + "\n        " + html.slice(ancla);
     }
-    if (nuevo !== html) { fs.writeFileSync(ruta, nuevo, "utf8"); console.log("✔ index.html: enlaces legales en el pie."); }
+    const ni = nuevo.indexOf(NAV_INI), nf = nuevo.indexOf(NAV_FIN);
+    if (ni !== -1 && nf > ni) nuevo = nuevo.slice(0, ni) + enlaceNav() + nuevo.slice(nf + NAV_FIN.length);
+    else console.warn("⚠️  index.html: no encontré " + NAV_INI + " en la barra superior; el botón de arrepentimiento queda solo en el pie.");
+    if (nuevo !== html) { fs.writeFileSync(ruta, nuevo, "utf8"); console.log("✔ index.html: enlaces legales en el pie y en la barra superior."); }
 }
 
 /* ------------------------------ main ------------------------------ */

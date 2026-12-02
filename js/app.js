@@ -107,7 +107,8 @@ function avisarErrorASoporte(titulo, descripcion, extra){
             pagina: location.pathname + location.search.replace(/[?&](dni|tel|telefono|nombre)=[^&]*/gi, ""),
             navegador: navigator.userAgent,
             pantalla: window.innerWidth + "×" + window.innerHeight,
-            productosEnCarrito: (typeof estado !== "undefined" && estado.carrito) ? estado.carrito.length : ""
+            productosEnCarrito: (typeof estado !== "undefined" && estado.carrito) ? estado.carrito.length : "",
+            versionCatalogo: typeof VERSION_CATALOGO !== "undefined" ? VERSION_CATALOGO : ""
         }, extra || {});
         fetch(API_URL, {
             method: "POST",
@@ -167,6 +168,10 @@ async function cargarConfigCliente() {
 // Cantidad de productos (los últimos agregados en la hoja de Sheets)
 // que se consideran "recién agregados" y se destacan en el catálogo.
 const CANTIDAD_PRODUCTOS_NUEVOS = 8;
+
+// Versión de la página pública (se ve en la consola y viaja en los informes de error)
+const VERSION_CATALOGO = "2.8.2";
+try{ console.info("[catálogo] versión " + VERSION_CATALOGO); }catch(e){}
 
 // Días que dura el cartel "Nuevo" desde que se agregó el producto (FECHA_ALTA).
 const DIAS_PRODUCTO_NUEVO = 7;
@@ -261,6 +266,35 @@ function normalizarBusqueda(texto){
     return String(texto || "")
         .toLowerCase()
         .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+
+/** true si el producto tiene un precio con el que se puede comprar (v2.8.2) */
+function tienePrecio(p){
+    return Number(p && p.PRECIO) > 0;
+}
+
+/** true si el producto se vende por caja con un precio de caja cargado (v2.8.2) */
+function seVendePorCaja(p){
+    return Number(p && p.UNIDADES_POR_CAJA) > 0 && Number(p && p.PRECIO_CAJA) > 0;
+}
+
+/**
+ * Unidades de este código que quedan para UNA línea del carrito: el stock
+ * menos lo que ya tienen las OTRAS líneas del mismo producto (otro color,
+ * suelto vs. caja). Antes cada línea se comparaba sola contra el stock y
+ * entre todas podían pasarse (v2.8.2).
+ */
+function disponibleParaLinea(item){
+    const stock = Number(String(item.STOCK ?? "").trim()) || 0;
+    const otras = estado.carrito
+        .filter(p => p !== item && String(p.CODIGO) === String(item.CODIGO))
+        .reduce((acc, p) => acc + (Number(p.cantidad) || 0), 0);
+    return Math.max(0, stock - otras);
+}
+
+/** Paso de cantidad de una línea: 1 suelto, o las unidades de la caja */
+function pasoDeLinea(item){
+    return item && item._esCaja ? Math.max(1, Number(item.UNIDADES_POR_CAJA) || 1) : 1;
 }
 
 function obtenerEstadoStock(stock){
@@ -377,7 +411,37 @@ function guardarCatalogoLocal(productos){
     catch(e){ /* sin espacio o modo privado: se ignora */ }
 }
 
+/** Quita la pantalla de carga (el gato) — se puede llamar más de una vez */
+function quitarPantallaCarga(){
+    const cat = document.getElementById("loadingCat");
+    if(cat && !cat.dataset.saliendo){
+        cat.dataset.saliendo = "1";
+        cat.style.opacity = "0";
+        setTimeout(() => cat.remove(), 500);
+    }
+}
+
+/** El catálogo no cargó: mensaje con botón para reintentar (v2.8.2) */
+function mostrarErrorCatalogo(){
+    const cont = document.getElementById("productos");
+    if(!cont) return;
+    cont.innerHTML = `
+        <div class="col-12 text-center py-5">
+            <p class="mb-3">No pudimos cargar el catálogo. Revisá tu conexión.</p>
+            <button type="button" class="btn btn-primary" id="btn-reintentar-catalogo">Reintentar</button>
+        </div>`;
+    const info = document.getElementById("resultados-info");
+    if(info) info.textContent = "";
+    document.getElementById("btn-reintentar-catalogo")?.addEventListener("click", () => cargarProductos());
+}
+
 async function cargarProductos(){
+
+    // v2.8.2: la pantalla de carga tapa la página como mucho 6 segundos;
+    // después se ven las tarjetas "esqueleto" mientras termina de cargar.
+    // Antes, en una primera visita con el servidor lento, el cliente
+    // quedaba mirando la animación hasta que llegaba el catálogo entero.
+    const limitePantallaCarga = setTimeout(quitarPantallaCarga, 6000);
 
     // Si ya visitó antes, se muestra al instante el último catálogo
     // guardado y se actualiza en segundo plano (así no espera al servidor).
@@ -385,11 +449,7 @@ async function cargarProductos(){
     if(previo){
         procesarProductos(previo);
         // Ya hay algo para mostrar: se quita la pantalla de carga al instante
-        const catRapido = document.getElementById("loadingCat");
-        if(catRapido){
-            catRapido.style.opacity = "0";
-            setTimeout(() => catRapido.remove(), 500);
-        }
+        quitarPantallaCarga();
     }else{
         mostrarSkeleton();
     }
@@ -402,8 +462,15 @@ async function cargarProductos(){
         const inicio = typeof obtenerInicioCatalogo === "function" ? await obtenerInicioCatalogo() : null;
         let data = inicio && inicio.productos && Array.isArray(inicio.productos.productos) ? inicio.productos : null;
         if(!data){
-            const res = await fetchAPI(API_URL_LECTURA + "?action=productos", {}, { timeoutMs: 30000, reintentos: 2 });
-            data = await res.json();
+            // 25 s y 1 reintento contra el Worker; si falla, directo a Apps Script (v2.8.2)
+            try{
+                const res = await fetchAPI(API_URL_LECTURA + "?action=productos", {}, { timeoutMs: 25000, reintentos: 1 });
+                data = await res.json();
+            }catch(errLectura){
+                if(!API_URL || API_URL === API_URL_LECTURA) throw errLectura;
+                const res2 = await fetchAPI(API_URL + "?action=productos", {}, { timeoutMs: 30000, reintentos: 0 });
+                data = await res2.json();
+            }
         }
 
         if(!data || data.success === false || !Array.isArray(data.productos)){
@@ -418,18 +485,15 @@ async function cargarProductos(){
         console.error(err);
 
         if(!previo){
-            document.getElementById("productos").innerHTML = "";
+            mostrarErrorCatalogo();
             mostrarToast("No pudimos cargar el catálogo. Revisá tu conexión y volvé a intentar.", "error");
         }
 
     } finally {
 
         // Ocultar el loading cat al terminar — con o sin error
-        const cat = document.getElementById("loadingCat");
-        if(cat){
-            cat.style.opacity = "0";
-            setTimeout(() => cat.remove(), 500);
-        }
+        clearTimeout(limitePantallaCarga);
+        quitarPantallaCarga();
     }
 }
 
@@ -787,25 +851,31 @@ function mostrarProductos(lista){
 
                     <h5><a href="${href}" class="card-link" data-action="quickview">${nombre}</a></h5>
 
-                    <div class="price">$${formatearPrecio(p.PRECIO)}</div>
+                    ${tienePrecio(p)
+                        ? `<div class="price">$${formatearPrecio(p.PRECIO)}</div>`
+                        : `<div class="price price-consultar">Precio a consultar</div>`}
 
                     ${stock ? `<div class="stock-badge ${stock.clase}">${stock.texto}</div>` : ""}
 
-                    ${Number(p.UNIDADES_POR_CAJA) > 0 ? `
+                    ${tienePrecio(p) && seVendePorCaja(p) ? `
                     <div class="caja-oferta">
                         📦 Por caja (${p.UNIDADES_POR_CAJA} uds): <b>$${formatearPrecio(p.PRECIO_CAJA)}</b>
                         <button type="button" class="btn-caja" data-action="agregar-caja">Agregar caja</button>
                     </div>` : ""}
 
+                    ${tienePrecio(p) ? `
                     <div class="qty-stepper">
                         <button type="button" class="qty-btn" data-action="qty-minus" aria-label="Restar">−</button>
-                        <input type="number" class="qty-input" data-role="qty" value="1" min="1" inputmode="numeric">
+                        <input type="number" class="qty-input" data-role="qty" value="1" min="1" inputmode="numeric" aria-label="Cantidad">
                         <button type="button" class="qty-btn" data-action="qty-plus" aria-label="Sumar">+</button>
                     </div>
 
                     <button type="button" class="btn btn-primary" data-action="agregar">
                         🛒 Agregar
-                    </button>
+                    </button>` : `
+                    <button type="button" class="btn btn-success" data-action="consultar-precio">
+                        💬 Consultar precio
+                    </button>`}
 
                 </div>
 
@@ -907,6 +977,10 @@ document.getElementById("productos").addEventListener("click", function(e){
 
         case "agregar-caja":
             agregarCajaAlCarrito(producto);
+            break;
+
+        case "consultar-precio":
+            consultarPrecioPorWhatsapp(producto);
             break;
 
         case "quickview":
@@ -1124,7 +1198,14 @@ function abrirQuickView(producto, actualizarUrl){
     renderGaleriaQuickView(producto);
 
     document.getElementById("qv-categoria").textContent = producto.CATEGORIA || "";
-    document.getElementById("qv-precio").textContent = "$" + formatearPrecio(producto.PRECIO);
+    document.getElementById("qv-precio").textContent = tienePrecio(producto) ? "$" + formatearPrecio(producto.PRECIO) : "Precio a consultar";
+    // v2.8.2: sin precio, el botón consulta por WhatsApp en vez de agregar a $0
+    {
+        const btnQv = document.getElementById("qv-agregar");
+        const stepperQv = document.getElementById("qv-cantidad")?.closest(".qty-stepper");
+        if(btnQv) btnQv.textContent = tienePrecio(producto) ? "🛒 Agregar al carrito" : "💬 Consultar precio por WhatsApp";
+        if(stepperQv) stepperQv.classList.toggle("d-none", !tienePrecio(producto));
+    }
 
     const descripcionEl = document.getElementById("qv-descripcion");
     let descripcion = String(producto.DESCRIPCION || "").trim();
@@ -1553,6 +1634,7 @@ document.getElementById("qv-compartir")?.addEventListener("click", () => compart
 
 document.getElementById("qv-agregar").addEventListener("click", function(){
 
+    if(qvProductoActual && !tienePrecio(qvProductoActual)){ consultarPrecioPorWhatsapp(qvProductoActual); return; }
     const cantidad = parseInt(document.getElementById("qv-cantidad").value) || 1;
     const imagenActual = String(document.getElementById("qv-imagen").src || "").replace(/=w\d+$/, ""); // se guarda la URL original, no la redimensionada del visor
 
@@ -1636,6 +1718,13 @@ function agregarAlCarrito(producto, cantidad, color, imagenSeleccionada){
     cantidad = Math.max(1, cantidad || 1);
     color = String(color || "").trim();
 
+    // v2.8.2: sin precio no se puede comprar (antes se agregaba a $0 y el
+    // pedido fallaba recién al enviarlo)
+    if(!tienePrecio(producto)){
+        mostrarToast(`"${producto.PRODUCTO}" no tiene precio publicado: consultalo por WhatsApp`, "error", 5000);
+        return;
+    }
+
     const stockDisponible = Number(String(producto.STOCK ?? "").trim()) || 0;
 
     if(stockDisponible <= 0){
@@ -1698,12 +1787,24 @@ function agregarAlCarrito(producto, cantidad, color, imagenSeleccionada){
  * aparte del carrito (marcada _esCaja) porque el precio por unidad
  * equivalente de la caja es distinto al de comprarlo suelto.
  */
+/** Producto sin precio publicado: abre WhatsApp con la consulta armada (v2.8.2) */
+function consultarPrecioPorWhatsapp(producto){
+    if(!producto) return;
+    const numero = whatsappNumero ||
+        String((typeof CONFIG_NEGOCIO_RESPALDO !== "undefined" && CONFIG_NEGOCIO_RESPALDO.WHATSAPP_NUMERO) || "");
+    const texto = `Hola, quería consultar el precio de: ${producto.PRODUCTO} (código ${producto.CODIGO})`;
+    window.open(`https://api.whatsapp.com/send?phone=${encodeURIComponent(numero)}&text=${encodeURIComponent(texto)}`, "_blank", "noopener");
+}
+
 function agregarCajaAlCarrito(producto){
     if(!producto) return;
 
     const unidades = Number(producto.UNIDADES_POR_CAJA) || 0;
     const precioCaja = Number(producto.PRECIO_CAJA) || 0;
-    if(unidades <= 0 || precioCaja <= 0) return;
+    if(unidades <= 0 || precioCaja <= 0){
+        mostrarToast(`"${producto.PRODUCTO}" no tiene precio por caja publicado`, "error");
+        return;
+    }
 
     const stockDisponible = Number(String(producto.STOCK ?? "").trim()) || 0;
 
@@ -1829,7 +1930,9 @@ function cambiarCantidad(codigo, cambio, color, caja){
     const item = estado.carrito.find(p => String(p.CODIGO) === String(codigo) && String(p.COLOR || "") === String(color || "") && !!p._esCaja === !!caja);
     if(!item) return;
 
-    const nuevaCantidad = item.cantidad + cambio;
+    // v2.8.2: una caja sube y baja de a una caja entera (antes de a una
+    // unidad, y el servidor rechazaba el pedido por no ser cajas enteras)
+    const nuevaCantidad = item.cantidad + cambio * pasoDeLinea(item);
 
     if(nuevaCantidad <= 0){
         estado.carrito = estado.carrito.filter(p => p !== item);
@@ -1838,10 +1941,11 @@ function cambiarCantidad(codigo, cambio, color, caja){
         return;
     }
 
-    // Respeta el stock — el objeto item tiene STOCK porque viene del producto original
-    const stockDisponible = Number(String(item.STOCK ?? "").trim()) || 0;
-    if(stockDisponible > 0 && nuevaCantidad > stockDisponible){
-        avisarAjusteCarrito(`"${item.PRODUCTO}": hay ${stockDisponible} unidad${stockDisponible !== 1 ? "es" : ""} en stock, no se pueden pedir más.`);
+    // Respeta el stock, sumando las otras líneas del mismo producto (v2.8.2)
+    const stockDisponible = disponibleParaLinea(item);
+    if(cambio > 0 && nuevaCantidad > stockDisponible){
+        avisarAjusteCarrito(`"${item.PRODUCTO}": no quedan más unidades en stock${disponibleParaLinea(item) < (Number(item.STOCK) || 0) ? " (parte del stock está en otras líneas de tu carrito)" : ""}.`);
+        abrirCarrito();
         return;
     }
 
@@ -1857,15 +1961,27 @@ function actualizarCantidadManual(codigo, cantidad, color, caja){
     if(!item) return;
 
     cantidad = parseInt(cantidad);
+    const paso = pasoDeLinea(item);
 
-    if(isNaN(cantidad) || cantidad < 1){
-        cantidad = 1;
+    if(isNaN(cantidad) || cantidad < paso){
+        cantidad = paso;
+    }
+    // Una caja: cajas enteras (v2.8.2)
+    if(paso > 1 && cantidad % paso !== 0){
+        const redondeo = Math.max(paso, Math.round(cantidad / paso) * paso);
+        avisarAjusteCarrito(`"${item.PRODUCTO}": se vende en cajas de ${paso}. Dejamos ${redondeo} (${redondeo / paso} caja${redondeo / paso !== 1 ? "s" : ""}).`);
+        cantidad = redondeo;
     }
 
-    // Respeta el stock — el objeto item tiene STOCK porque viene del producto original
-    const stockDisponible = Number(String(item.STOCK ?? "").trim()) || 0;
-    if(stockDisponible > 0 && cantidad > stockDisponible){
-        avisarAjusteCarrito(`"${item.PRODUCTO}": escribiste ${cantidad}, pero hay ${stockDisponible} unidad${stockDisponible !== 1 ? "es" : ""} en stock. Dejamos ${stockDisponible}.`);
+    // Respeta el stock, sumando las otras líneas del mismo producto (v2.8.2)
+    const stockDisponible = Math.floor(disponibleParaLinea(item) / paso) * paso;
+    if(cantidad > stockDisponible){
+        if(stockDisponible <= 0){
+            avisarAjusteCarrito(`"${item.PRODUCTO}": el stock que queda ya está en otras líneas de tu carrito.`);
+            abrirCarrito();
+            return;
+        }
+        avisarAjusteCarrito(`"${item.PRODUCTO}": escribiste ${cantidad}, pero para esta línea quedan ${stockDisponible}. Dejamos ${stockDisponible}.`);
         cantidad = stockDisponible;
     }
 
@@ -1914,10 +2030,16 @@ function vaciarCarrito(){
  */
 function sincronizarCarritoConStockActual(){
     if(estado.carrito.length === 0) return false;
+    // v2.8.2: si el catálogo todavía no cargó (primera visita, servidor lento
+    // o caído) NO se toca el carrito. Antes se comparaba contra una lista
+    // vacía y se borraban todos los productos como "ya no está disponible".
+    // El servidor igual revisa precio y stock al enviar el pedido.
+    if(!estado.productos || estado.productos.length === 0) return false;
 
     let huboAjustes = false;
     const avisos = [];
     const nuevoCarrito = [];
+    const restantePorCodigo = {}; // stock que queda por repartir entre las líneas del mismo producto
 
     estado.carrito.forEach(item => {
         const actual = estado.productos.find(p => String(p.CODIGO) === String(item.CODIGO));
@@ -1933,6 +2055,12 @@ function sincronizarCarritoConStockActual(){
         if(stockActual <= 0){
             huboAjustes = true;
             avisos.push(`"${item.PRODUCTO}" se quedó sin stock y se quitó del carrito`);
+            return;
+        }
+
+        if(!tienePrecio(actual)){
+            huboAjustes = true;
+            avisos.push(`"${item.PRODUCTO}" ya no tiene precio publicado y se quitó del carrito (consultalo por WhatsApp)`);
             return;
         }
 
@@ -1967,11 +2095,27 @@ function sincronizarCarritoConStockActual(){
             avisos.push(`"${item.PRODUCTO}": el precio se actualizó a $${formatearPrecio(precioNuevo)}`);
         }
 
-        if(item.cantidad > stockActual){
+        // v2.8.2: el stock se reparte entre TODAS las líneas del mismo
+        // producto (colores, suelto y caja), no línea por línea.
+        const clave = String(item.CODIGO);
+        if(restantePorCodigo[clave] === undefined) restantePorCodigo[clave] = stockActual;
+        const restante = restantePorCodigo[clave];
+        const paso = item._esCaja ? (Number(actual.UNIDADES_POR_CAJA) || 1) : 1;
+        // Una caja tiene que quedar en cajas enteras
+        let permitida = Math.floor(Math.min(item.cantidad, restante) / paso) * paso;
+        if(permitida <= 0){
             huboAjustes = true;
-            avisos.push(`"${item.PRODUCTO}": tenías ${item.cantidad} y ahora quedan ${stockActual} unidad${stockActual !== 1 ? "es" : ""} en stock (se vendieron desde que lo agregaste). Ajustamos la cantidad a ${stockActual}.`);
-            item.cantidad = stockActual;
+            avisos.push(item._esCaja
+                ? `"${item.PRODUCTO}": no queda stock para una caja entera (quedan ${restante} unidad${restante !== 1 ? "es" : ""}) y se quitó del carrito.`
+                : `"${item.PRODUCTO}": el stock que queda ya está en otras líneas del carrito y se quitó esta.`);
+            return;
         }
+        if(permitida !== item.cantidad){
+            huboAjustes = true;
+            avisos.push(`"${item.PRODUCTO}": tenías ${item.cantidad} y quedan ${stockActual} unidad${stockActual !== 1 ? "es" : ""} en stock${restante < stockActual ? " (parte está en otras líneas del carrito)" : ""}. Ajustamos la cantidad a ${permitida}.`);
+            item.cantidad = permitida;
+        }
+        restantePorCodigo[clave] = restante - item.cantidad;
 
         nuevoCarrito.push(item);
     });
@@ -2045,16 +2189,17 @@ function abrirCarrito(){
 
                             <input
                                 type="number"
-                                min="1"
+                                min="${pasoDeLinea(item)}"
+                                step="${pasoDeLinea(item)}"
                                 value="${item.cantidad}"
                                 class="qty-input"
                                 data-action-input="cantidad"
                                 inputmode="numeric">
 
-                            <button type="button" class="qty-btn" data-action="mas" aria-label="Sumar" ${Number(item.STOCK) > 0 && item.cantidad >= Number(item.STOCK) ? "disabled" : ""}>+</button>
+                            <button type="button" class="qty-btn" data-action="mas" aria-label="Sumar" ${item.cantidad + pasoDeLinea(item) > disponibleParaLinea(item) ? "disabled" : ""}>+</button>
 
                         </div>
-                        ${Number(item.STOCK) > 0 && item.cantidad >= Number(item.STOCK) ? `<div class="cart-item-limite">Máximo disponible: ${Number(item.STOCK)} (todo el stock)</div>` : ""}
+                        ${item.cantidad + pasoDeLinea(item) > disponibleParaLinea(item) ? `<div class="cart-item-limite">Máximo disponible: ${item.cantidad}${disponibleParaLinea(item) < (Number(item.STOCK) || 0) ? " (el resto del stock está en otra línea del carrito)" : " (todo el stock)"}</div>` : ""}
 
                         <div class="cart-item-subtotal">$${formatearPrecio(subtotal)}</div>
 
@@ -2603,6 +2748,34 @@ async function procesarRetornoDePago(){
     }
 }
 
+/* ---- Id del intento de pedido, persistente entre recargas (v2.8.2) ---- */
+const CLAVE_ID_OPERACION_PEDIDO = "pedido_en_envio_v1";
+const VIGENCIA_ID_OPERACION_MS = 6 * 60 * 60 * 1000; // lo que el servidor recuerda un reintento
+
+function huellaPedido(dni, total, cupon){
+    const lineas = estado.carrito
+        .map(i => [String(i.CODIGO), String(i.COLOR || ""), i._esCaja ? 1 : 0, Number(i.cantidad) || 0].join("|"))
+        .sort();
+    return JSON.stringify([String(dni || "").replace(/\D/g, ""), Math.round(Number(total) || 0), String(cupon || ""), lineas]);
+}
+
+function idOperacionPedidoPara(huella){
+    try{
+        const g = JSON.parse(localStorage.getItem(CLAVE_ID_OPERACION_PEDIDO) || "null");
+        if(g && g.id && g.huella === huella && Date.now() - Number(g.ts || 0) < VIGENCIA_ID_OPERACION_MS) return g.id;
+    }catch(e){}
+    const id = (window.crypto && crypto.randomUUID)
+        ? crypto.randomUUID().replace(/-/g, "")
+        : ("op" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
+    try{ localStorage.setItem(CLAVE_ID_OPERACION_PEDIDO, JSON.stringify({ id, huella, ts: Date.now() })); }catch(e){}
+    return id;
+}
+
+function olvidarIdOperacionPedido(){
+    estado.idOperacionPedido = null;
+    try{ localStorage.removeItem(CLAVE_ID_OPERACION_PEDIDO); }catch(e){}
+}
+
 async function checkoutWhatsapp(){
 
     // Primera línea de defensa contra doble envío: si ya hay un pedido
@@ -2685,11 +2858,11 @@ async function checkoutWhatsapp(){
         // idOperacion: identifica ESTE intento de pedido. Si la respuesta se
         // pierde (timeout / mala señal) y se reintenta, el servidor devuelve
         // el pedido ya guardado en vez de duplicarlo.
-        if(!estado.idOperacionPedido){
-            estado.idOperacionPedido = (window.crypto && crypto.randomUUID)
-                ? crypto.randomUUID().replace(/-/g, "")
-                : ("op" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
-        }
+        // v2.8.2: el id se guarda en el navegador junto con una "huella" del
+        // pedido (productos, cantidades, DNI y total). Antes vivía solo en
+        // memoria: si el envío daba timeout y el cliente recargaba la página
+        // y volvía a enviar, se creaba un pedido duplicado.
+        estado.idOperacionPedido = idOperacionPedidoPara(huellaPedido(dni, total, codigoCuponPedido));
         const cuerpoPedido = JSON.stringify({
             action: "guardarPedido",
             idOperacion: estado.idOperacionPedido,
@@ -2740,7 +2913,7 @@ async function checkoutWhatsapp(){
         if(!resultado.success && resultado.cuponInvalido){
             // El cupón ya no sirve (se agotó, venció, ya lo usó este DNI…):
             // se quita y se muestra el total sin descuento para que decida.
-            estado.idOperacionPedido = null;
+            olvidarIdOperacionPedido();
             estado.cupon = null;
             abrirCarrito();
             mostrarMensajeCupon(resultado.message || "El cupón ya no se puede usar.", "error");
@@ -2752,7 +2925,7 @@ async function checkoutWhatsapp(){
         if(!resultado.success && Array.isArray(resultado.stockInsuficiente) && resultado.stockInsuficiente.length){
             // Otro cliente compró mientras tanto: se ajusta el carrito a lo que
             // queda y se explica cada cambio adentro del carrito.
-            estado.idOperacionPedido = null;
+            olvidarIdOperacionPedido();
             resultado.stockInsuficiente.forEach(f => {
                 const disp = Math.max(0, Number(f.disponible) || 0);
                 const lineas = estado.carrito.filter(i => f.codigo ? String(i.CODIGO) === String(f.codigo) : i.PRODUCTO === f.producto);
@@ -2772,7 +2945,7 @@ async function checkoutWhatsapp(){
         }
 
         if(!resultado.success){
-            if(resultado.pedidoMinimo === undefined) estado.idOperacionPedido = null; // error definitivo: el próximo intento es un pedido nuevo
+            if(resultado.pedidoMinimo === undefined) olvidarIdOperacionPedido(); // error definitivo: el próximo intento es un pedido nuevo
             mostrarErrorPedido(resultado.message || "No se pudo guardar el pedido. Intentá de nuevo.");
             desactivarCargaCheckout();
             return;
@@ -2855,7 +3028,7 @@ Subtotal del pedido: $${formatearPrecio(subtotalPedido)}
         guardarDatosCliente();
         _avisosCarrito = [];
 
-        estado.idOperacionPedido = null;
+        olvidarIdOperacionPedido();
         estado.cupon = null;
         estado.carrito = [];
         localStorage.removeItem("carrito");
@@ -3450,6 +3623,14 @@ async function descargarCatalogoPDF(){
 // Inicialización: primero fijar API_URL desde config.js, luego
 // apariencia y productos para que API_URL ya esté lista.
 (async () => {
+  // v2.8.2: la pantalla de carga tapa la página como mucho 6 segundos desde
+  // que abre (aunque la configuración del negocio tarde en llegar); después
+  // se ven las tarjetas "esqueleto" hasta que llega el catálogo.
+  setTimeout(() => {
+    const grilla = document.getElementById("productos");
+    if(grilla && !grilla.children.length) mostrarSkeleton();
+    quitarPantallaCarga();
+  }, 6000);
   await cargarConfigCliente();
   apariencaCargadaPromise = aplicarApariencia();
   actualizarContador();
