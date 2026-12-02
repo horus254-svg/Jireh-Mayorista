@@ -365,6 +365,130 @@ function iniciarAvisoPedidos() {
   document.addEventListener("visibilitychange", () => { if (!document.hidden) chequearPedidosNuevos(true); });
 }
 
+/* =====================================================================
+   STOCK EN VIVO EN EL POS (v2.8.3)
+   Antes el POS se quedaba con el stock que cargó al abrirse: un pedido
+   web, una venta de otra caja o un cambio hecho desde otro equipo no se
+   veían hasta recargar. Ahora cada 30 s se pregunta la versión del stock
+   (respuesta mínima, sale de la caché del servidor) y, si cambió, se
+   bajan solo CODIGO+STOCK. Si cambió el catálogo (alta, precio, foto) se
+   baja el catálogo entero. Cada 5 min se baja el stock igual, por si
+   alguien lo corrigió a mano en la planilla.
+   En la app de escritorio lo hace pos-offline.js (red local, SQLite y
+   ventas pendientes): admin.js solo marca el ritmo.
+===================================================================== */
+const STOCK_EN_VIVO_MS = 30000;
+const STOCK_EN_VIVO_FORZADO_MS = 5 * 60 * 1000;
+let _stockEnVivoClave = null;        // "version|stockVersion" ya aplicada
+let _stockEnVivoUltimaBajada = 0;
+let _stockEnVivoCorriendo = false;
+let _stockEnVivoCiclo = 0;
+
+function iniciarStockEnVivo() {
+  setInterval(() => refrescarStockEnVivo(false), STOCK_EN_VIVO_MS);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) refrescarStockEnVivo(false); });
+}
+
+/** Vuelve a dibujar la grilla del POS sin perder la búsqueda ni el scroll */
+function refrescarGrillaPOSSuave() {
+  const seccionPOS = document.getElementById("pos");
+  if (!seccionPOS || seccionPOS.style.display !== "block") return;
+  const grid = document.getElementById("posProductGrid");
+  const scroll = grid ? grid.scrollTop : 0;
+  const foco = document.activeElement && document.activeElement.closest ? document.activeElement.closest(".product-tile") : null;
+  const codigoFoco = foco ? foco.dataset.codigo : null;
+  renderPosGrid(document.getElementById("posBusqueda")?.value.trim() || "");
+  if (grid) grid.scrollTop = scroll;
+  if (codigoFoco && grid) {
+    const t = [...grid.querySelectorAll(".product-tile")].find(x => x.dataset.codigo === codigoFoco);
+    if (t) try { t.focus({ preventScroll: true }); } catch (e) {}
+  }
+}
+
+/**
+ * Aplica { CODIGO: stock } del servidor a las listas en memoria (POS y
+ * Productos), restando lo que esta pestaña todavía tiene en cola sin
+ * subir (si no, una venta pendiente "reaparecería" en el stock).
+ * Devuelve true si cambió algo.
+ */
+function aplicarStockServidorEnMemoria(stockPorCodigo) {
+  const mapa = new Map(Object.entries(stockPorCodigo || {}).map(([c, v]) => [String(c).trim(), Number(v) || 0]));
+  if (mapa.size === 0) return false;
+  try {
+    _leerColaVentasPendientes().forEach(v => (v && v.carrito || []).forEach(l => {
+      const c = String(l && l.CODIGO).trim();
+      if (mapa.has(c)) mapa.set(c, mapa.get(c) - (Number(l.cantidad) || 0));
+    }));
+  } catch (e) {}
+  let cambioPOS = false, cambioAdmin = false;
+  (productosPOS || []).forEach(p => {
+    const c = String(p.CODIGO).trim();
+    if (mapa.has(c) && Number(p.STOCK) !== mapa.get(c)) { p.STOCK = mapa.get(c); cambioPOS = true; }
+  });
+  (productosAdminGlobal || []).forEach(p => {
+    const c = String(p.CODIGO).trim();
+    if (mapa.has(c) && Number(p.STOCK) !== mapa.get(c)) { p.STOCK = mapa.get(c); cambioAdmin = true; }
+  });
+  if (cambioPOS) {
+    if (typeof productoPineadoPOS !== "undefined" && productoPineadoPOS) {
+      const c = String(productoPineadoPOS.CODIGO).trim();
+      if (mapa.has(c)) productoPineadoPOS.STOCK = mapa.get(c);
+    }
+    refrescarGrillaPOSSuave();
+  }
+  if (cambioAdmin) {
+    const sec = document.getElementById("productos");
+    if (sec && sec.style.display === "block" && typeof filtrarProductos === "function") filtrarProductos();
+  }
+  return cambioPOS || cambioAdmin;
+}
+
+/**
+ * forzar = true: consulta aunque no toque (por ejemplo, justo después de
+ * cambiar el estado de un pedido o marcarlo cobrado).
+ */
+async function refrescarStockEnVivo(forzar) {
+  if (typeof window.refrescarStockEnVivoEscritorio === "function") return window.refrescarStockEnVivoEscritorio(forzar);
+  if (_stockEnVivoCorriendo || !navigator.onLine) return;
+  if (!forzar && document.hidden) return;
+  if (!(productosPOS && productosPOS.length) && !(productosAdminGlobal && productosAdminGlobal.length)) return; // todavía no se cargó nada
+  // Sin uso por más de 5 minutos: 1 de cada 4 ciclos (~2 min)
+  _stockEnVivoCiclo++;
+  if (!forzar && Date.now() - _ultimaInteraccionUsuario > 5 * 60 * 1000 && _stockEnVivoCiclo % 4 !== 0) return;
+
+  _stockEnVivoCorriendo = true;
+  try {
+    const r = await fetchAPI(API_URL + "?action=catalogoVersion", {}, { timeoutMs: 8000, reintentos: 1 });
+    const v = await r.json();
+    if (!v || !v.success || !v.version) return; // backend viejo: no hay versión
+    const clave = String(v.version) + "|" + String(v.stockVersion || v.version);
+    const versionAnterior = _stockEnVivoClave ? _stockEnVivoClave.split("|")[0] : null;
+    const toca = forzar || clave !== _stockEnVivoClave || Date.now() - _stockEnVivoUltimaBajada > STOCK_EN_VIVO_FORZADO_MS;
+    if (!toca) return;
+
+    if (versionAnterior !== null && versionAnterior !== String(v.version) && productosPOS.length) {
+      // Cambió el catálogo (producto nuevo, precio, foto): se baja entero
+      await _actualizarCacheProductosPOS("veekpos_productos_cache");
+    }
+    const rs = await fetchAPI(API_URL + "?action=stockTodos", {}, { timeoutMs: 15000, reintentos: 1 });
+    const d = await rs.json();
+    if (!d || !d.success || !Array.isArray(d.productos)) return;
+    const mapa = {};
+    d.productos.forEach(p => { mapa[String(p.CODIGO)] = Number(p.STOCK) || 0; });
+    aplicarStockServidorEnMemoria(mapa);
+    _stockEnVivoUltimaBajada = Date.now();
+    // Con ventas todavía en cola, la próxima vuelta se vuelve a bajar
+    // (cuando suban, el servidor ya las tiene y no se restan dos veces).
+    let hayCola = false;
+    try { hayCola = _leerColaVentasPendientes().length > 0; } catch (e) {}
+    _stockEnVivoClave = hayCola ? null : clave;
+  } catch (e) {
+    /* sin red o servidor ocupado: se reintenta en el próximo ciclo */
+  } finally {
+    _stockEnVivoCorriendo = false;
+  }
+}
+
 function iniciarPollingSecciones() {
   const offsetInicial = Math.floor(Math.random() * 4000);
 
@@ -489,6 +613,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   reconectarImpresoraUSBSiPosible();
   iniciarPollingSecciones();
   iniciarAvisoPedidos();
+  iniciarStockEnVivo();
   verificarRolConServidor();
 
   // Ventas pendientes de sesiones anteriores: aviso + reintento en segundo plano
@@ -2736,7 +2861,7 @@ function mostrarSeccion(id) {
   const seccion = document.getElementById(id);
   if (seccion) seccion.style.display = "block";
   document.body.classList.toggle("en-pos", id === "pos");
-  if (id === "pos") { requestAnimationFrame(ajustarAltoPOS); setTimeout(ajustarAltoPOS, 250); }
+  if (id === "pos") { requestAnimationFrame(ajustarAltoPOS); setTimeout(ajustarAltoPOS, 250); setTimeout(() => refrescarStockEnVivo(false), 800); }
 
   // Sync sidebar links
   document.querySelectorAll("#navLinks a").forEach(a => {
@@ -3656,6 +3781,7 @@ async function cambiarEstado(pedidoId, estado, el, confirmarSinStock) {
   if (ok) {
     _terminarPedidoProcesando(pedidoId, el, true, "✓ Guardado");
     toast(`Pedido ${pedidoId}: estado cambiado a ${estado}`, "success");
+    refrescarStockEnVivo(true); // cancelar devuelve stock; un pedido viejo lo descuenta al prepararlo
     _refrescarPedidosConDestello(pedidoId);
   } else if (pedirConfirmacion) {
     // No alcanza el stock: se pregunta antes de dejarlo en negativo
@@ -3757,6 +3883,7 @@ async function aplicarCobroPedido(pedidoId, cobrado, formaPago, el) {
 
   if (ok) {
     _terminarPedidoProcesando(pedidoId, el, true, cobrado ? "✓ Cobrado" : "✓ Desmarcado");
+    refrescarStockEnVivo(true);
     toast(cobrado
       ? `Pedido ${pedidoId} cobrado con ${formaPago} — ya suma al cierre de caja`
       : `Pedido ${pedidoId} desmarcado — ya no suma al cierre de caja`, "success");
