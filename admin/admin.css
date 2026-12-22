@@ -2766,6 +2766,8 @@ a[data-target="pedidos"]{ position:relative; }
 .etq-extra{ font-weight:800; text-transform:uppercase; line-height:1.1; }
 .etq-precio{ font-weight:800; line-height:1; white-space:nowrap; letter-spacing:-.01em; }
 .etq-precio.resaltado{ background:#000; color:#fff; padding:0.4mm 1.6mm; border-radius:1mm; }
+.etq-caja{ font-weight:600; line-height:1.15; overflow-wrap:anywhere; }
+.etq-caja b{ font-weight:800; white-space:nowrap; }
 /* Colores de la etiqueta (Generar Etiquetas → Colores) */
 .etq-colores-rapidos{ display:flex; flex-wrap:wrap; gap:6px; }
 .etq-colores-rapidos button{ border:1px solid var(--slate-300,#cbd5e1); border-radius:8px; padding:2px; background:#fff; cursor:pointer; line-height:0; }
@@ -2887,3 +2889,45 @@ a[data-target="pedidos"]{ position:relative; }
 .sidebar-brand .mark.con-logo{ background:#fff; padding:3px; overflow:hidden; }
 /* v2.8.3: con "Dividir" son 4 (o 5 en depósito) — todos en una fila */
 #mfvPayMethods{ grid-template-columns:repeat(auto-fit, minmax(64px, 1fr)); }
+
+/* ===== Comprobar pedido con escáner ===== */
+.cp-escaner{ font-size:18px; padding:12px 14px; border:2px solid var(--blue-500,#3b82f6); }
+.cp-barra{ height:12px; background:var(--slate-200,#e2e8f0); border-radius:99px; overflow:hidden; margin-top:12px; }
+.cp-barra > div{ height:100%; width:0; background:#22c55e; transition:width .25s; }
+.cp-barra-txt{ font-size:13px; color:var(--slate-500,#64748b); margin:4px 0 8px; font-weight:600; }
+.cp-ultimo{ min-height:30px; padding:6px 10px; border-radius:8px; font-weight:600; font-size:14px; }
+.cp-ultimo.ok{ background:#dcfce7; color:#166534; }
+.cp-ultimo.error{ background:#fee2e2; color:#991b1b; font-size:15px; }
+.cp-completo{ background:#16a34a; color:#fff; padding:12px 14px; border-radius:10px; font-weight:700; font-size:16px; text-align:center; margin:8px 0; }
+.cp-lista{ margin-top:8px; max-height:46vh; overflow:auto; }
+.cp-fila{ display:flex; align-items:center; gap:10px; padding:8px 10px; border:1px solid var(--slate-200,#e2e8f0); border-radius:10px; margin-bottom:6px; background:#fff; }
+.cp-fila.parcial{ background:#fffbeb; border-color:#fcd34d; }
+.cp-fila.ok{ background:#f0fdf4; border-color:#86efac; opacity:.85; }
+.cp-fila.tocada{ animation:cpTocada .5s; }
+@keyframes cpTocada{ 0%{ transform:scale(1.02); box-shadow:0 0 0 3px rgba(34,197,94,.5);} 100%{ transform:none; box-shadow:none;} }
+.cp-estado{ width:26px; height:26px; border-radius:50%; border:2px solid var(--slate-300,#cbd5e1); display:flex; align-items:center; justify-content:center; font-weight:800; color:#16a34a; flex:none; }
+.cp-fila.ok .cp-estado{ background:#22c55e; border-color:#22c55e; color:#fff; }
+.cp-prod{ flex:1; min-width:0; }
+.cp-nombre{ font-weight:600; font-size:14px; }
+.cp-color{ font-weight:500; font-size:12px; color:var(--slate-500,#64748b); }
+.cp-cod{ font-family:var(--font-mono,monospace); font-size:11.5px; color:var(--slate-500,#64748b); }
+.cp-cant{ font-size:22px; font-weight:800; font-family:var(--font-mono,monospace); white-space:nowrap; }
+.cp-cant span{ font-size:14px; font-weight:600; color:var(--slate-500,#64748b); }
+.cp-botones{ display:flex; gap:4px; }
+.cp-botones button{ border:1px solid var(--slate-300,#cbd5e1); background:#fff; border-radius:8px; padding:2px 9px; font-weight:700; cursor:pointer; }
+.cp-botones button:hover{ background:var(--slate-100,#f1f5f9); }
+#cpCaja.sacudir{ animation:cpSacudir .35s; }
+@keyframes cpSacudir{ 0%,100%{ transform:none;} 20%{ transform:translateX(-8px);} 40%{ transform:translateX(8px);} 60%{ transform:translateX(-5px);} 80%{ transform:translateX(5px);} }
+.pedido-comprobado-badge{ background:#dcfce7; color:#166534; border-radius:99px; padding:3px 10px; font-size:11.5px; font-weight:700; white-space:nowrap; }
+
+/* Comprobación: franja bien visible (v3.0.1) */
+.pedido-banner-comprobado{ display:flex; align-items:center; gap:10px; padding:9px 14px; margin:-2px -2px 10px; border-radius:10px; font-size:14px; line-height:1.2; }
+.pedido-banner-comprobado .ic{ font-size:22px; }
+.pedido-banner-comprobado b{ display:block; font-size:15px; letter-spacing:.04em; }
+.pedido-banner-comprobado small{ display:block; font-size:12px; font-weight:500; opacity:.92; margin-top:2px; }
+.pedido-banner-comprobado.ok{ background:#16a34a; color:#fff; box-shadow:0 2px 8px rgba(22,163,74,.35); }
+.pedido-banner-comprobado.pendiente{ background:#fef3c7; color:#92400e; border:1.5px dashed #f59e0b; }
+.pedido-banner-comprobado.grande{ margin:0 0 12px; padding:12px 16px; }
+.pedido-banner-comprobado.grande .ic{ font-size:28px; }
+.pedido-banner-comprobado.grande b{ font-size:17px; }
+.pedido-card.pedido-comprobado{ box-shadow:0 0 0 2px #22c55e, 0 4px 14px rgba(34,197,94,.18); background:linear-gradient(#f0fdf4,#fff 90px); }

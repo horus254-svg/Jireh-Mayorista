@@ -2791,6 +2791,30 @@
         <p class="text-muted" style="font-size:11.5px; margin:10px 0 0;">Las credenciales se guardan en el servidor (propiedades del script), no en la planilla, y se prueban antes de guardarlas. El servidor revisa los pagos pendientes cada 10 minutos.</p>
       </div>
 
+      <!-- Segunda pantalla para el cliente (v2.9.0) — solo visible en la app de escritorio -->
+      <div class="card p-3 mt-3" id="cardPantallaCliente" style="display:none;">
+        <h6 style="margin-bottom:6px;">Segunda pantalla (para el cliente)</h6>
+        <p class="text-muted" style="font-size:13px; margin-bottom:10px;">
+          Muestra en un segundo monitor solo la lista de productos y el total, y el código QR cuando se cobra con Mercado Pago o Ualá Bis.
+        </p>
+        <label class="d-flex align-items-center gap-2 mb-2" style="cursor:pointer;">
+          <input type="checkbox" id="pcActiva" onchange="guardarConfigPantallaCliente()"> Mostrar la pantalla del cliente
+        </label>
+        <div class="mb-2">
+          <label class="form-label">¿En qué monitor?</label>
+          <select class="form-select form-select-sm" id="pcDisplay" onchange="guardarConfigPantallaCliente()"></select>
+        </div>
+        <div class="mb-2">
+          <label class="form-label">Alias para mostrar al cliente <span class="text-muted" style="font-size:11px;">(opcional)</span></label>
+          <input type="text" class="form-control form-control-sm" id="pcAlias" maxlength="60" placeholder="Ej: mi.local.mp" onchange="guardarAliasPantallaCliente()">
+          <div class="text-muted" style="font-size:11.5px; margin-top:3px;">
+            Aparece en la segunda pantalla debajo del total para que el cliente transfiera. Es independiente del CBU / alias de <strong>Datos bancarios</strong> (el de los pedidos): cambiar uno no cambia el otro. Se guarda en esta computadora. Vacío = no se muestra.
+          </div>
+        </div>
+        <div id="pcEstado" class="text-muted" style="font-size:12.5px;"></div>
+        <button class="btn btn-outline-secondary btn-sm mt-2" id="pcBtnPrueba" style="display:none;" onclick="guardarConfigPantallaCliente(true)">Probar en una ventana</button>
+      </div>
+
       <!-- Con qué se cobra con QR (v2.6.0) — solo visible en la app de escritorio -->
       <div class="card p-3 mt-3" id="cardProveedorCobro" style="display:none;">
         <h6 style="margin-bottom:6px;">Cobro con QR — ¿con qué cobrar?</h6>
@@ -4201,7 +4225,7 @@
               <label><input type="checkbox" id="etqVerNombre" checked> Nombre del producto</label>
               <label><input type="checkbox" id="etqVerCategoria"> Categoría</label>
               <label><input type="checkbox" id="etqVerPrecio" checked> Precio</label>
-              <label><input type="checkbox" id="etqVerPrecioCaja"> Precio por caja (si tiene)</label>
+              <label><input type="checkbox" id="etqVerPrecioCaja" checked> Precio por caja y cantidad (si tiene)</label>
               <label><input type="checkbox" id="etqVerBarras" checked> Código de barras</label>
               <label><input type="checkbox" id="etqVerCodigo" checked> Código en texto</label>
               <label><input type="checkbox" id="etqVerFecha"> Fecha</label>
@@ -4635,6 +4659,7 @@
     </div>
     <div class="product-modal-actions">
       <button class="btn btn-outline-secondary" onclick="cerrarModalDetallePedido()">Cerrar</button>
+      <button class="btn btn-outline-primary" id="btnComprobarDetalle" onclick="abrirComprobacionPedido(pedidoDetalleActual && pedidoDetalleActual.pedido.PEDIDO_ID); cerrarModalDetallePedido();">🔍 Comprobar con escáner</button>
       <button class="btn btn-outline-secondary" id="btnImprimirEtiquetaDetalle" onclick="imprimirEtiquetaDesdeDetalle()">Imprimir Rotulo</button>
       <button class="btn btn-outline-secondary" id="btnImprimirRemitoDetalle" onclick="abrirRemitoDesdeDetalle()">Imprimir remito</button>
       <button class="btn btn-outline-secondary" id="btnBoletaEntregaPedido" data-solo-deposito style="display:none;" onclick="abrirBoletaDesdePedido()">Boleta de entrega (A4)</button>
@@ -4645,6 +4670,36 @@
   </div>
 </div>
 
+
+<!-- ===== MODAL COMPROBAR PEDIDO CON ESCÁNER ===== -->
+<div class="product-modal-backdrop" id="modalComprobarPedido">
+  <div class="product-modal" style="width:min(820px, 96vw);">
+    <div class="product-modal-header">
+      <h6 id="cpTitulo">Comprobar pedido</h6>
+      <button onclick="cerrarComprobacionPedido()">✕</button>
+    </div>
+    <div class="product-modal-body" id="cpCaja">
+      <input type="text" id="cpEscaner" class="form-control cp-escaner" autocomplete="off" autocapitalize="off" spellcheck="false"
+             placeholder="🔍 Escaneá el código de barras de cada producto (o escribilo y Enter)">
+      <div class="cp-barra"><div id="cpProgreso"></div></div>
+      <div class="cp-barra-txt" id="cpProgresoTxt"></div>
+      <div class="cp-ultimo" id="cpUltimo"></div>
+      <div id="cpCompleto" class="cp-completo" style="display:none;">✅ Pedido completo: está todo lo que pidió el cliente.</div>
+      <div id="cpLista" class="cp-lista"></div>
+    </div>
+    <div class="product-modal-actions" style="flex-wrap:wrap;">
+      <label class="me-auto" style="font-size:12.5px;color:var(--slate-500);cursor:pointer;">
+        <input type="checkbox" id="cpAvisoEnviado" onchange="cambiarAvisoEnviadoSinComprobar(this.checked)">
+        Avisar al marcar "Enviado" si el pedido no fue comprobado
+      </label>
+      <button class="btn btn-outline-secondary" id="cpBtnDeshacer" onclick="deshacerEscaneoComprobacion()">↩ Deshacer</button>
+      <button class="btn btn-outline-secondary" onclick="reiniciarComprobacion()">Empezar de nuevo</button>
+      <button class="btn btn-outline-secondary" onclick="cerrarComprobacionPedido()">Cerrar</button>
+      <button class="btn btn-primary" id="cpBtnConfirmar" disabled onclick="confirmarComprobacionPedido(false)">✓ Marcar comprobado</button>
+      <button class="btn btn-success" id="cpBtnConfirmarEnviar" disabled onclick="confirmarComprobacionPedido(true)">✓ Comprobado y marcar Enviado</button>
+    </div>
+  </div>
+</div>
 
 <!-- ===== MODAL ETIQUETA DE ENVÍO MANUAL =====
      Genera una etiqueta A4 (misma plantilla que imprimirEtiquetaEnvio,
@@ -4984,7 +5039,7 @@
 <script src="temporadas.js"></script>
 <script src="informe-errores.js"></script>
 <script src="veek-auth.js"></script>
-<script src="admin.js?v=2.8.3"></script>
+<script src="admin.js?v=3.0.2"></script>
 <script src="deposito.js"></script>
 <script src="deposito-docs.js"></script>
 <script src="deposito-ficha.js"></script>

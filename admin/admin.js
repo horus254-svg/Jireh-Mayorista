@@ -722,6 +722,7 @@ async function cargarConfigNegocioDesdeBackend() {
     const data = await response.json();
     if (data.success && data.config) {
       configNegocioCache = { ...CONFIG_NEGOCIO_DEFAULT, ...data.config };
+      if (typeof publicarPantallaCliente === "function") publicarPantallaCliente(); // el nombre del local ya llegó
       if (data.config.modoNegocio) {
         try { sessionStorage.setItem("modoNegocio", data.config.modoNegocio); } catch (e) {}
         aplicarModoNegocio();
@@ -827,6 +828,7 @@ async function guardarConfigNegocioForm() {
     }
 
     configNegocioCache = { ...configNegocioCache, ...cfg }; // antes se reemplazaba entera y se perdía el resto (URL del catálogo, etc.)
+    if (typeof publicarPantallaCliente === "function") publicarPantallaCliente(); // por si cambió el nombre del local
     if (cfg.zonaHoraria) _fijarZonaNegocio(cfg.zonaHoraria);
     toast("Configuración guardada", "success");
 
@@ -2951,6 +2953,8 @@ function mostrarSeccion(id) {
       }
       // Proveedor del cobro con QR y Ualá Bis (v2.6.0)
       if (typeof cargarConfigProveedorCobro === "function") cargarConfigProveedorCobro();
+      // Segunda pantalla para el cliente (v2.9.0)
+      if (typeof cargarConfigPantallaCliente === "function") cargarConfigPantallaCliente();
     }
     actualizarPestanasConfigVisibles();
     setTimeout(actualizarPestanasConfigVisibles, 600); // la tarjeta de licencia se muestra async
@@ -3738,6 +3742,10 @@ async function repararStockPedidos(aplicar) {
 async function cambiarEstado(pedidoId, estado, el, confirmarSinStock) {
   pedidoId = String(pedidoId); // los números nuevos (1001…) pueden llegar como número
   if (_pedidosEnProceso.has(pedidoId)) return;
+  // Comprobación con escáner: pasar a ENVIADO un pedido que no se comprobó pide confirmación
+  if (estado === "ENVIADO" && typeof frenarEnvioSinComprobar === "function") {
+    if (await frenarEnvioSinComprobar(pedidoId, el)) return;
+  }
   _pedidosEnProceso.add(pedidoId);
   _marcarPedidoProcesando(pedidoId, el, "Guardando…");
   let ok = false, mensaje = "", pedirConfirmacion = null, conflicto = false;
@@ -4075,6 +4083,7 @@ async function abrirDetallePedido(pedidoId) {
       </tr>`).join("");
 
     document.getElementById("pedidoDetalleBody").innerHTML = `
+      ${_bannerComprobado(pedido, true)}
       <div class="config-preview-hint mb-3">
         <span class="ic">${ESTADO_ICONO_PEDIDO[pedido.ESTADO] || "📦"}</span>
         Pedido <strong>${escapeHtml(pedido.PEDIDO_ID)}</strong> — Estado: <strong>${escapeHtml(pedido.ESTADO)}</strong> — ${chipVendedorPedido(pedido)}
@@ -5355,7 +5364,8 @@ function renderPedidos(listaOriginal) {
              <button class="pedido-pago-btn" onclick="aplicarCobroPedido('${p.PEDIDO_ID}', true, 'TARJETA', this)">Tarjeta</button>
            </div>`;
       const tmp = document.createElement("div");
-      tmp.innerHTML = `<div class="pedido-card estado-${claseEstado}${_pedidosEnProceso.has(String(p.PEDIDO_ID)) ? " pedido-procesando" : ""}" data-pedido-card="${escapeHtml(p.PEDIDO_ID)}">
+      tmp.innerHTML = `<div class="pedido-card estado-${claseEstado}${_pedidosEnProceso.has(String(p.PEDIDO_ID)) ? " pedido-procesando" : ""}${pedidoEstaComprobado(p.PEDIDO_ID) ? " pedido-comprobado" : ""}" data-pedido-card="${escapeHtml(p.PEDIDO_ID)}">
+        ${_bannerComprobado(p)}
         <div class="pedido-card-top">
           <div>
             <div class="pedido-card-id">${escapeHtml(p.PEDIDO_ID)} ${chipVendedorPedido(p)}${p._antiguo ? ' <span class="pedido-antiguo-badge" title="Pedido de hace más de 30 días: no está en la lista general, apareció por la búsqueda">Anterior</span>' : ""}</div>
@@ -5379,7 +5389,8 @@ function renderPedidos(listaOriginal) {
           </select>
           ${btnWA}
           ${selectCobrado}
-          <button class="btn btn-outline-secondary btn-sm ms-auto" onclick="abrirDetallePedido('${p.PEDIDO_ID}')">Ver / Reimprimir</button>
+          ${(p.ESTADO === "NUEVO" || p.ESTADO === "PREPARANDO") ? `<button class="btn btn-outline-primary btn-sm ms-auto" title="Revisar la lista con el lector de códigos de barras" onclick="abrirComprobacionPedido('${escapeHtml(p.PEDIDO_ID)}')">🔍 Comprobar</button>` : ""}
+          <button class="btn btn-outline-secondary btn-sm ${(p.ESTADO === "NUEVO" || p.ESTADO === "PREPARANDO") ? "" : "ms-auto"}" onclick="abrirDetallePedido('${p.PEDIDO_ID}')">Ver / Reimprimir</button>
         </div>
       </div>`;
       frag.appendChild(tmp.firstElementChild);
@@ -5397,6 +5408,317 @@ function renderPedidos(listaOriginal) {
 
   requestAnimationFrame(renderChunk);
 }
+
+/* ===================== COMPROBAR PEDIDO CON ESCÁNER ===================== */
+/*
+ * Antes de mandar un pedido se revisa la lista final: cada vez que el lector
+ * de códigos de barras lee un producto, esa línea suma una unidad comprobada.
+ * - Un código que no es del pedido, o que ya está completo, NO suma y avisa.
+ * - El código de una caja suma las unidades que trae esa caja.
+ * - Cuando todo está completo el pedido queda "✓ Comprobado" (se guarda en esta
+ *   computadora) y, si se quiere, pasa a Enviado en el mismo paso.
+ * - Al marcar "Enviado" un pedido sin comprobar, la app avisa (se puede apagar).
+ */
+const COMPROBAR_AVISO_KEY = "veekpos_comprobar_aviso_enviado";
+let _comprobacion = null;                  // estado de la comprobación abierta
+const _comprobacionOmitida = new Set();    // pedidos que se envían "igual" a pedido del usuario
+
+/** ¿Está comprobado este pedido? Lo dice la hoja PEDIDOS (columna COMPROBADO), igual para todas las cajas. */
+function pedidoEstaComprobado(pedidoId) {
+  const p = _pedidoLocalPorId(pedidoId);
+  return !!p && String(p.COMPROBADO || "").trim().toUpperCase() === "SI";
+}
+/** Franja bien visible: verde "COMPROBADO" o ámbar "SIN COMPROBAR" (solo en pedidos que todavía se preparan). */
+function _bannerComprobado(p, detalle) {
+  if (!p) return "";
+  if (String(p.COMPROBADO || "").trim().toUpperCase() === "SI") {
+    return `<div class="pedido-banner-comprobado ok${detalle ? " grande" : ""}"><span class="ic">✅</span><span><b>PEDIDO COMPROBADO</b><small>${escapeHtml(_textoComprobado(p).replace("Comprobado con el escáner", "Revisado con el escáner"))}</small></span></div>`;
+  }
+  if (p.ESTADO === "NUEVO" || p.ESTADO === "PREPARANDO") {
+    return `<div class="pedido-banner-comprobado pendiente${detalle ? " grande" : ""}"><span class="ic">🔍</span><span><b>SIN COMPROBAR</b><small>Revisalo con el escáner antes de enviarlo</small></span></div>`;
+  }
+  return "";
+}
+function _textoComprobado(p) {
+  if (!p) return "";
+  const por = String(p.COMPROBADO_POR || "").trim();
+  let f = String(p.COMPROBADO_FECHA || "").trim();
+  try { const d = new Date(f); if (!isNaN(d)) f = d.toLocaleString("es-AR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }); } catch (e) {}
+  return "Comprobado con el escáner" + (por ? " por " + por : "") + (f ? " · " + f : "");
+}
+function avisoEnviadoSinComprobarActivo() {
+  try { return localStorage.getItem(COMPROBAR_AVISO_KEY) !== "0"; } catch (e) { return true; }
+}
+function _normCodigoEscaneo(c) { return String(c === undefined || c === null ? "" : c).trim().toLowerCase(); }
+function _sinCerosIzq(c) { return c.replace(/^0+(?=.)/, ""); }
+
+function _pitidoComprobacion(tipo) {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const tonos = tipo === "ok" ? [[1040, 0]] : tipo === "completo" ? [[880, 0], [1320, 0.13]] : [[220, 0], [180, 0.16]];
+    tonos.forEach(([f, d]) => {
+      const osc = ctx.createOscillator(), gain = ctx.createGain();
+      osc.type = tipo === "ok" || tipo === "completo" ? "sine" : "square";
+      osc.frequency.value = f;
+      gain.gain.setValueAtTime(0.14, ctx.currentTime + d);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + d + 0.14);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(ctx.currentTime + d); osc.stop(ctx.currentTime + d + 0.15);
+    });
+  } catch (e) { /* sin audio */ }
+}
+
+async function abrirComprobacionPedido(pedidoId) {
+  pedidoId = String(pedidoId);
+  const modal = document.getElementById("modalComprobarPedido");
+  if (!modal) return;
+  document.getElementById("cpLista").innerHTML = `<div class="text-center text-muted py-4">Cargando pedido…</div>`;
+  modal.classList.add("show");
+  try {
+    const response = await fetchAPI(API_URL + "?action=getDetallePedido&pedidoId=" + encodeURIComponent(pedidoId));
+    const data = await response.json();
+    if (!data.success) { toast(data.message || "No se pudo cargar el pedido", "error"); cerrarComprobacionPedido(); return; }
+    try { await asegurarProductosPOS(); } catch (e) { /* sin catálogo: solo se compara por código del pedido */ }
+    const lineas = [];
+    (data.detalle || []).forEach(it => {
+      const cod = _normCodigoEscaneo(it.CODIGO), col = String(it.COLOR || "");
+      const ya = lineas.find(l => l.cod === cod && l.color === col);
+      if (ya) ya.necesario += Number(it.cantidad) || 0;
+      else lineas.push({ cod, codigo: String(it.CODIGO || ""), producto: String(it.PRODUCTO || ""), color: col, necesario: Number(it.cantidad) || 0, leido: 0 });
+    });
+    _comprobacion = { pedidoId, pedido: data.pedido, lineas, historial: [], ultimoAviso: "" };
+    document.getElementById("cpTitulo").textContent = "Comprobar pedido " + pedidoId + " — " + String(data.pedido.CLIENTE || "");
+    document.getElementById("cpAvisoEnviado").checked = avisoEnviadoSinComprobarActivo();
+    _pintarComprobacion();
+    _enfocarEscaner();
+  } catch (e) {
+    toast("No se pudo cargar el pedido (sin conexión)", "error");
+    cerrarComprobacionPedido();
+  }
+}
+
+function cerrarComprobacionPedido() {
+  const m = document.getElementById("modalComprobarPedido");
+  if (m) m.classList.remove("show");
+  _comprobacion = null;
+}
+
+function _enfocarEscaner() {
+  const i = document.getElementById("cpEscaner");
+  if (i && document.getElementById("modalComprobarPedido").classList.contains("show")) { try { i.focus(); } catch (e) {} }
+}
+
+/** Qué línea corresponde a un código leído y cuántas unidades representa */
+function _resolverEscaneo(codigoLeido) {
+  const c = _normCodigoEscaneo(codigoLeido);
+  if (!c) return null;
+  const L = _comprobacion.lineas;
+  const buscar = (cod) => {
+    const k = _sinCerosIzq(cod);
+    return L.filter(l => l.cod === cod || (k && _sinCerosIzq(l.cod) === k));
+  };
+  let unidades = 1;
+  let candidatas = buscar(c);
+  if (!candidatas.length) {
+    // ¿es el código de una CAJA de algún producto del pedido?
+    let prod = null;
+    try { prod = buscarProductoPOSPorCodigoCaja(c) || buscarProductoPOSPorCodigoCaja(_sinCerosIzq(c)); } catch (e) {}
+    if (prod && Number(prod.UNIDADES_POR_CAJA) > 0) {
+      candidatas = buscar(_normCodigoEscaneo(prod.CODIGO));
+      unidades = Number(prod.UNIDADES_POR_CAJA);
+    }
+  }
+  if (!candidatas.length) return { desconocido: true };
+  const libre = candidatas.find(l => l.leido < l.necesario);
+  return { linea: libre || candidatas[0], unidades, completa: !libre };
+}
+
+function procesarEscaneoComprobacion(texto) {
+  if (!_comprobacion) return;
+  const r = _resolverEscaneo(texto);
+  if (!r) return;
+  const e = _comprobacion;
+  if (r.desconocido) {
+    _pitidoComprobacion("error");
+    e.ultimoAviso = `❌ El código ${String(texto).trim()} NO es de este pedido.`;
+    _pintarComprobacion("error"); return;
+  }
+  const l = r.linea;
+  if (r.completa) {
+    _pitidoComprobacion("error");
+    e.ultimoAviso = `⚠️ Sobra: ${l.producto} ya está completo (${l.leido}/${l.necesario}). No se sumó.`;
+    _pintarComprobacion("error"); return;
+  }
+  if (l.leido + r.unidades > l.necesario) {
+    _pitidoComprobacion("error");
+    e.ultimoAviso = `⚠️ Esa caja trae ${r.unidades} u. y a ${l.producto} le faltan ${l.necesario - l.leido}. No se sumó.`;
+    _pintarComprobacion("error"); return;
+  }
+  l.leido += r.unidades;
+  e.historial.push({ linea: l, unidades: r.unidades });
+  e.ultimoAviso = `✓ ${l.producto}${r.unidades > 1 ? " (caja de " + r.unidades + ")" : ""}  ${l.leido}/${l.necesario}`;
+  const todo = e.lineas.every(x => x.leido >= x.necesario);
+  _pitidoComprobacion(todo ? "completo" : "ok");
+  _pintarComprobacion(todo ? "completo" : "ok", l);
+}
+
+function ajustarLineaComprobacion(idx, delta) {
+  if (!_comprobacion) return;
+  const l = _comprobacion.lineas[idx];
+  if (!l) return;
+  const nuevo = Math.max(0, Math.min(l.necesario, l.leido + delta));
+  if (nuevo === l.leido) return;
+  if (delta > 0) _comprobacion.historial.push({ linea: l, unidades: nuevo - l.leido });
+  l.leido = nuevo;
+  _comprobacion.ultimoAviso = "";
+  _pintarComprobacion("", l);
+  _enfocarEscaner();
+}
+function completarLineaComprobacion(idx) {
+  if (!_comprobacion) return;
+  const l = _comprobacion.lineas[idx];
+  if (l && l.leido < l.necesario) ajustarLineaComprobacion(idx, l.necesario - l.leido);
+}
+function deshacerEscaneoComprobacion() {
+  if (!_comprobacion || !_comprobacion.historial.length) return;
+  const h = _comprobacion.historial.pop();
+  h.linea.leido = Math.max(0, h.linea.leido - h.unidades);
+  _comprobacion.ultimoAviso = "";
+  _pintarComprobacion("");
+  _enfocarEscaner();
+}
+function reiniciarComprobacion() {
+  if (!_comprobacion) return;
+  _comprobacion.lineas.forEach(l => { l.leido = 0; });
+  _comprobacion.historial = [];
+  _comprobacion.ultimoAviso = "";
+  _pintarComprobacion("");
+  _enfocarEscaner();
+}
+
+function _pintarComprobacion(tipo, lineaTocada) {
+  const e = _comprobacion;
+  if (!e) return;
+  const totNec = e.lineas.reduce((a, l) => a + l.necesario, 0);
+  const totLei = e.lineas.reduce((a, l) => a + l.leido, 0);
+  const completo = e.lineas.length > 0 && totLei >= totNec;
+  const pct = totNec ? Math.round(totLei * 100 / totNec) : 0;
+  // Pendientes primero (así lo que falta queda arriba); dentro de cada grupo, el orden del pedido
+  const orden = e.lineas.map((l, i) => i).sort((a, b) => {
+    const pa = e.lineas[a].leido >= e.lineas[a].necesario ? 1 : 0, pb = e.lineas[b].leido >= e.lineas[b].necesario ? 1 : 0;
+    return pa - pb || a - b;
+  });
+  document.getElementById("cpLista").innerHTML = orden.map(i => {
+    const l = e.lineas[i], ok = l.leido >= l.necesario;
+    return `<div class="cp-fila ${ok ? "ok" : (l.leido > 0 ? "parcial" : "")}${lineaTocada === l ? " tocada" : ""}">
+      <div class="cp-estado">${ok ? "✓" : ""}</div>
+      <div class="cp-prod"><div class="cp-nombre">${escapeHtml(l.producto)}${l.color ? ` <span class="cp-color">${escapeHtml(l.color)}</span>` : ""}</div>
+        <div class="cp-cod">${escapeHtml(l.codigo) || "sin código"}</div></div>
+      <div class="cp-cant">${l.leido}<span> / ${l.necesario}</span></div>
+      <div class="cp-botones">
+        <button type="button" title="Quitar una" onclick="ajustarLineaComprobacion(${i}, -1)">−</button>
+        <button type="button" title="Sumar una a mano (producto sin código legible)" onclick="ajustarLineaComprobacion(${i}, 1)">+</button>
+        ${ok ? "" : `<button type="button" title="Marcar todas" onclick="completarLineaComprobacion(${i})">Todo</button>`}
+      </div></div>`;
+  }).join("") || `<div class="text-muted py-3">Este pedido no tiene productos.</div>`;
+  document.getElementById("cpProgreso").style.width = pct + "%";
+  document.getElementById("cpProgresoTxt").textContent = `${totLei} de ${totNec} unidades · faltan ${Math.max(0, totNec - totLei)}`;
+  const aviso = document.getElementById("cpUltimo");
+  aviso.textContent = e.ultimoAviso || (completo ? "" : "Escaneá cada producto del pedido…");
+  aviso.className = "cp-ultimo" + (tipo === "error" ? " error" : (tipo === "ok" || tipo === "completo" ? " ok" : ""));
+  const banner = document.getElementById("cpCompleto");
+  banner.style.display = completo ? "block" : "none";
+  const estado = String(e.pedido.ESTADO || "").toUpperCase();
+  document.getElementById("cpBtnConfirmar").disabled = !completo;
+  const btnEnv = document.getElementById("cpBtnConfirmarEnviar");
+  btnEnv.disabled = !completo;
+  btnEnv.style.display = (estado === "ENVIADO" || estado === "CANCELADO") ? "none" : "inline-flex";
+  document.getElementById("cpBtnDeshacer").disabled = !e.historial.length;
+  if (tipo === "error") {
+    const caja = document.getElementById("cpCaja");
+    caja.classList.remove("sacudir"); void caja.offsetWidth; caja.classList.add("sacudir");
+  }
+}
+
+async function confirmarComprobacionPedido(yEnviar) {
+  const e = _comprobacion;
+  if (!e || !e.lineas.every(l => l.leido >= l.necesario)) return;
+  const id = e.pedidoId;
+  const unidades = e.lineas.reduce((a, l) => a + l.necesario, 0);
+  const botones = ["cpBtnConfirmar", "cpBtnConfirmarEnviar"].map(x => document.getElementById(x));
+  botones.forEach(b => { if (b) b.disabled = true; });
+  let ok = false, mensaje = "";
+  try {
+    const response = await fetchAPI(
+      API_URL + "?action=marcarPedidoComprobado&pedidoId=" + encodeURIComponent(id) + "&comprobado=SI&unidades=" + unidades,
+      {}, { timeoutMs: 30000 });
+    const data = await _leerRespuestaJSON(response);
+    if (data && data.success) {
+      ok = true;
+      const p = _pedidoLocalPorId(id);
+      if (p) { p.COMPROBADO = "SI"; p.COMPROBADO_POR = data.por || ""; p.COMPROBADO_FECHA = data.fecha || new Date().toISOString(); invalidarCache("pedidos"); }
+    } else {
+      mensaje = (data && data.message) || "No se pudo guardar la comprobación";
+    }
+  } catch (err) {
+    mensaje = err && err.name === "AbortError" ? "El servidor no respondió a tiempo" : (err.message || "Error de conexión");
+  }
+  if (!ok) {
+    botones.forEach(b => { if (b) b.disabled = false; });
+    toast("No se guardó la comprobación: " + mensaje, "error");
+    return;
+  }
+  cerrarComprobacionPedido();
+  toast(`Pedido ${id}: comprobado ✓`, "success");
+  if (yEnviar) await cambiarEstado(id, "ENVIADO", null);
+  else { try { _refrescarPedidosConDestello(id); } catch (x) { try { renderPedidos(pedidosGlobal); } catch (y) {} } }
+}
+
+function cambiarAvisoEnviadoSinComprobar(activo) {
+  try { localStorage.setItem(COMPROBAR_AVISO_KEY, activo ? "1" : "0"); } catch (e) {}
+}
+
+/**
+ * Se llama desde cambiarEstado antes de pasar un pedido a ENVIADO.
+ * Devuelve true si hay que frenar (el usuario va a comprobarlo o desistió).
+ */
+async function frenarEnvioSinComprobar(pedidoId, el) {
+  pedidoId = String(pedidoId);
+  if (!avisoEnviadoSinComprobarActivo() || pedidoEstaComprobado(pedidoId) || _comprobacionOmitida.has(pedidoId)) return false;
+  if (el && el.tagName === "SELECT") el.value = el.dataset.estadoPrevio || el.value;
+  const comprobar = await confirmarAccionAsync(
+    `El pedido ${pedidoId} todavía NO fue comprobado con el escáner.\n\n¿Querés comprobarlo ahora, antes de enviarlo?`,
+    "🔍 Pedido sin comprobar");
+  if (comprobar) { abrirComprobacionPedido(pedidoId); return true; }
+  const igual = await confirmarAccionAsync(
+    `¿Marcar el pedido ${pedidoId} como ENVIADO sin comprobarlo?\n\nPuede ir incompleto.`,
+    "⚠️ Enviar sin comprobar");
+  if (!igual) return true;
+  _comprobacionOmitida.add(pedidoId);
+  if (el && el.tagName === "SELECT") el.value = "ENVIADO";
+  return false;
+}
+
+// Lector de códigos: la mayoría "escribe" el código y manda Enter.
+document.addEventListener("keydown", (ev) => {
+  const modal = document.getElementById("modalComprobarPedido");
+  if (!modal || !modal.classList.contains("show") || !_comprobacion) return;
+  const input = document.getElementById("cpEscaner");
+  if (ev.key === "Escape") { cerrarComprobacionPedido(); return; }
+  if (ev.target === input && ev.key === "Enter") {
+    ev.preventDefault();
+    const v = input.value; input.value = "";
+    procesarEscaneoComprobacion(v);
+    return;
+  }
+  // Si se escribe en cualquier otro lado (que no sea un botón/casilla), el texto va al campo del escáner
+  const t = ev.target;
+  if (t !== input && !(t && /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(t.tagName)) && ev.key.length === 1 && !ev.ctrlKey && !ev.metaKey && !ev.altKey) _enfocarEscaner();
+});
+document.addEventListener("click", (ev) => {
+  const modal = document.getElementById("modalComprobarPedido");
+  if (modal && modal.classList.contains("show") && ev.target && !/^(INPUT|BUTTON|SELECT|TEXTAREA|LABEL)$/.test(ev.target.tagName)) _enfocarEscaner();
+});
 
 /* ===================== PAGOS ONLINE DE LA PÁGINA WEB (v2.7.0) ===================== */
 
@@ -6229,6 +6551,7 @@ async function confirmarAgregarStock() {
   try {
     const params = new URLSearchParams({
       action: "sumarStockProducto",
+      esIngreso: "SI",
       codigo: codigo,
       cantidad: cantidad,
       rol: obtenerRolActual()
@@ -9508,6 +9831,42 @@ function renderTicketPOS() {
 
   actualizarUIDescuentoPOS();
   guardarVentaEnCursoPOS();
+  publicarPantallaCliente(subtotal, montoDescuento, total);
+}
+
+/* ---- segunda pantalla (la del cliente) — v2.9.0 ---- */
+
+let _pcQr = null;        // { imagen, generando, proveedor, ayuda, monto } mientras hay un cobro con QR en curso
+let _pcEvento = null;    // { tipo: "pagado", ts, monto } cuando entra el pago
+let _pcUltimo = null;    // último estado enviado (para reenviarlo cuando solo cambia el QR)
+
+/** Le manda a la ventana del cliente (si está abierta) el ticket tal cual está: lista, total y, si hay, el QR. Solo en la app de escritorio. */
+function publicarPantallaCliente(subtotal, montoDescuento, total) {
+  const bridge = window.veekpos;
+  if (!bridge || typeof bridge.actualizarPantallaCliente !== "function") return;
+  try {
+    if (subtotal === undefined && !_pcUltimo) {
+      // todavía no se dibujó ningún ticket (recién arrancó la caja): se arma con lo que hay
+      subtotal = ticketPOS.reduce((acc, i) => acc + i.PRECIO * i.cantidad, 0);
+      const c = calcularDescuentoPOS(subtotal); montoDescuento = c.montoDescuento; total = c.total;
+    }
+    if (subtotal !== undefined) {
+      _pcUltimo = {
+        items: ticketPOS.map(i => ({ nombre: i.PRODUCTO, cantidad: i.cantidad, precio: i.PRECIO, subtotal: i.PRECIO * i.cantidad })),
+        subtotal, descuento: montoDescuento, total
+      };
+    }
+    // El nombre del local se lee al momento de enviar (Configuración → Negocio → "Nombre del local"), así se actualiza apenas carga o se guarda la config
+    const negocio = (configNegocioCache && configNegocioCache.nombre) || "";
+    bridge.actualizarPantallaCliente(Object.assign({}, _pcUltimo, { negocio, qr: _pcQr, evento: _pcEvento }));
+  } catch (e) { /* la segunda pantalla es un extra: nunca frena una venta */ }
+}
+
+/** Muestra (o saca, con null) el QR de cobro en la pantalla del cliente. `evento` = "pagado" para el cartel de "¡Pago recibido!" */
+function pantallaClienteQR(qr, evento) {
+  _pcQr = qr || null;
+  if (evento === "pagado") _pcEvento = { tipo: "pagado", ts: Date.now(), monto: (_pcUltimo && _pcUltimo.total) || 0 };
+  publicarPantallaCliente();
 }
 
 /* ---- discount ---- */
@@ -9644,9 +10003,14 @@ function actualizarUIDescuentoPOS() {
   if (descuentoActivoPOS && descuentoValorPOS > 0) {
     btn.classList.add("has-discount");
     const palabra = ajusteModoPOS === "RECARGO" ? "Recargo" : "Descuento";
+    // Siempre con el monto en pesos que significa sobre el ticket actual (con el porcentaje, además, el porcentaje)
+    const subtotal = ticketPOS.reduce((acc, i) => acc + i.PRECIO * i.cantidad, 0);
+    const { montoDescuento } = calcularDescuentoPOS(subtotal);
+    const signo = montoDescuento < 0 ? "+" : "-";
+    const monto = `${signo}$${Math.abs(montoDescuento).toLocaleString("es-AR")}`;
     label.innerText = descuentoTipoPOS === "PORCENTAJE"
-      ? `${palabra} aplicado: ${descuentoValorPOS}%`
-      : `${palabra} aplicado: $${descuentoValorPOS.toLocaleString("es-AR")}`;
+      ? `${palabra} aplicado: ${descuentoValorPOS}% (${monto})`
+      : `${palabra} aplicado: ${monto}`;
   } else {
     btn.classList.remove("has-discount");
     label.innerText = "Agregar descuento";
@@ -9748,6 +10112,10 @@ function abrirModalFinalizarVenta() {
 
 function cerrarModalFinalizarVenta() {
   document.getElementById("modalFinalizarVentaBackdrop").classList.remove("show");
+  // Si se cancela, la pantalla del cliente vuelve a lo que realmente tiene el ticket
+  const subtotal = ticketPOS.reduce((a, i) => a + i.PRECIO * i.cantidad, 0);
+  const { montoDescuento, total } = calcularDescuentoPOS(subtotal);
+  publicarPantallaCliente(subtotal, montoDescuento, total);
 }
 
 function mfvElegirPago(btn, valor) {
@@ -9918,6 +10286,8 @@ function mfvActualizarDescuento() {
 
   document.getElementById("mfvTotal").textContent = "$" + total.toLocaleString("es-AR");
   if (typeof depMfvTituloUsd === "function") depMfvTituloUsd(total);
+  // El cliente ve el descuento o recargo (y el total) mientras se está cargando, no recién al confirmar
+  publicarPantallaCliente(subtotal, esRecargo ? -monto : monto, total);
   const info = document.getElementById("mfvDescuentoInfo");
   if (monto > 0) {
     info.style.display = "block";
@@ -14547,7 +14917,7 @@ const _tamanosDePapel = (papel) => papel === "ROLLO" ? ETQ_TAMANOS.ROLLO : ETQ_T
 
 const ETQ_FABRICA = {
   papel: "A4", hojaAncho: 210, hojaAlto: 297, tamano: "a4-63x38", ancho: 63, alto: 38, separacion: 2, margen: 5, copias: 1, borde: "punteado",
-  verNegocio: false, verNombre: true, verCategoria: false, verPrecio: true, verPrecioCaja: false,
+  verNegocio: false, verNombre: true, verCategoria: false, verPrecio: true, verPrecioCaja: true,
   verBarras: true, verCodigo: true, verFecha: false, textoExtra: "",
   tamPrecio: "auto", tamNombre: "1", lineasNombre: "2", altoBarras: "0.26", alineacion: "center", decimales: "0",
   precioResaltado: false, negrita: true,
@@ -14588,8 +14958,20 @@ function _aplicarColoresRapidosEtq(btn) {
   actualizarPreviewEtiquetas();
 }
 
+/**
+ * Versión de la configuración guardada de etiquetas.
+ * 2: el precio por caja viene tildado de fábrica. Antes venía destildado,
+ *    así que en las configuraciones viejas (sin versión) se vuelve a tildar
+ *    una vez; si después lo destildan, se respeta.
+ */
+const ETQ_VERSION_CONFIG = 2;
+
 function _configEtiquetasGuardada() {
-  try { return Object.assign({}, ETQ_FABRICA, JSON.parse(localStorage.getItem("vpos_etq_config") || "{}")); }
+  try {
+    const guardada = JSON.parse(localStorage.getItem("vpos_etq_config") || "{}") || {};
+    if ((Number(guardada.version) || 1) < 2) delete guardada.verPrecioCaja;
+    return Object.assign({}, ETQ_FABRICA, guardada);
+  }
   catch (e) { return Object.assign({}, ETQ_FABRICA); }
 }
 
@@ -14636,6 +15018,7 @@ function leerConfigEtiquetas() {
 function _guardarConfigEtiquetas(cfg) {
   const guardar = {};
   Object.keys(ETQ_FABRICA).forEach(k => { guardar[k] = cfg[k]; });
+  guardar.version = ETQ_VERSION_CONFIG;
   try { localStorage.setItem("vpos_etq_config", JSON.stringify(guardar)); } catch (e) {}
 }
 
@@ -14685,8 +15068,15 @@ function _htmlEtiqueta(p, cfg, idSvg) {
     ? `background:${_colorEtq(cfg.colorResFondo, "#000000")};color:${_colorEtq(cfg.colorResLetra, "#ffffff")};`
     : `color:${_colorEtq(cfg.colorPrecio, "#000000")};`;
   if (cfg.verPrecio) partes.push(`<div class="etq-precio${cfg.precioResaltado ? " resaltado" : ""}" style="font-size:${pt(tamPrecioMm)};${colorPrecio}">${_precioEtiqueta(p.PRECIO, cfg)}</div>`);
-  if (cfg.verPrecioCaja && Number(p.UNIDADES_POR_CAJA) > 0 && Number(p.PRECIO_CAJA) > 0) {
-    partes.push(`<div class="etq-chico" style="font-size:${chico}">Caja x${escapeHtml(p.UNIDADES_POR_CAJA)}: <b>${_precioEtiqueta(p.PRECIO_CAJA, cfg)}</b></div>`);
+  // Segundo precio: si el producto se vende también por caja (tiene unidades
+  // y precio de caja cargados), va debajo del precio por unidad con la
+  // cantidad que trae la caja. Más grande que los textos chicos para que se
+  // lea de un vistazo; si no entra, _ajustarEtiquetas lo achica con el resto.
+  const unidadesCaja = Math.floor(Number(p.UNIDADES_POR_CAJA) || 0), precioCaja = Number(p.PRECIO_CAJA) || 0;
+  if (cfg.verPrecioCaja && unidadesCaja > 0 && precioCaja > 0) {
+    const tamCajaMm = Math.max(2.2, Math.min(tamPrecioMm * 0.5, H * 0.12, W * 0.07));
+    const colorCaja = cfg.precioResaltado ? "" : `color:${_colorEtq(cfg.colorPrecio, "#000000")};`;
+    partes.push(`<div class="etq-caja" style="font-size:${pt(tamCajaMm)};${colorCaja}">Caja x${unidadesCaja} u.: <b>${_precioEtiqueta(precioCaja, cfg)}</b></div>`);
   }
   // Alto del código: proporcional a la etiqueta según la opción elegida, nunca menos de 5 mm (más bajo cuesta leerlo)
   const altoBarrasMm = Math.max(5, H * Number(cfg.altoBarras || 0.26)).toFixed(1);
@@ -16070,6 +16460,56 @@ async function guardarConfigRed() {
 }
 
 
+/* ===================== SEGUNDA PANTALLA PARA EL CLIENTE (v2.9.0) ===================== */
+
+async function cargarConfigPantallaCliente() {
+  const bridge = window.veekpos;
+  const card = document.getElementById("cardPantallaCliente");
+  if (!bridge || typeof bridge.obtenerConfigPantallaCliente !== "function" || !card) return;
+  card.style.display = "block";
+  let cfg;
+  try { cfg = await bridge.obtenerConfigPantallaCliente(); } catch (e) { return; }
+
+  document.getElementById("pcActiva").checked = !!cfg.activa;
+  document.getElementById("pcAlias").value = cfg.alias || "";
+  const sel = document.getElementById("pcDisplay");
+  sel.innerHTML = `<option value="auto">Automática (la que no es la principal)</option>` +
+    cfg.pantallas.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.etiqueta)}</option>`).join("");
+  sel.value = cfg.pantallas.some(p => p.id === cfg.displayId) ? cfg.displayId : "auto";
+
+  const estado = document.getElementById("pcEstado");
+  if (!cfg.haySegunda) estado.innerHTML = `⚠️ No detecto una segunda pantalla conectada. Con un solo monitor no se abre sola (taparía el POS); podés probarla en una ventana.`;
+  else if (cfg.abierta) estado.innerHTML = `<span style="color:var(--green-600); font-weight:600;">✓ Mostrándose al cliente</span>`;
+  else estado.textContent = cfg.activa ? "Segunda pantalla detectada." : "Desactivada.";
+  document.getElementById("pcBtnPrueba").style.display = cfg.haySegunda ? "none" : "inline-block";
+}
+
+/** El alias de la segunda pantalla se guarda aparte: no reabre la ventana ni toca el CBU / alias de los pedidos */
+async function guardarAliasPantallaCliente() {
+  const bridge = window.veekpos;
+  if (!bridge || typeof bridge.fijarConfigPantallaCliente !== "function") return;
+  const alias = document.getElementById("pcAlias").value.trim();
+  try {
+    await bridge.fijarConfigPantallaCliente({ alias });
+    toast(alias ? "Alias de la pantalla del cliente guardado" : "Se quitó el alias de la pantalla del cliente", "success");
+  } catch (e) { toast("No se pudo guardar el alias", "error"); }
+}
+
+async function guardarConfigPantallaCliente(enVentana) {
+  const bridge = window.veekpos;
+  if (!bridge || typeof bridge.fijarConfigPantallaCliente !== "function") return;
+  try {
+    const r = await bridge.fijarConfigPantallaCliente({
+      activa: document.getElementById("pcActiva").checked,
+      displayId: document.getElementById("pcDisplay").value,
+      enVentana: !!enVentana
+    });
+    if (r && r.motivo === "sin-segunda-pantalla") toast("Activada, pero no hay una segunda pantalla conectada todavía. Se abre sola cuando la conectes.", "info");
+    if (typeof publicarPantallaCliente === "function") publicarPantallaCliente(); // que arranque ya con el ticket actual
+  } catch (e) { toast("No se pudo cambiar la segunda pantalla", "error"); }
+  cargarConfigPantallaCliente();
+}
+
 /* ===================== PROVEEDOR DEL COBRO CON QR + UALÁ BIS (v2.6.0) ===================== */
 
 async function cargarConfigProveedorCobro() {
@@ -16346,6 +16786,7 @@ function abrirModalQRDePrueba() {
   document.getElementById("mpQrEsperando").style.display = "block";
   document.getElementById("mpQrImagen").src = svgFalso;
   document.getElementById("mpQrBackdrop").classList.add("show");
+  pantallaClienteQR({ imagen: svgFalso, proveedor: "prueba", monto: 0 });
 
   // Empuja el mismo QR falso a la pantalla/tablet del cliente (si hay
   // una conectada) — así también se puede probar esa parte sin
@@ -16373,6 +16814,7 @@ async function iniciarCobroMercadoPago(total) {
   document.getElementById("mpQrEsperando").style.display = "block";
   document.getElementById("mpQrImagen").src = "";
   document.getElementById("mpQrBackdrop").classList.add("show");
+  pantallaClienteQR({ generando: true, monto: total });
 
   const subtotal = ticketPOS.reduce((acc, item) => acc + (item.PRECIO * item.cantidad), 0);
   const itemsSnapshot = [...ticketPOS]; // snapshot antes de limpiar
@@ -16396,6 +16838,7 @@ async function iniciarCobroMercadoPago(total) {
     { const t = document.getElementById("mpQrTitulo"); if (t) t.textContent = "Cobrar con " + mpNombreProveedorActual; }
     { const a = document.getElementById("mpQrAyuda"); if (a && resultado.ayuda) { a.textContent = resultado.ayuda; a.style.display = "block"; } }
     document.getElementById("mpQrImagen").src = resultado.qrImagenDataUrl;
+    pantallaClienteQR({ imagen: resultado.qrImagenDataUrl, proveedor: mpNombreProveedorActual, ayuda: resultado.ayuda || "", monto: total });
     mpPollingIniciadoEn = Date.now();
     mpProcesandoConfirmacion = false;
     mpPollingIntervalId = setInterval(consultarCobroMercadoPagoPolling, 3000);
@@ -16465,6 +16908,7 @@ async function consultarCobroMercadoPagoPolling() {
       mpProcesandoConfirmacion = true; // a partir de acá, ninguna otra vuelta en vuelo va a duplicar esto (ver comentario arriba)
       detenerPollingMercadoPago();
       document.getElementById("mpQrBackdrop").classList.remove("show");
+      pantallaClienteQR(null, "pagado");
       toast("Pago de " + mpNombreProveedorActual + " confirmado ✓", "success");
 
       if (mpVentaEnCurso) {
@@ -16543,6 +16987,7 @@ function mostrarErrorCobroMercadoPago(mensaje) {
   detenerPollingMercadoPago();
   mpProcesandoConfirmacion = false;
   mpPollingIniciadoEn = null;
+  pantallaClienteQR(null);
   const el = document.getElementById("mpQrEsperando");
   const err = document.getElementById("mpQrError");
   const txt = document.getElementById("mpQrErrorTexto");
@@ -16561,6 +17006,7 @@ function cancelarCobroMercadoPago() {
   mpPollingIniciadoEn = null;
   const backdrop = document.getElementById("mpQrBackdrop");
   if (backdrop) backdrop.classList.remove("show");
+  pantallaClienteQR(null);
   const referenciaCancelada = mpReferenciaActual; // con la API nueva de MP, se anula la orden
   mpReferenciaActual = null;
   mpVentaEnCurso = null;
