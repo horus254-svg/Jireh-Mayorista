@@ -650,6 +650,18 @@
     cuerpo.appendChild(div);
   }
 
+  /** ¿La venta tiene una factura vigente (emitida o en cola)? */
+  async function ventaFacturada(venta) {
+    if (!disponible()) return false;
+    const refs = [refDeVenta(venta), "VEN:" + String(venta.VENTA_ID || venta.ID || "")];
+    const r = await llamar("obtenerPorRefs", { refs });
+    const facturas = r && r.success ? r.facturas : cache;
+    return refs.some(x => {
+      const f = facturas[x];
+      return !!f && f.estado !== "ANULADA" && f.estado !== "RECHAZADA" && !(f.notaCredito && f.notaCredito.estado === "EMITIDA");
+    });
+  }
+
   function notaCreditoPedido(ref) {
     confirmarAccion("Se emite una nota de crédito por el total de la factura de este pedido (la anula ante ARCA). ¿Continuar?", async () => {
       const r = await llamar("solicitarNotaCredito", { ref, motivo: "Anulación del pedido" });
@@ -977,7 +989,7 @@
     disponible, activa, refrescarEstado, cargarConfig, guardarConfig, generarPedidoCertificado, cargarCertificado,
     probarConexion, mostrarAyudaCertificado, abrirComprobantes,
     alAbrirModalVenta, elegirFacturar, capturarModal, trasVenta, facturaParaImprimir,
-    celdaVenta, facturarVentaHistorial, enDetallePedido, notaCreditoPedido, trasAnulacion, imprimirPorRef, imprimirComprobante,
+    celdaVenta, facturarVentaHistorial, ventaFacturada, enDetallePedido, notaCreditoPedido, trasAnulacion, imprimirPorRef, imprimirComprobante,
     // impresión (los usan buildThermalHTML / buildThermalESCPOS)
     htmlEncabezado, htmlFilasA, htmlTotalesA, htmlPie, escposEncabezado, escposFilasA, escposTotalesA, escposPie,
     _cache: cache

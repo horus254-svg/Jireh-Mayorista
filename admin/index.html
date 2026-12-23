@@ -2811,6 +2811,36 @@
             Aparece en la segunda pantalla debajo del total para que el cliente transfiera. Es independiente del CBU / alias de <strong>Datos bancarios</strong> (el de los pedidos): cambiar uno no cambia el otro. Se guarda en esta computadora. Vacío = no se muestra.
           </div>
         </div>
+        <hr>
+        <h6 style="font-size:14px;">Personalizar</h6>
+        <div class="row g-2 mb-2">
+          <div class="col-12 col-md-6"><label class="form-label" for="pcBienvenida">Mensaje de bienvenida</label>
+            <input type="text" class="form-control form-control-sm" id="pcBienvenida" maxlength="80" placeholder="¡Bienvenido a tu negocio!" onchange="guardarDisenoPantalla()"></div>
+          <div class="col-12 col-md-6"><label class="form-label" for="pcAgradecimiento">Mensaje al recibir el pago</label>
+            <input type="text" class="form-control form-control-sm" id="pcAgradecimiento" maxlength="120" placeholder="Gracias por su compra" onchange="guardarDisenoPantalla()"></div>
+          <div class="col-12"><label class="form-label" for="pcAviso">Aviso fijo abajo (promos, horarios, redes)</label>
+            <input type="text" class="form-control form-control-sm" id="pcAviso" maxlength="160" placeholder="Vacío = no se muestra" onchange="guardarDisenoPantalla()"></div>
+        </div>
+        <div class="d-flex flex-wrap align-items-end gap-3 mb-2">
+          <label class="form-label mb-0">Color de fondo<br><input type="color" class="form-control form-control-color" id="pcColorFondo" value="#0b1220" onchange="guardarDisenoPantalla()"></label>
+          <label class="form-label mb-0">Color destacado<br><input type="color" class="form-control form-control-color" id="pcColorAcento" value="#38bdf8" onchange="guardarDisenoPantalla()"></label>
+          <button type="button" class="btn btn-outline-secondary btn-sm" onclick="restaurarColoresPantalla()">Colores originales</button>
+        </div>
+        <label class="d-flex align-items-center gap-2 mb-2" style="cursor:pointer;">
+          <input type="checkbox" id="pcTemporada" checked onchange="guardarDisenoPantalla()"> Acompañar el tema de temporada del catálogo (mientras dure, reemplaza los colores)
+        </label>
+        <div class="mb-2">
+          <label class="form-label" for="pcLogo">Logo</label>
+          <input type="file" class="form-control form-control-sm" id="pcLogo" accept="image/png,image/jpeg,image/webp" onchange="cargarLogoPantalla(this)">
+          <div id="pcLogoVista" class="mt-1"></div>
+        </div>
+        <div class="mb-2">
+          <label class="form-label" for="pcImagenes">Imágenes de promociones (hasta 6, se ven cuando no hay una venta en curso)</label>
+          <input type="file" class="form-control form-control-sm" id="pcImagenes" accept="image/png,image/jpeg,image/webp" multiple onchange="agregarImagenesPantalla(this)">
+          <div id="pcImagenesVista" class="d-flex flex-wrap gap-2 mt-1"></div>
+          <label class="form-label mt-2 mb-0" for="pcSegundos">Segundos por imagen</label>
+          <input type="number" class="form-control form-control-sm" id="pcSegundos" min="3" max="60" value="8" style="max-width:100px;" onchange="guardarDisenoPantalla()">
+        </div>
         <div id="pcEstado" class="text-muted" style="font-size:12.5px;"></div>
         <button class="btn btn-outline-secondary btn-sm mt-2" id="pcBtnPrueba" style="display:none;" onclick="guardarConfigPantallaCliente(true)">Probar en una ventana</button>
       </div>
@@ -4053,13 +4083,13 @@
 <div class="product-modal-backdrop" id="pedidoAdminModalBackdrop">
   <div class="product-modal pedido-admin-modal">
     <div class="product-modal-header">
-      <h6>Generar Pedido</h6>
+      <h6 id="paTitulo">Generar Pedido</h6>
       <button onclick="cerrarModalPedidoAdmin()">✕</button>
     </div>
 
     <div class="product-modal-body">
 
-      <div class="config-preview-hint mb-3">
+      <div class="config-preview-hint mb-3" id="paAyuda">
         <span class="ic">ℹ️</span>
         Esto crea un pedido (queda en la sección Pedidos) — no es una venta (no entra en la caja), pero aparta el stock de esos productos hasta que se entregue o se cancele. El ticket actual del POS se usa como detalle del pedido.
       </div>
@@ -4136,8 +4166,21 @@
 
       </div><!-- /paFormularioCliente -->
 
+      <!-- Solo al pasar una venta del POS a Pedidos -->
+      <div class="mb-2" id="paMoverPagoWrap" style="display:none;">
+        <label class="form-label fw-bold">¿El pedido ya está pagado?</label>
+        <div class="form-check">
+          <input class="form-check-input" type="radio" name="paMoverPago" id="paMoverPagado" value="SI" checked>
+          <label class="form-check-label" for="paMoverPagado">Sí: la plata sigue en la caja el día de la venta y el pedido queda cobrado</label>
+        </div>
+        <div class="form-check">
+          <input class="form-check-input" type="radio" name="paMoverPago" id="paMoverPendiente" value="NO">
+          <label class="form-check-label" for="paMoverPendiente">No: la venta sale de la caja y el pedido queda sin cobrar</label>
+        </div>
+      </div>
+
       <!-- Crédito / recargo opcional -->
-      <div class="mb-2">
+      <div class="mb-2" id="paAjusteWrap">
         <label class="form-label" style="font-size:12.5px;font-weight:600;">
           Ajuste de crédito (opcional)
           <span class="text-muted" style="font-size:11px;font-weight:400;">— positivo = recargo, negativo = descuento</span>
@@ -4162,7 +4205,7 @@
 
     <div class="product-modal-actions">
       <button class="btn btn-outline-secondary" onclick="cerrarModalPedidoAdmin()">Cancelar</button>
-      <button class="btn btn-success" id="btnConfirmarPedidoAdmin" onclick="confirmarPedidoAdmin()">Crear Pedido</button>
+      <button class="btn btn-success" id="btnConfirmarPedidoAdmin" onclick="confirmarModalPedido()">Crear Pedido</button>
     </div>
   </div>
 </div>
@@ -5036,10 +5079,10 @@
 
 <script defer src="vendor/chart.umd.min.js"></script>
 
-<script src="temporadas.js"></script>
+<script src="temporadas.js?v=3.1.0"></script>
 <script src="informe-errores.js"></script>
 <script src="veek-auth.js"></script>
-<script src="admin.js?v=3.0.2"></script>
+<script src="admin.js?v=3.1.0"></script>
 <script src="deposito.js"></script>
 <script src="deposito-docs.js"></script>
 <script src="deposito-ficha.js"></script>

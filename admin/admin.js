@@ -1514,6 +1514,7 @@ async function guardarTemporada() {
     const data = await res.json();
     if (!data.success) { toast(data.message || "No se pudo guardar el tema", "error"); return; }
     configNegocioCache = { ...configNegocioCache, temporada: d };
+    publicarPantallaCliente(); // la segunda pantalla acompaña el tema
     aplicarTemaAdmin(configNegocioCache);
     actualizarEstadoTemporada();
     const T = window.VeekTemporadas;
@@ -2379,7 +2380,7 @@ function renderVentasPOSHistorial(lista) {
       const fechaObj = v.FECHA ? new Date(v.FECHA) : null;
       const fecha = fechaObj ? fechaObj.toLocaleDateString("es-AR") : "—";
       const hora  = fechaObj ? fechaObj.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" }) : "—";
-      const items = v.ITEMS || v.DETALLE || "—";
+      const items = v.ITEMS || v.DETALLE || (String(v.VENDEDOR || "") === "PEDIDO WEB" && v.OBSERVACIONES) || "—";
       const pago  = v.FORMA_PAGO || v.PAGO || "—";
       const total = Number(v.TOTAL || 0).toLocaleString("es-AR");
       const anulada = String(v.ANULADA || "").toUpperCase() === "SI";
@@ -2392,7 +2393,7 @@ function renderVentasPOSHistorial(lista) {
       if (esResumen) tr.className = "fila-resumen-ventas";
       if (anulada) tr.style.cssText = "background:#fff0f0;color:#b91c1c;";
       const badgeAnulada = anulada
-        ? `<span class="badge bg-danger ms-1" style="font-size:10px;text-decoration:none;">ANULADA${motivo ? " · " + escapeHtml(motivo) : ""}</span>`
+        ? `<span class="badge bg-danger ms-1" style="font-size:10px;text-decoration:none;">${/^Movida a pedido/.test(motivo) ? escapeHtml(motivo.toUpperCase()) : "ANULADA" + (motivo ? " · " + escapeHtml(motivo) : "")}</span>`
         : "";
       tr.innerHTML = `
         <td class="mono" style="${anulada ? 'text-decoration:line-through;' : ''}">${escapeHtml(String(v.VENTA_ID || v.ID || "—"))}${badgeAnulada}</td>
@@ -2404,7 +2405,9 @@ function renderVentasPOSHistorial(lista) {
           <button class="btn btn-sm btn-outline-secondary"
             onclick="imprimirVentaDesdeData(_ventasMapPOS['${escapeJsAttr(_vid)}'])" title="Reimprimir">Reimprimir</button>${typeof esModoDeposito === "function" && esModoDeposito() && !anulada ? `
           <button class="btn btn-sm btn-outline-secondary ms-1"
-            onclick="abrirBoletaDesdeVenta(_ventasMapPOS['${escapeJsAttr(_vid)}'])" title="Boleta de entrega A4">Boleta</button>` : ""}
+            onclick="abrirBoletaDesdeVenta(_ventasMapPOS['${escapeJsAttr(_vid)}'])" title="Boleta de entrega A4">Boleta</button>` : ""}${sePuedeMoverAPedido(v) ? `
+          <button class="btn btn-sm btn-outline-primary ms-1"
+            onclick="abrirMoverVentaAPedido(_ventasMapPOS['${escapeJsAttr(_vid)}'])" title="Pasar esta venta a Pedidos">A Pedidos</button>` : ""}
           <button class="btn btn-sm btn-outline-danger ms-1"
             onclick="eliminarVentaPOS(_ventasMapPOS['${escapeJsAttr(_vid)}'])"
             ${anulada ? 'disabled title="Ya anulada"' : 'title="Anular"'}>Anular</button>${window.ArcaUI ? ArcaUI.celdaVenta(v, anulada) : ""}`}
@@ -9858,7 +9861,8 @@ function publicarPantallaCliente(subtotal, montoDescuento, total) {
     }
     // El nombre del local se lee al momento de enviar (Configuración → Negocio → "Nombre del local"), así se actualiza apenas carga o se guarda la config
     const negocio = (configNegocioCache && configNegocioCache.nombre) || "";
-    bridge.actualizarPantallaCliente(Object.assign({}, _pcUltimo, { negocio, qr: _pcQr, evento: _pcEvento }));
+    const temporada = (configNegocioCache && configNegocioCache.temporada) || null;
+    bridge.actualizarPantallaCliente(Object.assign({}, _pcUltimo, { negocio, temporada, qr: _pcQr, evento: _pcEvento }));
   } catch (e) { /* la segunda pantalla es un extra: nunca frena una venta */ }
 }
 
@@ -10524,6 +10528,14 @@ function abrirModalPedidoAdmin() {
   // timeout): el backend no crea un segundo pedido con el mismo id.
   window._idOperacionPedidoAdmin = "PA-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8);
 
+  mostrarModalPedido(total, null);
+}
+
+/** Prepara el modal de pedido. venta = null: pedido desde el ticket; si no, se mueve esa venta. */
+function mostrarModalPedido(total, venta) {
+  window._ventaAMover = venta;
+  _textosModalPedido(venta);
+
   // Limpiar formulario
   paLimpiarCliente();
   document.getElementById("paTotal").textContent = "$" + total.toLocaleString("es-AR");
@@ -10600,6 +10612,7 @@ function paLimpiarCliente() {
 
 /** Recalcula el total del pedido aplicando el % de crédito/recargo */
 function paActualizarTotalConCredito() {
+  if (window._ventaAMover) return; // el total es el de la venta
   const subtotal = ticketPOS.reduce((acc, item) => acc + (item.PRECIO * item.cantidad), 0);
   const { total: totalBase } = calcularDescuentoPOS(subtotal);
 
@@ -10632,7 +10645,93 @@ function paActualizarTotalConCredito() {
   }
 }
 
+let _ayudaPedidoOriginal = null;
+
+/** Título, ayuda y campos del modal según sea un pedido nuevo o una venta que se mueve */
+function _textosModalPedido(venta) {
+  const ayuda = document.getElementById("paAyuda");
+  if (_ayudaPedidoOriginal === null) _ayudaPedidoOriginal = ayuda.innerHTML;
+  document.getElementById("paTitulo").textContent = venta ? "Pasar venta " + (venta.VENTA_ID || venta.ID) + " a Pedidos" : "Generar Pedido";
+  ayuda.innerHTML = venta
+    ? '<span class="ic">ℹ️</span> La venta pasa a la sección Pedidos con los mismos productos y el mismo total. El stock no cambia (ya se había descontado).'
+    : _ayudaPedidoOriginal;
+  document.getElementById("btnConfirmarPedidoAdmin").textContent = venta ? "Pasar a Pedidos" : "Crear Pedido";
+  document.getElementById("paAjusteWrap").style.display = venta ? "none" : "";
+  document.getElementById("paMoverPagoWrap").style.display = venta ? "" : "none";
+  if (venta) {
+    // A cuenta corriente no entró plata: solo puede quedar pendiente
+    const hayPlata = ["EFECTIVO", "TRANSFERENCIA", "TARJETA", "MIXTO", "DOLARES"].includes(String(venta.FORMA_PAGO || "").toUpperCase());
+    document.getElementById("paMoverPagado").disabled = !hayPlata;
+    document.getElementById(hayPlata ? "paMoverPagado" : "paMoverPendiente").checked = true;
+  }
+}
+
+/** Botón del modal */
+function confirmarModalPedido() {
+  return window._ventaAMover ? confirmarMoverVentaAPedido() : confirmarPedidoAdmin();
+}
+
+/** ¿Es una venta del POS (no un cobro, ni anulada, ni un resumen, ni una sin subir)? */
+function sePuedeMoverAPedido(v) {
+  return !!v && !v.PENDIENTE_SYNC && !/^RES-/i.test(String(v.VENTA_ID || v.ID || "")) &&
+    String(v.ANULADA || "").toUpperCase() !== "SI" && String(v.VENDEDOR || "").toUpperCase() !== "PEDIDO WEB";
+}
+
+/** Botón "A Pedidos" del historial de ventas */
+async function abrirMoverVentaAPedido(venta) {
+  if (!sePuedeMoverAPedido(venta)) return;
+  // Una venta facturada no se mueve: el pedido se podría facturar de nuevo
+  if (window.ArcaUI && await ArcaUI.ventaFacturada(venta)) {
+    toast("Esta venta tiene factura electrónica: no se puede pasar a Pedidos", "error");
+    return;
+  }
+  mostrarModalPedido(Number(venta.TOTAL || 0), venta);
+}
+
+async function confirmarMoverVentaAPedido() {
+  const venta = window._ventaAMover;
+  if (!venta) return;
+  const valor = id => document.getElementById(id).value.trim();
+  const datos = {
+    nombre: valor("paNombre"), empresa: valor("paEmpresa"), direccion: valor("paDireccion"),
+    localidad: valor("paLocalidad"), provincia: valor("paProvincia"), codigoPostal: valor("paCodigoPostal"),
+    telefono: valor("paTelefono"), dni: valor("paDni")
+  };
+  if (!datos.nombre || !datos.direccion || !datos.localidad || !datos.provincia || !datos.telefono || !datos.dni) {
+    toast("Completá Nombre, Dirección, Localidad, Provincia, Teléfono y DNI/CUIT", "error");
+    return;
+  }
+  const btn = document.getElementById("btnConfirmarPedidoAdmin");
+  btn.disabled = true;
+  btn.textContent = "Moviendo...";
+  try {
+    const response = await fetchAPI(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "moverVentaAPedido",
+        ventaId: String(venta.VENTA_ID || venta.ID),
+        pagado: document.getElementById("paMoverPagado").checked ? "SI" : "NO",
+        ...datos
+      })
+    }, { timeoutMs: 45000 });
+    const data = await response.json();
+    if (!data.success) { toast(data.message || "No se pudo mover la venta", "error"); return; }
+    toast(data.yaMovida ? `Esa venta ya estaba en el pedido ${data.pedidoId}` : `Venta movida al pedido ${data.pedidoId}`, "success");
+    cerrarModalPedidoAdmin();
+    invalidarCache("ventasPOS", "pedidos");
+    cargarVentasPOSHistorial();
+  } catch (error) {
+    console.error("Error al mover la venta a Pedidos:", error);
+    toast("Error de conexión. Antes de reintentar, fijate si el pedido ya aparece en Pedidos", "error");
+  } finally {
+    btn.disabled = false;
+    if (window._ventaAMover) btn.textContent = "Pasar a Pedidos";
+  }
+}
+
 function cerrarModalPedidoAdmin() {
+  window._ventaAMover = null;
   document.getElementById("pedidoAdminModalBackdrop").classList.remove("show");
 }
 
@@ -10641,7 +10740,8 @@ async function chequearClienteCreditoPedidoAdmin() {
   const dni = document.getElementById("paDni").value.trim();
   const wrap = document.getElementById("paMonedaWrap");
 
-  if (!dni) {
+  // Al mover una venta la moneda es la de la venta (pesos)
+  if (!dni || window._ventaAMover) {
     wrap.style.display = "none";
     document.getElementById("paTipoCambioWrap").style.display = "none";
     return;
@@ -16467,6 +16567,7 @@ async function cargarConfigPantallaCliente() {
   const card = document.getElementById("cardPantallaCliente");
   if (!bridge || typeof bridge.obtenerConfigPantallaCliente !== "function" || !card) return;
   card.style.display = "block";
+  cargarDisenoPantalla();
   let cfg;
   try { cfg = await bridge.obtenerConfigPantallaCliente(); } catch (e) { return; }
 
@@ -16483,6 +16584,98 @@ async function cargarConfigPantallaCliente() {
   else estado.textContent = cfg.activa ? "Segunda pantalla detectada." : "Desactivada.";
   document.getElementById("pcBtnPrueba").style.display = cfg.haySegunda ? "none" : "inline-block";
 }
+
+/* ---- Personalización de la segunda pantalla ---- */
+let _pcDiseno = null;
+
+async function cargarDisenoPantalla() {
+  const bridge = window.veekpos;
+  if (!bridge || typeof bridge.obtenerDisenoPantallaCliente !== "function") return;
+  try { _pcDiseno = await bridge.obtenerDisenoPantallaCliente(); } catch (e) { return; }
+  pintarDisenoPantalla();
+}
+
+function pintarDisenoPantalla() {
+  const d = _pcDiseno;
+  const poner = (id, v) => { document.getElementById(id).value = v; };
+  poner("pcBienvenida", d.bienvenida); poner("pcAgradecimiento", d.agradecimiento); poner("pcAviso", d.aviso);
+  poner("pcColorFondo", d.colorFondo); poner("pcColorAcento", d.colorAcento); poner("pcSegundos", d.segundos);
+  document.getElementById("pcTemporada").checked = d.usarTemporada;
+  const miniatura = (src) => `<img src="${escapeHtml(src)}" alt="" style="height:52px; max-width:120px; object-fit:contain; border:1px solid #ddd; border-radius:6px;">`;
+  const quitar = (accion) => `<button type="button" class="btn btn-sm btn-link text-danger p-0 ms-1" onclick="${accion}">Quitar</button>`;
+  document.getElementById("pcLogoVista").innerHTML = d.logo ? miniatura(d.logo) + quitar("quitarLogoPantalla()") : "";
+  document.getElementById("pcImagenesVista").innerHTML = d.imagenes.map((src, i) => `<div>${miniatura(src)}${quitar(`quitarImagenPantalla(${i})`)}</div>`).join("");
+}
+
+/** Guarda lo que hay en el formulario, más los cambios de logo o imágenes */
+async function guardarDisenoPantalla(cambios) {
+  const bridge = window.veekpos;
+  if (!_pcDiseno || !bridge || typeof bridge.guardarDisenoPantallaCliente !== "function") return;
+  const valor = (id) => document.getElementById(id).value;
+  const diseno = Object.assign({}, _pcDiseno, {
+    bienvenida: valor("pcBienvenida"), agradecimiento: valor("pcAgradecimiento"), aviso: valor("pcAviso"),
+    colorFondo: valor("pcColorFondo"), colorAcento: valor("pcColorAcento"), segundos: Number(valor("pcSegundos")),
+    usarTemporada: document.getElementById("pcTemporada").checked
+  }, cambios || {});
+  _pcDiseno = diseno;
+  try {
+    const r = await bridge.guardarDisenoPantallaCliente(diseno);
+    _pcDiseno = r.diseno;
+    pintarDisenoPantalla();
+    toast("Pantalla del cliente actualizada", "success");
+  } catch (e) { toast("No se pudo guardar el diseño de la pantalla", "error"); }
+}
+
+function restaurarColoresPantalla() {
+  document.getElementById("pcColorFondo").value = "#0b1220";
+  document.getElementById("pcColorAcento").value = "#38bdf8";
+  guardarDisenoPantalla();
+}
+
+/** Achica la imagen antes de guardarla (una foto de cámara pesa varios MB) */
+function _achicarImagen(archivo, lado, tipo) {
+  return new Promise((ok, mal) => {
+    const img = new Image();
+    const url = URL.createObjectURL(archivo);
+    img.onload = () => {
+      const escala = Math.min(1, lado / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(img.width * escala));
+      c.height = Math.max(1, Math.round(img.height * escala));
+      const x = c.getContext("2d");
+      if (tipo === "image/jpeg") { x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); }
+      x.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      ok(c.toDataURL(tipo, 0.85));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); mal(new Error("imagen inválida")); };
+    img.src = url;
+  });
+}
+
+async function cargarLogoPantalla(input) {
+  const archivo = input.files && input.files[0];
+  if (!archivo) return;
+  try { await guardarDisenoPantalla({ logo: await _achicarImagen(archivo, 500, "image/png") }); }
+  catch (e) { toast("No se pudo leer esa imagen", "error"); }
+  input.value = "";
+}
+
+async function agregarImagenesPantalla(input) {
+  const archivos = Array.from(input.files || []);
+  if (!_pcDiseno || !archivos.length) return;
+  const libres = 6 - _pcDiseno.imagenes.length;
+  if (archivos.length > libres) toast("Se pueden cargar hasta 6 imágenes: quitá alguna para sumar otras", "info");
+  try {
+    const nuevas = [];
+    for (const a of archivos.slice(0, Math.max(0, libres))) nuevas.push(await _achicarImagen(a, 1600, "image/jpeg"));
+    if (nuevas.length) await guardarDisenoPantalla({ imagenes: _pcDiseno.imagenes.concat(nuevas) });
+  } catch (e) { toast("No se pudo leer alguna imagen", "error"); }
+  input.value = "";
+}
+
+function quitarLogoPantalla() { guardarDisenoPantalla({ logo: "" }); }
+function quitarImagenPantalla(i) { guardarDisenoPantalla({ imagenes: _pcDiseno.imagenes.filter((_, j) => j !== i) }); }
 
 /** El alias de la segunda pantalla se guarda aparte: no reabre la ventana ni toca el CBU / alias de los pedidos */
 async function guardarAliasPantallaCliente() {

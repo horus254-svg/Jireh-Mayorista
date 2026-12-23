@@ -33,6 +33,15 @@
       icono: "🥂",
       cartel: "🥂 ¡Feliz Año Nuevo! Gracias por elegirnos"
     },
+    reyes: {
+      nombre: "Reyes Magos", emoji: "👑",
+      colores: { a: "#14123a", b: "#2e2a72", acento: "#7e22ce", acentoOsc: "#6b21a8", papel: "#fbf8ef", linea: "#ece3c6", extra: "#eab308" },
+      adorno: { tipo: "coronas", colores: ["#facc15", "#f59e0b", "#fde68a"] },
+      fondo: ["★", "✦", "👑"],
+      animacion: { modo: "cae", items: ["⭐", "✨", "🎁", "🐫"], cantidad: 18 },
+      icono: "👑",
+      cartel: "👑 Llegan los Reyes Magos: encontrá sus regalos"
+    },
     sanvalentin: {
       nombre: "San Valentín", emoji: "💘",
       colores: { a: "#5b0f2a", b: "#8f1d43", acento: "#e11d48", acentoOsc: "#be123c", papel: "#fff6f7", linea: "#f8d7dd", extra: "#f472b6" },
@@ -108,7 +117,7 @@
   };
 
   // Orden para mostrar en el panel (más o menos el del año)
-  const ORDEN = ["navidad", "anonuevo", "sanvalentin", "clases", "pascuas", "diamadre", "diapadre", "dianino", "halloween", "blackfriday"];
+  const ORDEN = ["navidad", "anonuevo", "reyes", "sanvalentin", "clases", "pascuas", "diamadre", "diapadre", "dianino", "halloween", "blackfriday"];
 
   /* ---------- Fechas ---------- */
   function hoyAR() {
@@ -179,6 +188,16 @@
         for (let i = 0; i < n; i++) {
           const x = 12 + i * 24, y = 4 + (i % 2) * 6, col = c[i % c.length];
           s += `<line x1="${x}" y1="0" x2="${x}" y2="${y + 3}" stroke="#9ca3af" stroke-width=".8"/><path transform="translate(${x - 6} ${y + 2}) scale(.5)" d="M12 0l3.1 7.6 8.2.6-6.3 5.3 2 8L12 17.2 5 21.5l2-8L.7 8.2l8.2-.6z" fill="${col}"/>`;
+        }
+        return { fondo: svgUri(s + "</svg>"), alto: H, ancho: W };
+      }
+      case "coronas": {
+        const W = 120, H = 24, n = 4;
+        let s = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><path d="M0 3 Q60 9 120 3" fill="none" stroke="#a16207" stroke-width="1.2"/>`;
+        for (let i = 0; i < n; i++) {
+          const x = 6 + i * 30, col = c[i % c.length];
+          s += `<path d="M${x} 9 L${x + 4.5} 14 L${x + 9} 7 L${x + 13.5} 14 L${x + 18} 9 L${x + 16} 21 L${x + 2} 21 Z" fill="${col}"/>` +
+               `<circle cx="${x + 9}" cy="17" r="1.8" fill="#dc2626"/><circle cx="${x + 9}" cy="6" r="1.5" fill="${col}"/>`;
         }
         return { fondo: svgUri(s + "</svg>"), alto: H, ancho: W };
       }
