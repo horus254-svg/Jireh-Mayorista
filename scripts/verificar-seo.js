@@ -97,7 +97,7 @@ function atributo(tag, nombre) {
     return m ? (m[1] ?? m[2]) : null;
 }
 
-const decodificarEntidades = (t) => String(t).replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+const decodificarEntidades = (t) => String(t).replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
 
 /* ------------------------- validación de una página ------------------------- */
 
