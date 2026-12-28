@@ -170,7 +170,7 @@ async function cargarConfigCliente() {
 const CANTIDAD_PRODUCTOS_NUEVOS = 8;
 
 // Versión de la página pública (se ve en la consola y viaja en los informes de error)
-const VERSION_CATALOGO = "2.8.2";
+const VERSION_CATALOGO = "3.1.2";
 try{ console.info("[catálogo] versión " + VERSION_CATALOGO); }catch(e){}
 
 // Días que dura el cartel "Nuevo" desde que se agregó el producto (FECHA_ALTA).
@@ -3665,12 +3665,44 @@ function resetConsultaPedido() {
   btn.textContent = "Consultar";
 }
 
-const ESTADO_COLOR = {
-  NUEVO:      { bg:"#fef9ec", color:"#b45309", texto:"Nuevo" },
-  PREPARANDO: { bg:"#eaf1ff", color:"#2563eb", texto:"Preparando" },
-  ENVIADO:    { bg:"#eafaf0", color:"#16a34a", texto:"Enviado" },
-  CANCELADO:  { bg:"#fdecec", color:"#dc2626", texto:"Cancelado" }
-};
+/** "28/12 · 10:30" a partir de una fecha ISO o "yyyy-MM-dd HH:mm:ss"; vacío si no hay. */
+function fechaPasoPedido(valor) {
+  if (!valor) return "";
+  const d = new Date(String(valor).replace(/^(\d{4}-\d{2}-\d{2}) /, "$1T"));
+  if (isNaN(d)) return "";
+  return d.toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit" }) + " · " +
+         d.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hour12: false });
+}
+
+/** Línea de tiempo del pedido, al estilo del seguimiento de un correo. */
+function lineaTiempoPedido(p) {
+  const paso = (titulo, detalle, fecha, hecho) => ({ titulo, detalle, fecha, hecho });
+  const recibido = paso("Pedido recibido", "Ya tenemos tu pedido.", p.FECHA, true);
+  let pasos;
+  if (p.ESTADO === "CANCELADO") {
+    pasos = [recibido, { ...paso("Pedido cancelado", "Si tenés dudas, escribinos.", p.FECHA_CANCELADO, true), cancelado: true }];
+  } else {
+    const enviado = p.ESTADO === "ENVIADO";
+    const preparando = enviado || p.ESTADO === "PREPARANDO" || p.COMPROBADO;
+    pasos = [recibido,
+      paso("En preparación", "Estamos armando tu pedido.", p.FECHA_PREPARANDO, preparando),
+      paso("Comprobado", "Revisamos tus productos.", p.COMPROBADO ? p.FECHA_COMPROBADO : "", !!p.COMPROBADO),
+      paso("Enviado", p.EMPRESA ? "Va por " + p.EMPRESA + "." : "Tu pedido está en camino.", p.FECHA_ENVIADO, enviado)];
+    // Enviado sin comprobar: no se muestra un paso que no se hizo
+    if (enviado && !p.COMPROBADO) pasos.splice(2, 1);
+  }
+  const ultimo = pasos.map(x => x.hecho).lastIndexOf(true);
+  return `<ol class="seguimiento">${pasos.map((x, i) => {
+    const clases = [x.hecho ? "hecho" : "pendiente", i === ultimo ? "actual" : "", x.cancelado ? "cancelado" : ""].join(" ").trim();
+    const fecha = x.hecho ? fechaPasoPedido(x.fecha) : "";
+    return `<li class="${clases}"${i === ultimo ? ' aria-current="step"' : ""}>
+      <span class="punto" aria-hidden="true">${x.cancelado ? "✕" : (x.hecho ? "✓" : "")}</span>
+      <div><strong>${escapeHtml(x.titulo)}</strong>${x.hecho ? "" : '<span class="visually-hidden"> (pendiente)</span>'}
+        ${x.hecho ? `<small>${escapeHtml(x.detalle)}</small>` : ""}
+        ${fecha ? `<time>${escapeHtml(fecha)}</time>` : ""}</div>
+    </li>`;
+  }).join("")}</ol>`;
+}
 
 async function ejecutarConsultaPedido() {
   // Pedidos nuevos: 1001, 1002…; los viejos (PED-xxxxxx) también se encuentran
@@ -3708,7 +3740,6 @@ async function ejecutarConsultaPedido() {
     }
 
     const { pedido, items } = data;
-    const estado = ESTADO_COLOR[pedido.ESTADO] || { bg:"#f4f4f4", color:"#333", texto: pedido.ESTADO };
     const simbolo = String(pedido.MONEDA || "ARS").toUpperCase() === "USD" ? "US$" : "$";
     const fecha = pedido.FECHA ? new Date(pedido.FECHA).toLocaleDateString("es-AR", {day:"2-digit", month:"2-digit", year:"numeric"}) : "—";
 
@@ -3724,11 +3755,10 @@ async function ejecutarConsultaPedido() {
     document.getElementById("consultaResultadoBody").innerHTML = `
       <div style="border-radius:12px;background:#f7f8fa;padding:16px;margin-bottom:12px;">
         <div style="font-size:11px;font-weight:700;color:#6b7585;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px;">${escapeHtml(pedido.PEDIDO_ID)} · ${escapeHtml(fecha)}</div>
-        <div style="font-size:17px;font-weight:800;color:#0b1633;margin-bottom:8px;">${escapeHtml(pedido.NOMBRE)}</div>
-        <div style="display:inline-block;padding:4px 14px;border-radius:20px;font-size:12px;font-weight:700;background:${estado.bg};color:${estado.color};">
-          ${escapeHtml(estado.texto)}
-        </div>
+        <div style="font-size:17px;font-weight:800;color:#0b1633;">${escapeHtml(pedido.NOMBRE)}</div>
       </div>
+
+      ${lineaTiempoPedido(pedido)}
 
       ${envioHtml ? `<div style="font-size:13px;color:#6b7585;margin-bottom:4px;">📍 ${envioHtml}</div>` : ""}
       ${pedido.EMPRESA ? `<div style="font-size:13px;color:#6b7585;margin-bottom:12px;">🚚 Transporte: ${escapeHtml(pedido.EMPRESA)}</div>` : `<div style="margin-bottom:12px;"></div>`}

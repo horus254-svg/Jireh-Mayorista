@@ -3147,7 +3147,7 @@ function resumirVentasViejasClick() {
    en segundo plano. TTL configurable por sección.
 ========================================================= */
 const CACHE_TTL_SECCIONES = {
-  pedidos:   5 * 60 * 1000,  // 5 min
+  pedidos:   25 * 1000,      // 25 s: en cada ciclo (30 s) se ven los cambios de las otras cajas
   clientes:  5 * 60 * 1000,  // 5 min
   ventasPOS: 3 * 60 * 1000,  // 3 min
 };
@@ -3467,6 +3467,8 @@ function redibujarSinSalto(idContenedor, dibujar) {
 
 let _cargandoPedidos = null; // evita que el polling y la apertura de la sección pidan la lista a la vez
 
+let _redibujoPedidosPendiente = false;
+
 function cargarPedidos() {
   if (_cargandoPedidos) return _cargandoPedidos;
   _cargandoPedidos = _cargarPedidosImpl().finally(() => { _cargandoPedidos = null; });
@@ -3502,7 +3504,8 @@ async function _cargarPedidosImpl() {
     // "Editar cliente" la tarjeta no se redibujaba y seguía mostrando el
     // aviso ⚠️ (y el link de WhatsApp) del número viejo.
     const firma = p => [p.PEDIDO_ID, p.ESTADO, p.COBRADO, p.FORMA_PAGO_COBRO, p.TOTAL, p.PAGO_ONLINE,
-      p.CLIENTE, p.TELEFONO, p.DNI, p.EMPRESA, p.DIRECCION, p.LOCALIDAD, p.PROVINCIA, p.PDF_URL].join("|");
+      p.CLIENTE, p.TELEFONO, p.DNI, p.EMPRESA, p.DIRECCION, p.LOCALIDAD, p.PROVINCIA, p.PDF_URL,
+      p.COMPROBADO, p.COMPROBADO_POR, p.COMPROBADO_FECHA].join("|");
     const cambio = !pedidosGlobal
       || pedidosGlobal.length !== data.pedidos.length
       || pedidosGlobal.some((p, i) => firma(p) !== firma(data.pedidos[i]));
@@ -3510,7 +3513,12 @@ async function _cargarPedidosImpl() {
     pedidosGlobal = data.pedidos;
     cacheSet("pedidos", pedidosGlobal);
     _avisoPedidosCaido = false; // se pudo actualizar bien — resetea el aviso para el próximo corte
-    if (cambio && _pedidosEnProceso.size === 0) redibujarSinSalto("tablaPedidos", filtrarPedidos); // no pisar el "Guardando…" de una acción en curso
+    // No pisar el "Guardando…" de una acción en curso; el redibujo queda pendiente.
+    if (cambio) _redibujoPedidosPendiente = true;
+    if (_redibujoPedidosPendiente && _pedidosEnProceso.size === 0) {
+      _redibujoPedidosPendiente = false;
+      redibujarSinSalto("tablaPedidos", filtrarPedidos);
+    }
   } catch (error) {
     if (error && error.name === "AbortError") {
       console.warn("Pedidos: el servidor tardó demasiado en responder (se reintenta en el próximo ciclo).");
@@ -3529,9 +3537,12 @@ async function _cargarPedidosImpl() {
 
 /** Fuerza recarga de pedidos borrando el caché primero */
 function recargarPedidos() {
-  invalidarCache("pedidos");
-  delete ULTIMA_CARGA_SECCION["pedidos"];
-  cargarPedidos();
+  // Si hay una carga en curso puede traer datos de antes del cambio: se la
+  // espera y recién ahí se pide de nuevo.
+  return Promise.resolve(_cargandoPedidos).catch(() => {}).then(() => {
+    invalidarCache("pedidos");
+    return cargarPedidos();
+  });
 }
 
 /** Botón "Eliminar cancelados" en la sección Pedidos — borra
@@ -4562,8 +4573,7 @@ async function guardarEdicionItemsPedido() {
 
     _carritoEdicionPedido = null;
     _descuentoEdicionPedido = null;
-    invalidarCache("pedidos");
-    cargarPedidos(); // refresca el total en la lista de atrás también
+    recargarPedidos(); // refresca total y enlace de WhatsApp en la lista
     abrirDetallePedido(pedidoId); // vuelve a la vista normal con los datos ya guardados
 
   } catch (error) {
@@ -4580,7 +4590,7 @@ async function guardarEdicionItemsPedido() {
     try {
       _carritoEdicionPedido = null;
       _descuentoEdicionPedido = null;
-      invalidarCache("pedidos");
+      recargarPedidos();
       await abrirDetallePedido(pedidoId);
     } catch (e2) {
       console.error("Error al revisar el estado real del pedido tras el timeout:", e2);
@@ -16601,6 +16611,7 @@ function pintarDisenoPantalla() {
   poner("pcBienvenida", d.bienvenida); poner("pcAgradecimiento", d.agradecimiento); poner("pcAviso", d.aviso);
   poner("pcColorFondo", d.colorFondo); poner("pcColorAcento", d.colorAcento); poner("pcSegundos", d.segundos);
   document.getElementById("pcTemporada").checked = d.usarTemporada;
+  document.getElementById("pcDestacados").checked = d.mostrarDestacados;
   const miniatura = (src) => `<img src="${escapeHtml(src)}" alt="" style="height:52px; max-width:120px; object-fit:contain; border:1px solid #ddd; border-radius:6px;">`;
   const quitar = (accion) => `<button type="button" class="btn btn-sm btn-link text-danger p-0 ms-1" onclick="${accion}">Quitar</button>`;
   document.getElementById("pcLogoVista").innerHTML = d.logo ? miniatura(d.logo) + quitar("quitarLogoPantalla()") : "";
@@ -16615,7 +16626,8 @@ async function guardarDisenoPantalla(cambios) {
   const diseno = Object.assign({}, _pcDiseno, {
     bienvenida: valor("pcBienvenida"), agradecimiento: valor("pcAgradecimiento"), aviso: valor("pcAviso"),
     colorFondo: valor("pcColorFondo"), colorAcento: valor("pcColorAcento"), segundos: Number(valor("pcSegundos")),
-    usarTemporada: document.getElementById("pcTemporada").checked
+    usarTemporada: document.getElementById("pcTemporada").checked,
+    mostrarDestacados: document.getElementById("pcDestacados").checked
   }, cambios || {});
   _pcDiseno = diseno;
   try {

@@ -2835,10 +2835,14 @@
           <div id="pcLogoVista" class="mt-1"></div>
         </div>
         <div class="mb-2">
-          <label class="form-label" for="pcImagenes">Imágenes de promociones (hasta 6, se ven cuando no hay una venta en curso)</label>
+          <label class="d-flex align-items-center gap-2 mb-1" style="cursor:pointer;">
+            <input type="checkbox" id="pcDestacados" checked onchange="guardarDisenoPantalla()"> Mostrar destacados y ofertas cuando no hay una venta en curso
+          </label>
+          <div class="text-muted mb-2" style="font-size:11.5px;">Se toman del catálogo, con su foto, descripción y precio. No salen los productos sin stock, sin precio o no publicados.</div>
+          <label class="form-label" for="pcImagenes">Imágenes propias (opcional, hasta 6): solo se ven si no hay destacados ni ofertas para mostrar</label>
           <input type="file" class="form-control form-control-sm" id="pcImagenes" accept="image/png,image/jpeg,image/webp" multiple onchange="agregarImagenesPantalla(this)">
           <div id="pcImagenesVista" class="d-flex flex-wrap gap-2 mt-1"></div>
-          <label class="form-label mt-2 mb-0" for="pcSegundos">Segundos por imagen</label>
+          <label class="form-label mt-2 mb-0" for="pcSegundos">Segundos por producto o imagen</label>
           <input type="number" class="form-control form-control-sm" id="pcSegundos" min="3" max="60" value="8" style="max-width:100px;" onchange="guardarDisenoPantalla()">
         </div>
         <div id="pcEstado" class="text-muted" style="font-size:12.5px;"></div>
@@ -5079,10 +5083,10 @@
 
 <script defer src="vendor/chart.umd.min.js"></script>
 
-<script src="temporadas.js?v=3.1.0"></script>
+<script src="temporadas.js?v=3.1.2"></script>
 <script src="informe-errores.js"></script>
 <script src="veek-auth.js"></script>
-<script src="admin.js?v=3.1.0"></script>
+<script src="admin.js?v=3.1.2-1"></script>
 <script src="deposito.js"></script>
 <script src="deposito-docs.js"></script>
 <script src="deposito-ficha.js"></script>

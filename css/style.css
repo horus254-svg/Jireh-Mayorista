@@ -2393,3 +2393,17 @@ body[data-temporada] .top-banner{ background:linear-gradient(90deg, var(--navy-9
 
 /* Producto sin precio publicado (v2.8.2) */
 .price.price-consultar{ font-size:.95rem; color:var(--ink-600, #5b6072); font-weight:600; }
+
+/* Línea de tiempo del estado del pedido (v3.1.2) */
+.seguimiento{ list-style:none; margin:0 0 14px; padding:4px 2px 0; }
+.seguimiento li{ position:relative; display:flex; gap:12px; padding-bottom:16px; }
+.seguimiento li:last-child{ padding-bottom:0; }
+.seguimiento li:not(:last-child)::before{ content:""; position:absolute; left:12px; top:26px; bottom:0; width:2px; background:#e2e6ed; }
+.seguimiento li.hecho:not(.actual):not(:last-child)::before{ background:#16a34a; }
+.seguimiento .punto{ flex:0 0 26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:800; background:#fff; border:2px solid #cfd5df; color:#fff; }
+.seguimiento li.hecho .punto{ background:#16a34a; border-color:#16a34a; }
+.seguimiento li.actual .punto{ box-shadow:0 0 0 5px rgba(22,163,74,.18); }
+.seguimiento li.cancelado .punto{ background:#dc2626; border-color:#dc2626; box-shadow:0 0 0 5px rgba(220,38,38,.16); }
+.seguimiento strong{ display:block; font-size:14px; line-height:26px; color:#0b1633; }
+.seguimiento li.pendiente strong{ color:#8a93a3; font-weight:600; }
+.seguimiento small, .seguimiento time{ display:block; font-size:12px; color:#6b7585; line-height:1.45; }
