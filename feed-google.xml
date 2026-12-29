@@ -5,20 +5,6 @@
 <link>https://horus254-svg.github.io/Jireh-Mayorista/</link>
 <description>Productos de Jireh Mayorista</description>
 <item>
-  <g:id>PRD-1791564366355-109</g:id>
-  <g:title>Antiparra Económica</g:title>
-  <g:description>Antiparra Económica. Antiparras para nadar y bucear en la pileta o el mar. Material: plástico y silicona. Antiparras de natación infantiles con correa ajustable, en blíster; colores surtidos.</g:description>
-  <g:link>https://horus254-svg.github.io/Jireh-Mayorista/producto/PRD-1791564366355-109-antiparra-economica/</g:link>
-  <g:image_link>https://lh3.googleusercontent.com/d/1Z1lVzR93_HvkL1PJ4wVqeAMoGvP4Hq_B</g:image_link>
-  <g:availability>in_stock</g:availability>
-  <g:price>1300.00 ARS</g:price>
-  <g:condition>new</g:condition>
-  <g:identifier_exists>no</g:identifier_exists>
-  <g:product_type>VERANO</g:product_type>
-  <g:material>Plástico y silicona</g:material>
-  <g:custom_label_0>VERANO</g:custom_label_0>
-</item>
-<item>
   <g:id>7798322282077</g:id>
   <g:title>Balde Castillo con Pala J050</g:title>
   <g:description>Balde Castillo con Pala J050. Juguete de playa para jugar con arena en la playa, el arenero o la plaza. Material: plástico. Contenido: balde y pala. Balde de playa con forma de castillo, con manija y pala; colores surtidos.</g:description>
@@ -53,9 +39,23 @@
   <g:link>https://horus254-svg.github.io/Jireh-Mayorista/producto/6618825000064-balde-cernidor-pala-y-rastrillo-x006/</g:link>
   <g:image_link>https://lh3.googleusercontent.com/d/1Q4Mpk4fDriz4F3rhZeYcAj2t_IIvNTUk</g:image_link>
   <g:availability>in_stock</g:availability>
-  <g:price>2600.00 ARS</g:price>
+  <g:price>2900.00 ARS</g:price>
   <g:condition>new</g:condition>
   <g:gtin>6618825000064</g:gtin>
+  <g:product_type>VERANO</g:product_type>
+  <g:material>Plástico</g:material>
+  <g:custom_label_0>VERANO</g:custom_label_0>
+</item>
+<item>
+  <g:id>6618824000065</g:id>
+  <g:title>Balde Cernidor Pala y Rastrillo x005</g:title>
+  <g:description>Balde Cernidor Pala y Rastrillo x005. Juguete de playa para jugar con arena en la playa, el arenero o la plaza. Material: plástico. Contenido: balde, cernidor, pala y rastrillo. Set de playa con balde con manija y diseño de unicornio Magic Dreams, cernidor, pala y rastrillo.</g:description>
+  <g:link>https://horus254-svg.github.io/Jireh-Mayorista/producto/6618824000065-balde-cernidor-pala-y-rastrillo-x005/</g:link>
+  <g:image_link>https://lh3.googleusercontent.com/d/1AtzYje9mdCLrUuzrfbZnYesFjx2VInHJ</g:image_link>
+  <g:availability>in_stock</g:availability>
+  <g:price>2900.00 ARS</g:price>
+  <g:condition>new</g:condition>
+  <g:gtin>6618824000065</g:gtin>
   <g:product_type>VERANO</g:product_type>
   <g:material>Plástico</g:material>
   <g:custom_label_0>VERANO</g:custom_label_0>
@@ -148,6 +148,21 @@
   <g:custom_label_0>VERANO</g:custom_label_0>
 </item>
 <item>
+  <g:id>6920388697354</g:id>
+  <g:title>Inflable Bracito Jirafa 22CMX20 cm SunClub</g:title>
+  <g:description>Inflable Bracito Jirafa 22CMX20 cm SunClub. Bracitos inflables para que los chicos se familiaricen con el agua. Usar siempre bajo la supervisión de un adulto. Material: PVC. Medidas: 22 × 20 cm. Bracitos inflables con forma de jirafa, con orejas en relieve y válvula de inflado.</g:description>
+  <g:link>https://horus254-svg.github.io/Jireh-Mayorista/producto/6920388697354-inflable-bracito-jirafa-22cmx20-cm-sunclub/</g:link>
+  <g:image_link>https://lh3.googleusercontent.com/d/1NtrAeHJTy2Y1676f79woXe1_05pAm1xw</g:image_link>
+  <g:availability>in_stock</g:availability>
+  <g:price>3650.00 ARS</g:price>
+  <g:condition>new</g:condition>
+  <g:brand>SunClub</g:brand>
+  <g:gtin>6920388697354</g:gtin>
+  <g:product_type>VERANO</g:product_type>
+  <g:material>PVC</g:material>
+  <g:custom_label_0>VERANO</g:custom_label_0>
+</item>
+<item>
   <g:id>6920388667227</g:id>
   <g:title>Inflable Bracitos Dino 23CMX19 cm SunClub</g:title>
   <g:description>Inflable Bracitos Dino 23CMX19 cm SunClub. Bracitos inflables para que los chicos se familiaricen con el agua. Usar siempre bajo la supervisión de un adulto. Material: PVC. Medidas: 23 × 19 cm. Bracitos inflables con diseño de dinosaurio, con válvula de inflado.</g:description>
@@ -188,6 +203,21 @@
   <g:condition>new</g:condition>
   <g:brand>SunClub</g:brand>
   <g:gtin>6920388619523</g:gtin>
+  <g:product_type>VERANO</g:product_type>
+  <g:material>PVC</g:material>
+  <g:custom_label_0>VERANO</g:custom_label_0>
+</item>
+<item>
+  <g:id>6926799211738</g:id>
+  <g:title>Inflable Pelota 40 cm SunClub 66018</g:title>
+  <g:description>Inflable Pelota 40 cm SunClub 66018. Pelota inflable para jugar en la pileta o la playa. Material: PVC. Medidas: 40 cm. Edad recomendada: desde 24 meses (consultar envase). Pelota inflable con diseños de deportes (fútbol, básquet, vóley); modelos surtidos.</g:description>
+  <g:link>https://horus254-svg.github.io/Jireh-Mayorista/producto/6926799211738-inflable-pelota-40-cm-sunclub-66018/</g:link>
+  <g:image_link>https://lh3.googleusercontent.com/d/13Da6LKCijafnVLqLKU_GwoW8x1iyQhsZ</g:image_link>
+  <g:availability>in_stock</g:availability>
+  <g:price>3200.00 ARS</g:price>
+  <g:condition>new</g:condition>
+  <g:brand>SunClub</g:brand>
+  <g:gtin>6926799211738</g:gtin>
   <g:product_type>VERANO</g:product_type>
   <g:material>PVC</g:material>
   <g:custom_label_0>VERANO</g:custom_label_0>
@@ -383,6 +413,21 @@
   <g:identifier_exists>no</g:identifier_exists>
   <g:product_type>VERANO</g:product_type>
   <g:material>Plástico</g:material>
+  <g:custom_label_0>VERANO</g:custom_label_0>
+</item>
+<item>
+  <g:id>6920388659390</g:id>
+  <g:title>Pileta 1.5mx41 cm 3D Orange Pool SunClub</g:title>
+  <g:description>Pileta 1.5mx41 cm 3D Orange Pool SunClub. Pileta para refrescarse en casa durante el verano. Material: PVC. Medidas: 1,5 m × 41 cm. Pileta inflable redonda con aro superior inflable, diseño naranja con gajos de naranja.</g:description>
+  <g:link>https://horus254-svg.github.io/Jireh-Mayorista/producto/6920388659390-pileta-1-5mx41-cm-3d-orange-pool-sunclub/</g:link>
+  <g:image_link>https://lh3.googleusercontent.com/d/1dOZfumfBwRlRLuUIIRlnkijsvZx8HIf0</g:image_link>
+  <g:availability>in_stock</g:availability>
+  <g:price>48200.00 ARS</g:price>
+  <g:condition>new</g:condition>
+  <g:brand>SunClub</g:brand>
+  <g:gtin>6920388659390</g:gtin>
+  <g:product_type>VERANO</g:product_type>
+  <g:material>PVC</g:material>
   <g:custom_label_0>VERANO</g:custom_label_0>
 </item>
 <item>
@@ -706,20 +751,6 @@
   <g:custom_label_0>NAVIDAD</g:custom_label_0>
 </item>
 <item>
-  <g:id>7791234560004</g:id>
-  <g:title>Vaso Térmico de Acero Estampado con Manija 900 ml</g:title>
-  <g:description>Vaso Térmico de Acero Estampado con Manija 900 ml. Vaso térmico de doble pared que mantiene la temperatura de la bebida por más tiempo. Material: acero inoxidable y plástico. Capacidad: 900 ml. Vaso térmico con manija rebatible y tapa con pico, estampado floral.</g:description>
-  <g:link>https://horus254-svg.github.io/Jireh-Mayorista/producto/7791234560004-vaso-termico-de-acero-estampado-con-manija-900-ml/</g:link>
-  <g:image_link>https://drive.google.com/thumbnail?id=1tHa7eshqO2DFJQTF2_FoaStV3CayCtcp&amp;sz=w1000</g:image_link>
-  <g:availability>in_stock</g:availability>
-  <g:price>12200.00 ARS</g:price>
-  <g:condition>new</g:condition>
-  <g:gtin>7791234560004</g:gtin>
-  <g:product_type>TERMICOS</g:product_type>
-  <g:material>Acero inoxidable y plástico</g:material>
-  <g:custom_label_0>TERMICOS</g:custom_label_0>
-</item>
-<item>
   <g:id>7791000000208</g:id>
   <g:title>Botella Térmica Deportiva Estampada de 750 ml</g:title>
   <g:description>Botella Térmica Deportiva Estampada de 750 ml. Botella térmica reutilizable que conserva el frío o el calor de la bebida; ideal para el gimnasio, la oficina o la escuela. Material: acero inoxidable. Capacidad: 750 ml. Botella deportiva con tapa con pico rebatible y asa; estampados surtidos (estrellas, moños, animal print, flores).</g:description>
@@ -959,6 +990,21 @@
   <g:custom_label_0>TERMICOS</g:custom_label_0>
 </item>
 <item>
+  <g:id>5658565549929</g:id>
+  <g:title>Termo Dispensador con Bomba 2500 ml, Incluye Vaso Térmico y Bombilla</g:title>
+  <g:description>Termo Dispensador con Bomba 2500 ml, Incluye Vaso Térmico y Bombilla. Termo dispensador con bomba para servir sin levantar el termo; práctico para la mesa, el trabajo o los encuentros al aire libre. Marca: Luo. Material: acero inoxidable y plástico. Contenido: termo, vaso térmico y bombilla. Termo dispensador con bomba de presión y manija, incluye soporte con vaso térmico y bombilla.</g:description>
+  <g:link>https://horus254-svg.github.io/Jireh-Mayorista/producto/5658565549929-termo-dispensador-con-bomba-2500-ml-incluye-vaso-termico-y-bombilla/</g:link>
+  <g:image_link>https://drive.google.com/thumbnail?id=1Jtvwrg3c869ULuKH2VvQ4mTCjZ_u-BX1&amp;sz=w1000</g:image_link>
+  <g:availability>in_stock</g:availability>
+  <g:price>33000.00 ARS</g:price>
+  <g:condition>new</g:condition>
+  <g:brand>Luo</g:brand>
+  <g:gtin>5658565549929</g:gtin>
+  <g:product_type>TERMICOS</g:product_type>
+  <g:material>Acero inoxidable y plástico</g:material>
+  <g:custom_label_0>TERMICOS</g:custom_label_0>
+</item>
+<item>
   <g:id>DISP2</g:id>
   <g:title>Termo Dispensador con Bomba Eléctrica y Parlante Bluetooth 2500 ml</g:title>
   <g:description>Termo Dispensador con Bomba Eléctrica y Parlante Bluetooth 2500 ml. Termo dispensador con bomba para servir sin levantar el termo; práctico para la mesa, el trabajo o los encuentros al aire libre. Material: acero inoxidable y plástico. Capacidad: 2500 ml. Termo dispensador con bomba eléctrica de botón y parlante Bluetooth incorporado, con manija de transporte.</g:description>
@@ -1041,6 +1087,20 @@
   <g:gtin>1780998103325</g:gtin>
   <g:product_type>TERMICOS</g:product_type>
   <g:material>Acero inoxidable</g:material>
+  <g:custom_label_0>TERMICOS</g:custom_label_0>
+</item>
+<item>
+  <g:id>1780998103028</g:id>
+  <g:title>Vaso Térmico tipo Quencher 1200 ml Estampado con Sorbete</g:title>
+  <g:description>Vaso Térmico tipo Quencher 1200 ml Estampado con Sorbete. Vaso térmico de doble pared que mantiene la temperatura de la bebida por más tiempo. Material: acero inoxidable y plástico. Capacidad: 1200 ml. Vaso térmico tipo Quencher con manija y diseño estampado de moños y flores, tapa con sorbete y base de silicona.</g:description>
+  <g:link>https://horus254-svg.github.io/Jireh-Mayorista/producto/1780998103028-vaso-termico-tipo-quencher-1200-ml-estampado-con-sorbete/</g:link>
+  <g:image_link>https://drive.google.com/thumbnail?id=1dhg5SsfwltOMaZqfEIJJFErHtY6SoA8I&amp;sz=w1000</g:image_link>
+  <g:availability>in_stock</g:availability>
+  <g:price>14000.00 ARS</g:price>
+  <g:condition>new</g:condition>
+  <g:gtin>1780998103028</g:gtin>
+  <g:product_type>TERMICOS</g:product_type>
+  <g:material>Acero inoxidable y plástico</g:material>
   <g:custom_label_0>TERMICOS</g:custom_label_0>
 </item>
 <item>
@@ -1301,20 +1361,6 @@
   <g:custom_label_0>TERMICOS</g:custom_label_0>
 </item>
 <item>
-  <g:id>9656594596992</g:id>
-  <g:title>Vaso Térmico Cafetero Doble Pico Estampado 600 ml 6992</g:title>
-  <g:description>Vaso Térmico Cafetero Doble Pico Estampado 600 ml 6992. Vaso térmico cafetero con tapa, para llevar café, té u otras infusiones calientes o frías sin derrames. Material: acero inoxidable y plástico. Capacidad: 600 ml. Vaso térmico cafetero con tapa de doble pico rebatible y base de acero; estampados surtidos (flores, Coffee y otros).</g:description>
-  <g:link>https://horus254-svg.github.io/Jireh-Mayorista/producto/9656594596992-vaso-termico-cafetero-doble-pico-estampado-600-ml-6992/</g:link>
-  <g:image_link>https://lh3.googleusercontent.com/d/1JxA9oNm5mc26Nm8m6suRY9jFD2JkSSnI</g:image_link>
-  <g:availability>in_stock</g:availability>
-  <g:price>11500.00 ARS</g:price>
-  <g:condition>new</g:condition>
-  <g:identifier_exists>no</g:identifier_exists>
-  <g:product_type>TERMICOS</g:product_type>
-  <g:material>Acero inoxidable y plástico</g:material>
-  <g:custom_label_0>TERMICOS</g:custom_label_0>
-</item>
-<item>
   <g:id>5658565430036</g:id>
   <g:title>Termo Autocebante Estampado 750 ml 2 en 1 (Termo-mate Autocebante) con Sorbete de Acero</g:title>
   <g:description>Termo Autocebante Estampado 750 ml 2 en 1 (Termo-mate Autocebante) con Sorbete de Acero. Termo-mate autocebante 2 en 1: se carga con yerba y se toma directo con el sorbete, sin necesidad de cebar. Ideal para llevar a todos lados. Material: acero inoxidable. Capacidad: 750 ml. Termo-mate autocebante 2 en 1 con bombilla de acero integrada; estampados surtidos (flores, corazones, constelaciones).</g:description>
@@ -1326,20 +1372,6 @@
   <g:gtin>5658565430036</g:gtin>
   <g:product_type>TERMICOS</g:product_type>
   <g:material>Acero inoxidable</g:material>
-  <g:custom_label_0>TERMICOS</g:custom_label_0>
-</item>
-<item>
-  <g:id>COPO2</g:id>
-  <g:title>Vaso Térmico tipo Quencher 420 ml con Sorbete</g:title>
-  <g:description>Vaso Térmico tipo Quencher 420 ml con Sorbete. Vaso térmico de doble pared que mantiene la temperatura de la bebida por más tiempo. Material: acero inoxidable y plástico. Capacidad: 420 ml. Vaso tipo quencher con manija, tapa con cierre deslizable y sorbete; disponible en varios colores.</g:description>
-  <g:link>https://horus254-svg.github.io/Jireh-Mayorista/producto/COPO2-vaso-termico-tipo-quencher-420-ml-con-sorbete/</g:link>
-  <g:image_link>https://lh3.googleusercontent.com/d/1g6E5CdSabmKvt0j3mOBNCMp1X3XaWZp-</g:image_link>
-  <g:availability>in_stock</g:availability>
-  <g:price>10500.00 ARS</g:price>
-  <g:condition>new</g:condition>
-  <g:identifier_exists>no</g:identifier_exists>
-  <g:product_type>TERMICOS</g:product_type>
-  <g:material>Acero inoxidable y plástico</g:material>
   <g:custom_label_0>TERMICOS</g:custom_label_0>
 </item>
 <item>
@@ -1735,21 +1767,6 @@
   <g:custom_label_0>JUGUETES</g:custom_label_0>
 </item>
 <item>
-  <g:id>PRD-1782226812380</g:id>
-  <g:title>Set de Mate x4 Sofia</g:title>
-  <g:description>Set de Mate x4 Sofia. Set de mate de juguete para jugar a preparar y compartir mates. Marca: Sofía. Material: plástico. Contenido: pava, mate con bombilla, yerbera y azucarera. Set de mate de juguete con pava, mate con bombilla y set yerbera-azucarera.</g:description>
-  <g:link>https://horus254-svg.github.io/Jireh-Mayorista/producto/PRD-1782226812380-set-de-mate-x4-sofia/</g:link>
-  <g:image_link>https://lh3.googleusercontent.com/d/1MncFkk1LYXjjbA12tO8GjTSZEO60MhIv</g:image_link>
-  <g:availability>in_stock</g:availability>
-  <g:price>1400.00 ARS</g:price>
-  <g:condition>new</g:condition>
-  <g:brand>Sofía</g:brand>
-  <g:identifier_exists>no</g:identifier_exists>
-  <g:product_type>JUGUETES</g:product_type>
-  <g:material>Plástico</g:material>
-  <g:custom_label_0>JUGUETES</g:custom_label_0>
-</item>
-<item>
   <g:id>7450077068039</g:id>
   <g:title>Chifles x3 Animales</g:title>
   <g:description>Chifles x3 Animales. Juguete para bebés que estimula los sentidos con sonidos y colores. Marca: BabyGus. Material: goma. Contenido: 3 unidades. Chifles de goma para el momento del baño: se llenan de agua y tiran chorritos.</g:description>
@@ -1889,6 +1906,20 @@
   <g:price>2000.00 ARS</g:price>
   <g:condition>new</g:condition>
   <g:gtin>7450077120720</g:gtin>
+  <g:product_type>JUGUETES</g:product_type>
+  <g:material>Plástico</g:material>
+  <g:custom_label_0>JUGUETES</g:custom_label_0>
+</item>
+<item>
+  <g:id>7450077070247</g:id>
+  <g:title>Set de Herramientas Pequeño</g:title>
+  <g:description>Set de Herramientas Pequeño. Set de herramientas de juguete para jugar a construir y reparar. Material: plástico. Medidas: 26 × 16 cm. Edad recomendada: desde 3 años. Incluye pinza, destornillador, llave y tuercas de juguete.</g:description>
+  <g:link>https://horus254-svg.github.io/Jireh-Mayorista/producto/7450077070247-set-de-herramientas-pequeno/</g:link>
+  <g:image_link>https://lh3.googleusercontent.com/d/1ZZ_EWW7EZHEvZYO9cuQkUK3SOpXdGTLs</g:image_link>
+  <g:availability>in_stock</g:availability>
+  <g:price>2200.00 ARS</g:price>
+  <g:condition>new</g:condition>
+  <g:gtin>7450077070247</g:gtin>
   <g:product_type>JUGUETES</g:product_type>
   <g:material>Plástico</g:material>
   <g:custom_label_0>JUGUETES</g:custom_label_0>
@@ -2094,6 +2125,21 @@
   <g:custom_label_0>JUGUETES</g:custom_label_0>
 </item>
 <item>
+  <g:id>7450077135366</g:id>
+  <g:title>Burbujero Dona</g:title>
+  <g:description>Burbujero Dona. Burbujero para hacer burbujas de jabón al aire libre. Marca: Tiny. Material: plástico. Burbujero Tiny Bubbles con tapa en forma de dona. Colores surtidos.</g:description>
+  <g:link>https://horus254-svg.github.io/Jireh-Mayorista/producto/7450077135366-burbujero-dona/</g:link>
+  <g:image_link>https://lh3.googleusercontent.com/d/1yL1wPVCe2pg55Si8bIsGIazMtv-BhVHt</g:image_link>
+  <g:availability>in_stock</g:availability>
+  <g:price>900.00 ARS</g:price>
+  <g:condition>new</g:condition>
+  <g:brand>Tiny</g:brand>
+  <g:gtin>7450077135366</g:gtin>
+  <g:product_type>JUGUETES</g:product_type>
+  <g:material>Plástico</g:material>
+  <g:custom_label_0>JUGUETES</g:custom_label_0>
+</item>
+<item>
   <g:id>7450077059983</g:id>
   <g:title>Set de Helado Tiny</g:title>
   <g:description>Set de Helado Tiny. Set de juego de cocina y comidas para jugar a cocinar y servir. Material: plástico. Contenido: 5 piezas. Medidas: 23 x 18 cm. Set Tiny Cook con cucurucho de helado, 2 donas y 2 cupcakes de juguete.</g:description>
@@ -2123,6 +2169,20 @@
   <g:custom_label_0>JUGUETES</g:custom_label_0>
 </item>
 <item>
+  <g:id>7453038473064</g:id>
+  <g:title>Mazo de Cartas Españolas</g:title>
+  <g:description>Mazo de Cartas Españolas. Juego de cartas para compartir en familia o con amigos. Material: cartulina plastificada. Contenido: mazo de 50 cartas. Naipes españoles plastificados, ideales para truco, chinchón y otros juegos clásicos.</g:description>
+  <g:link>https://horus254-svg.github.io/Jireh-Mayorista/producto/7453038473064-mazo-de-cartas-espanolas/</g:link>
+  <g:image_link>https://lh3.googleusercontent.com/d/1bFNm95jblGIm5da4LjOGtZokNBtZ03Ap</g:image_link>
+  <g:availability>in_stock</g:availability>
+  <g:price>1300.00 ARS</g:price>
+  <g:condition>new</g:condition>
+  <g:gtin>7453038473064</g:gtin>
+  <g:product_type>JUGUETES</g:product_type>
+  <g:material>Cartulina plastificada</g:material>
+  <g:custom_label_0>JUGUETES</g:custom_label_0>
+</item>
+<item>
   <g:id>7450077064895</g:id>
   <g:title>Chifles x3 Patos</g:title>
   <g:description>Chifles x3 Patos. Juguete para bebés que estimula los sentidos con sonidos y colores. Marca: BabyGus. Material: goma. Contenido: 3 unidades. Chifles de goma para el momento del baño: se llenan de agua y tiran chorritos.</g:description>
@@ -2135,6 +2195,48 @@
   <g:gtin>7450077064895</g:gtin>
   <g:product_type>JUGUETES</g:product_type>
   <g:material>Goma</g:material>
+  <g:custom_label_0>JUGUETES</g:custom_label_0>
+</item>
+<item>
+  <g:id>7453077227680</g:id>
+  <g:title>Pizarra Mágica Casa</g:title>
+  <g:description>Pizarra Mágica Casa. Pizarra para dibujar, escribir y borrar una y otra vez. Material: plástico. Medidas: 29 × 28 cm. Pizarra mágica con forma de casita y lápiz magnético: se dibuja y se borra deslizando la palanca. Colores surtidos.</g:description>
+  <g:link>https://horus254-svg.github.io/Jireh-Mayorista/producto/7453077227680-pizarra-magica-casa/</g:link>
+  <g:image_link>https://lh3.googleusercontent.com/d/1rk6yeB_iVZO0JkWHzZL7N94qOF3QHVxW</g:image_link>
+  <g:availability>in_stock</g:availability>
+  <g:price>5700.00 ARS</g:price>
+  <g:condition>new</g:condition>
+  <g:gtin>7453077227680</g:gtin>
+  <g:product_type>JUGUETES</g:product_type>
+  <g:material>Plástico</g:material>
+  <g:custom_label_0>JUGUETES</g:custom_label_0>
+</item>
+<item>
+  <g:id>7450077136905</g:id>
+  <g:title>Esmaltes x2 Tiny</g:title>
+  <g:description>Esmaltes x2 Tiny. Set de belleza infantil para jugar a maquillarse y crear accesorios. Contenido: 2 esmaltes y separador de dedos. Medidas: 18 × 16 cm. Esmaltes infantiles con separador de dedos, en blíster. Colores surtidos.</g:description>
+  <g:link>https://horus254-svg.github.io/Jireh-Mayorista/producto/7450077136905-esmaltes-x2-tiny/</g:link>
+  <g:image_link>https://lh3.googleusercontent.com/d/1zS3xBx7QFrOnTY0M6KHcHX6S-cwDHikb</g:image_link>
+  <g:availability>in_stock</g:availability>
+  <g:price>1800.00 ARS</g:price>
+  <g:condition>new</g:condition>
+  <g:brand>Tiny</g:brand>
+  <g:gtin>7450077136905</g:gtin>
+  <g:product_type>JUGUETES</g:product_type>
+  <g:custom_label_0>JUGUETES</g:custom_label_0>
+</item>
+<item>
+  <g:id>PRD-1782227489170</g:id>
+  <g:title>Pelota de Fútbol N2 Boca y River</g:title>
+  <g:description>Pelota de Fútbol N2 Boca y River. Pelota para jugar al aire libre. Con diseño de fútbol, ideal para hinchas. Material: PVC. Número 2. Pelota de fútbol número 2 de Boca o River, de PVC soft. Producto oficial. Modelos surtidos.</g:description>
+  <g:link>https://horus254-svg.github.io/Jireh-Mayorista/producto/PRD-1782227489170-pelota-de-futbol-n2-boca-y-river/</g:link>
+  <g:image_link>https://lh3.googleusercontent.com/d/1kQ13EeI4djzscLWtBDPR8fbSdm_WDqOb</g:image_link>
+  <g:availability>in_stock</g:availability>
+  <g:price>3900.00 ARS</g:price>
+  <g:condition>new</g:condition>
+  <g:identifier_exists>no</g:identifier_exists>
+  <g:product_type>JUGUETES</g:product_type>
+  <g:material>PVC</g:material>
   <g:custom_label_0>JUGUETES</g:custom_label_0>
 </item>
 <item>
@@ -2450,6 +2552,20 @@
   <g:custom_label_0>JUGUETES</g:custom_label_0>
 </item>
 <item>
+  <g:id>7450077098456</g:id>
+  <g:title>Set de Maquillaje con Celular Tiny</g:title>
+  <g:description>Set de Maquillaje con Celular Tiny. Set de maquillaje infantil para jugar a maquillarse. Medidas: 23 × 16 cm. Incluye celular de juguete con maquillaje, cepillo, labial y uñas postizas.</g:description>
+  <g:link>https://horus254-svg.github.io/Jireh-Mayorista/producto/7450077098456-set-de-maquillaje-con-celular-tiny/</g:link>
+  <g:image_link>https://lh3.googleusercontent.com/d/13OB0satzT3xrKJmy_eSys5jYcd5bO4vD</g:image_link>
+  <g:availability>in_stock</g:availability>
+  <g:price>3800.00 ARS</g:price>
+  <g:condition>new</g:condition>
+  <g:brand>Tiny</g:brand>
+  <g:gtin>7450077098456</g:gtin>
+  <g:product_type>JUGUETES</g:product_type>
+  <g:custom_label_0>JUGUETES</g:custom_label_0>
+</item>
+<item>
   <g:id>PRD-1782227088619</g:id>
   <g:title>Bolones x25</g:title>
   <g:description>Bolones x25. Bolitas para el clásico juego de las bolitas. Material: vidrio. Contenido: 25 bolones. Bolones de vidrio de colores en bolsa de red.</g:description>
@@ -2687,6 +2803,20 @@
   <g:image_link>https://lh3.googleusercontent.com/d/15i8Dil8YGXI6FrRO0PlSjt2Cfwr4nMBi</g:image_link>
   <g:availability>in_stock</g:availability>
   <g:price>1400.00 ARS</g:price>
+  <g:condition>new</g:condition>
+  <g:identifier_exists>no</g:identifier_exists>
+  <g:product_type>JUGUETES</g:product_type>
+  <g:material>Plástico</g:material>
+  <g:custom_label_0>JUGUETES</g:custom_label_0>
+</item>
+<item>
+  <g:id>PRD-1782229454625</g:id>
+  <g:title>Bowling x6 con Bola</g:title>
+  <g:description>Bowling x6 con Bola. Juego deportivo para practicar puntería y moverse jugando. Material: plástico. Contenido: 6 bolos y 1 bola. Medidas: 27 × 22 cm. Bowling de colores con soporte para guardar los bolos.</g:description>
+  <g:link>https://horus254-svg.github.io/Jireh-Mayorista/producto/PRD-1782229454625-bowling-x6-con-bola/</g:link>
+  <g:image_link>https://lh3.googleusercontent.com/d/1lJGjaVKEooUdp4LOOfJuEuMFlwcEdx8c</g:image_link>
+  <g:availability>in_stock</g:availability>
+  <g:price>5300.00 ARS</g:price>
   <g:condition>new</g:condition>
   <g:identifier_exists>no</g:identifier_exists>
   <g:product_type>JUGUETES</g:product_type>
@@ -3027,6 +3157,21 @@
   <g:custom_label_0>JUGUETES</g:custom_label_0>
 </item>
 <item>
+  <g:id>7450077073880</g:id>
+  <g:title>Zapato de Princesa Tiny</g:title>
+  <g:description>Zapato de Princesa Tiny. Zapatos de princesa de juguete para disfrazarse. Material: plástico. Contenido: 1 par. Medidas: 29 x 19 cm. Zapatos de princesa Tiny Magic con moño, para disfraz y juego de rol.</g:description>
+  <g:link>https://horus254-svg.github.io/Jireh-Mayorista/producto/7450077073880-zapato-de-princesa-tiny/</g:link>
+  <g:image_link>https://lh3.googleusercontent.com/d/1cdEkVNZQsZnBTZqlxbCE0KCZbNBPp2fm</g:image_link>
+  <g:availability>in_stock</g:availability>
+  <g:price>3500.00 ARS</g:price>
+  <g:condition>new</g:condition>
+  <g:brand>Tiny</g:brand>
+  <g:gtin>7450077073880</g:gtin>
+  <g:product_type>JUGUETES</g:product_type>
+  <g:material>Plástico</g:material>
+  <g:custom_label_0>JUGUETES</g:custom_label_0>
+</item>
+<item>
   <g:id>7450077063102</g:id>
   <g:title>Muñeca Verano Tiny</g:title>
   <g:description>Muñeca Verano Tiny. Muñeca para jugar y vestir, con accesorios. Medidas: 42 × 26 cm. Muñeca con traje de baño, salvavidas, pelota, ojotas y caracoles de playa.</g:description>
@@ -3255,20 +3400,6 @@
   <g:custom_label_0>JUGUETES</g:custom_label_0>
 </item>
 <item>
-  <g:id>7453105015180</g:id>
-  <g:title>Juego Batalla Naval</g:title>
-  <g:description>Juego Batalla Naval. Juego de mesa para compartir en familia o con amigos. Material: plástico. Edad recomendada: 4+ años. Juego de mesa Batalla en el Mar, versión portátil para 2 jugadores.</g:description>
-  <g:link>https://horus254-svg.github.io/Jireh-Mayorista/producto/7453105015180-juego-batalla-naval/</g:link>
-  <g:image_link>https://lh3.googleusercontent.com/d/1q467E_MEY1FEcgdHl-ZC8u9P30Dl8Ml_</g:image_link>
-  <g:availability>in_stock</g:availability>
-  <g:price>7800.00 ARS</g:price>
-  <g:condition>new</g:condition>
-  <g:gtin>7453105015180</g:gtin>
-  <g:product_type>JUGUETES</g:product_type>
-  <g:material>Plástico</g:material>
-  <g:custom_label_0>JUGUETES</g:custom_label_0>
-</item>
-<item>
   <g:id>6941848255204</g:id>
   <g:title>Peluche Sorpresa Labubu</g:title>
   <g:description>Peluche Sorpresa Labubu. Peluche suave, ideal para regalar y coleccionar. Material: peluche. Figura coleccionable en caja sorpresa, con cuerpo de peluche y cara de vinilo. Modelo sujeto a disponibilidad.</g:description>
@@ -3322,6 +3453,20 @@
   <g:gtin>7450077134864</g:gtin>
   <g:product_type>JUGUETES</g:product_type>
   <g:material>Plástico</g:material>
+  <g:custom_label_0>JUGUETES</g:custom_label_0>
+</item>
+<item>
+  <g:id>7453105018143</g:id>
+  <g:title>Labial Tiny</g:title>
+  <g:description>Labial Tiny. Set de belleza infantil para jugar a maquillarse y crear accesorios. Labial infantil Tiny en exhibidor. Colores surtidos.</g:description>
+  <g:link>https://horus254-svg.github.io/Jireh-Mayorista/producto/7453105018143-labial-tiny/</g:link>
+  <g:image_link>https://lh3.googleusercontent.com/d/1198_jAhA5J13vuuqcsFMgMGKEMJWpwhq</g:image_link>
+  <g:availability>in_stock</g:availability>
+  <g:price>1200.00 ARS</g:price>
+  <g:condition>new</g:condition>
+  <g:brand>Tiny</g:brand>
+  <g:gtin>7453105018143</g:gtin>
+  <g:product_type>JUGUETES</g:product_type>
   <g:custom_label_0>JUGUETES</g:custom_label_0>
 </item>
 <item>
@@ -3567,6 +3712,20 @@
   <g:custom_label_0>JUGUETES</g:custom_label_0>
 </item>
 <item>
+  <g:id>7450077060569</g:id>
+  <g:title>Set de Maquillaje con Cartera Mariposa Disney</g:title>
+  <g:description>Set de Maquillaje con Cartera Mariposa Disney. Set de maquillaje infantil para jugar a maquillarse. Marca: Tiny. Medidas: 35 × 29 cm. Edad recomendada: desde 5 años. Estuche con forma de mariposa que se abre, con espejo, sombras, labiales, esmalte y accesorios, con diseño de Princesas Disney.</g:description>
+  <g:link>https://horus254-svg.github.io/Jireh-Mayorista/producto/7450077060569-set-de-maquillaje-con-cartera-mariposa-disney/</g:link>
+  <g:image_link>https://lh3.googleusercontent.com/d/1_EiKNvHNI2BnvhzygYoOZ6EVUGMWqEnz</g:image_link>
+  <g:availability>in_stock</g:availability>
+  <g:price>15900.00 ARS</g:price>
+  <g:condition>new</g:condition>
+  <g:brand>Tiny</g:brand>
+  <g:gtin>7450077060569</g:gtin>
+  <g:product_type>JUGUETES</g:product_type>
+  <g:custom_label_0>JUGUETES</g:custom_label_0>
+</item>
+<item>
   <g:id>5015</g:id>
   <g:title>Set de Limpieza x3</g:title>
   <g:description>Set de Limpieza x3. Set de limpieza de juguete para jugar a ordenar la casa. Material: plástico. Contenido: escoba, secador y pala. Set de limpieza infantil con escoba, secador y pala.</g:description>
@@ -3575,21 +3734,6 @@
   <g:availability>in_stock</g:availability>
   <g:price>2800.00 ARS</g:price>
   <g:condition>new</g:condition>
-  <g:identifier_exists>no</g:identifier_exists>
-  <g:product_type>JUGUETES</g:product_type>
-  <g:material>Plástico</g:material>
-  <g:custom_label_0>JUGUETES</g:custom_label_0>
-</item>
-<item>
-  <g:id>PRD-1782227927383</g:id>
-  <g:title>Damas Plástica</g:title>
-  <g:description>Damas Plástica. Juego de mesa para compartir en familia o con amigos. Marca: Sofía. Material: plástico. Juego de damas con tablero de cartón y fichas plásticas, en bolsa.</g:description>
-  <g:link>https://horus254-svg.github.io/Jireh-Mayorista/producto/PRD-1782227927383-damas-plastica/</g:link>
-  <g:image_link>https://lh3.googleusercontent.com/d/1-vjU7OJIUE-A5n3w56SbD1MpqIqpaxsQ</g:image_link>
-  <g:availability>in_stock</g:availability>
-  <g:price>900.00 ARS</g:price>
-  <g:condition>new</g:condition>
-  <g:brand>Sofía</g:brand>
   <g:identifier_exists>no</g:identifier_exists>
   <g:product_type>JUGUETES</g:product_type>
   <g:material>Plástico</g:material>
@@ -4282,6 +4426,20 @@
   <g:identifier_exists>no</g:identifier_exists>
   <g:product_type>JUGUETES</g:product_type>
   <g:material>Goma</g:material>
+  <g:custom_label_0>JUGUETES</g:custom_label_0>
+</item>
+<item>
+  <g:id>PRD-1782229408532</g:id>
+  <g:title>Saltarín Conejo</g:title>
+  <g:description>Saltarín Conejo. Conejito inflable saltarín para que los chicos se sienten y salten, ideal para jugar en casa o en el jardín y gastar energía. Material: PVC. Colores: verde, celeste o fucsia.</g:description>
+  <g:link>https://horus254-svg.github.io/Jireh-Mayorista/producto/PRD-1782229408532-saltarin-conejo/</g:link>
+  <g:image_link>https://lh3.googleusercontent.com/d/148rhfd_8JFUeGHe1oeaSdcmJcsLNeTsO</g:image_link>
+  <g:availability>in_stock</g:availability>
+  <g:price>16600.00 ARS</g:price>
+  <g:condition>new</g:condition>
+  <g:identifier_exists>no</g:identifier_exists>
+  <g:product_type>JUGUETES</g:product_type>
+  <g:material>PVC</g:material>
   <g:custom_label_0>JUGUETES</g:custom_label_0>
 </item>
 <item>
@@ -5001,6 +5159,20 @@
   <g:custom_label_0>JUGUETES</g:custom_label_0>
 </item>
 <item>
+  <g:id>7450077093130</g:id>
+  <g:title>Set de Dinosaurios</g:title>
+  <g:description>Set de Dinosaurios. Dinosaurio de juguete para coleccionar y jugar aventuras prehistóricas. Material: plástico. Edad recomendada: 3+ años. Set World of Animal con dinosaurios, cabaña, huevo y accesorios, en blíster.</g:description>
+  <g:link>https://horus254-svg.github.io/Jireh-Mayorista/producto/7450077093130-set-de-dinosaurios/</g:link>
+  <g:image_link>https://lh3.googleusercontent.com/d/1f9kkJmCeVZgvDKNR4Nj2cqJKjK7Ibn9c</g:image_link>
+  <g:availability>in_stock</g:availability>
+  <g:price>3200.00 ARS</g:price>
+  <g:condition>new</g:condition>
+  <g:gtin>7450077093130</g:gtin>
+  <g:product_type>JUGUETES</g:product_type>
+  <g:material>Plástico</g:material>
+  <g:custom_label_0>JUGUETES</g:custom_label_0>
+</item>
+<item>
   <g:id>7453105020382</g:id>
   <g:title>Set Doctora 2 Colores 8PZAS Tiny 16.5x18.5x5 cm</g:title>
   <g:description>Set Doctora 2 Colores 8PZAS Tiny 16.5 × 18.5 × 5 cm. Set de juego de doctor con accesorios para jugar a curar. Material: plástico. Contenido: 8 piezas. Medidas: 16,5 × 18,5 × 5 cm. Set Tiny Doc en valijita transparente con forma de osito: estetoscopio, anteojos, jeringa y accesorios médicos; rosa o lila.</g:description>
@@ -5566,6 +5738,20 @@
   <g:custom_label_0>OFERTAS</g:custom_label_0>
 </item>
 <item>
+  <g:id>BX2</g:id>
+  <g:title>Botella Plástica x2</g:title>
+  <g:description>Botella Plástica x2. Botella reutilizable para llevar agua u otras bebidas al gimnasio, la escuela o el trabajo. Material: silicona y plástico. Contenido: 2 botellas. Incluye una botella plegable de silicona con correa y una botella con marcador de horarios para controlar la hidratación.</g:description>
+  <g:link>https://horus254-svg.github.io/Jireh-Mayorista/producto/BX2-botella-plastica-x2/</g:link>
+  <g:image_link>https://lh3.googleusercontent.com/d/1eegZ1ztcsn-Zwh1u2o3YSUhA0ddsev9m</g:image_link>
+  <g:availability>in_stock</g:availability>
+  <g:price>3000.00 ARS</g:price>
+  <g:condition>new</g:condition>
+  <g:identifier_exists>no</g:identifier_exists>
+  <g:product_type>OFERTAS</g:product_type>
+  <g:material>Silicona y plástico</g:material>
+  <g:custom_label_0>OFERTAS</g:custom_label_0>
+</item>
+<item>
   <g:id>TCARG</g:id>
   <g:title>Taza Cerámica Motivo Argentina</g:title>
   <g:description>Taza Cerámica Motivo Argentina. Taza para el desayuno o la merienda, ideal para café, té o chocolatada y muy elegida como regalo. Con motivos de la Selección Argentina, ideal para hinchas. Material: cerámica. Diseños surtidos: camiseta, ARG con tres estrellas y escudo campeón.</g:description>
@@ -5986,20 +6172,6 @@
   <g:identifier_exists>no</g:identifier_exists>
   <g:product_type>COCINA</g:product_type>
   <g:material>Metal y bambú</g:material>
-  <g:custom_label_0>COCINA</g:custom_label_0>
-</item>
-<item>
-  <g:id>7790000160196</g:id>
-  <g:title>Guantes para Cocina</g:title>
-  <g:description>Guantes para Cocina. Guante para manipular fuentes y ollas calientes con seguridad. Material: tela. Contenido: 1 guante y 1 agarradera. Tela acolchada blanca con rayas grises y borde ribeteado.</g:description>
-  <g:link>https://horus254-svg.github.io/Jireh-Mayorista/producto/7790000160196-guantes-para-cocina/</g:link>
-  <g:image_link>https://lh3.googleusercontent.com/d/1VLeoX2jB4wAeUzYMWW1o1G_WYrZ_M9-J</g:image_link>
-  <g:availability>in_stock</g:availability>
-  <g:price>4800.00 ARS</g:price>
-  <g:condition>new</g:condition>
-  <g:gtin>7790000160196</g:gtin>
-  <g:product_type>COCINA</g:product_type>
-  <g:material>Tela</g:material>
   <g:custom_label_0>COCINA</g:custom_label_0>
 </item>
 <item>
@@ -6987,6 +7159,20 @@
   <g:identifier_exists>no</g:identifier_exists>
   <g:product_type>ELECTRONICOS</g:product_type>
   <g:material>Metal y plástico</g:material>
+  <g:custom_label_0>ELECTRONICOS</g:custom_label_0>
+</item>
+<item>
+  <g:id>8007229334420</g:id>
+  <g:title>Audífono Samsung con Cable</g:title>
+  <g:description>Audífono Samsung con Cable. Auriculares para escuchar música, ver videos y atender llamadas. Material: plástico. Auriculares con micrófono y botón de control en el cable, ficha plug 3,5 mm, color blanco.</g:description>
+  <g:link>https://horus254-svg.github.io/Jireh-Mayorista/producto/8007229334420-audifono-samsung-con-cable/</g:link>
+  <g:image_link>https://lh3.googleusercontent.com/d/1-_GDFhRiAkg9170VK-ftq5J6geR__Tr6</g:image_link>
+  <g:availability>in_stock</g:availability>
+  <g:price>2000.00 ARS</g:price>
+  <g:condition>new</g:condition>
+  <g:gtin>8007229334420</g:gtin>
+  <g:product_type>ELECTRONICOS</g:product_type>
+  <g:material>Plástico</g:material>
   <g:custom_label_0>ELECTRONICOS</g:custom_label_0>
 </item>
 <item>
@@ -8835,6 +9021,21 @@
   <g:custom_label_0>MAQUILLAJE</g:custom_label_0>
 </item>
 <item>
+  <g:id>7798373793980</g:id>
+  <g:title>Esponja Exfoliadora</g:title>
+  <g:description>Esponja Exfoliadora. Aplicador para un acabado parejo del maquillaje. Marca: Lemon Beauty. Material: celulosa. Esponja facial exfoliadora redonda de celulosa compactada, en sobre individual; colores surtidos.</g:description>
+  <g:link>https://horus254-svg.github.io/Jireh-Mayorista/producto/7798373793980-esponja-exfoliadora/</g:link>
+  <g:image_link>https://drive.google.com/thumbnail?id=17YeqMruzSTzhVmHLTZ1Sp05M6dudEIrb&amp;sz=w1000</g:image_link>
+  <g:availability>in_stock</g:availability>
+  <g:price>700.00 ARS</g:price>
+  <g:condition>new</g:condition>
+  <g:brand>Lemon Beauty</g:brand>
+  <g:gtin>7798373793980</g:gtin>
+  <g:product_type>MAQUILLAJE</g:product_type>
+  <g:material>Celulosa</g:material>
+  <g:custom_label_0>MAQUILLAJE</g:custom_label_0>
+</item>
+<item>
   <g:id>7798445661155</g:id>
   <g:title>Esponja de Látex Huevito</g:title>
   <g:description>Esponja de Látex Huevito. Aplicador para un acabado parejo del maquillaje. Marca: Tejar. Material: esponja de látex. Esponja de maquillaje tipo gota en estuche transparente con forma de huevo y colgante; colores surtidos.</g:description>
@@ -9321,20 +9522,6 @@
   <g:image_link>https://lh3.googleusercontent.com/d/1FTTG6tSpdoL5pPY5ugcfdytlITugSgtx</g:image_link>
   <g:availability>in_stock</g:availability>
   <g:price>13000.00 ARS</g:price>
-  <g:condition>new</g:condition>
-  <g:identifier_exists>no</g:identifier_exists>
-  <g:product_type>ACCESORIOS</g:product_type>
-  <g:material>Lona plástica</g:material>
-  <g:custom_label_0>ACCESORIOS</g:custom_label_0>
-</item>
-<item>
-  <g:id>PRD-1783341353993</g:id>
-  <g:title>Bolso Lona Gigante 105x45x24 cm</g:title>
-  <g:description>Bolso Lona Gigante 105 × 45 × 24 cm. Accesorio para llevar tus cosas cómodamente en el día a día. Material: lona plástica. Medidas: 105 × 45 × 24 cm. Bolso de lona plástica resistente con dos manijas largas de cinta, ideal para playa, compras o mudanzas.</g:description>
-  <g:link>https://horus254-svg.github.io/Jireh-Mayorista/producto/PRD-1783341353993-bolso-lona-gigante-105x45x24-cm/</g:link>
-  <g:image_link>https://lh3.googleusercontent.com/d/1ng4zgiuK0egYevkJlahJ6MbAwT2TClZ2</g:image_link>
-  <g:availability>in_stock</g:availability>
-  <g:price>13500.00 ARS</g:price>
   <g:condition>new</g:condition>
   <g:identifier_exists>no</g:identifier_exists>
   <g:product_type>ACCESORIOS</g:product_type>
@@ -10690,6 +10877,21 @@
   <g:custom_label_1>destacado</g:custom_label_1>
 </item>
 <item>
+  <g:id>7453105003675</g:id>
+  <g:title>Barril Pirata Grande</g:title>
+  <g:description>Barril Pirata Grande. Juego de mesa para compartir en familia o con amigos. Material: plástico. Juego de mesa Barril Pirata grande: insertá las espadas y evitá que salte el pirata.</g:description>
+  <g:link>https://horus254-svg.github.io/Jireh-Mayorista/producto/7453105003675-barril-pirata-grande/</g:link>
+  <g:image_link>https://lh3.googleusercontent.com/d/1fI-cwv3lzF8lcygHwsq6fR0kl8WPh_SB</g:image_link>
+  <g:availability>in_stock</g:availability>
+  <g:price>12700.00 ARS</g:price>
+  <g:condition>new</g:condition>
+  <g:gtin>7453105003675</g:gtin>
+  <g:product_type>JUGUETES</g:product_type>
+  <g:material>Plástico</g:material>
+  <g:custom_label_0>JUGUETES</g:custom_label_0>
+  <g:custom_label_1>destacado</g:custom_label_1>
+</item>
+<item>
   <g:id>7453077234008</g:id>
   <g:title>Muñeca Tiny Fashion con Zapatos</g:title>
   <g:description>Muñeca Tiny Fashion con Zapatos. Muñeca para jugar y vestir, con accesorios. Material: plástico. Muñeca Tiny Fantasy Fashion con zapatera, muchos pares de zapatos y cartera.</g:description>
@@ -11530,6 +11732,21 @@
   <g:gtin>7751079262617</g:gtin>
   <g:product_type>JUGUETES</g:product_type>
   <g:material>Plástico y acrílico</g:material>
+  <g:custom_label_0>JUGUETES</g:custom_label_0>
+  <g:custom_label_1>destacado</g:custom_label_1>
+</item>
+<item>
+  <g:id>7450077084107</g:id>
+  <g:title>Set de Maquillaje Tiny Buho</g:title>
+  <g:description>Set de Maquillaje Tiny Buho. Set de maquillaje infantil para jugar a maquillarse. Edad recomendada: 3+ años.</g:description>
+  <g:link>https://horus254-svg.github.io/Jireh-Mayorista/producto/7450077084107-set-de-maquillaje-tiny-buho/</g:link>
+  <g:image_link>https://lh3.googleusercontent.com/d/1EBtRBjl6jxqeA7lLqU2zhdEPm67Cw2Xy</g:image_link>
+  <g:availability>in_stock</g:availability>
+  <g:price>4500.00 ARS</g:price>
+  <g:condition>new</g:condition>
+  <g:brand>Tiny</g:brand>
+  <g:gtin>7450077084107</g:gtin>
+  <g:product_type>JUGUETES</g:product_type>
   <g:custom_label_0>JUGUETES</g:custom_label_0>
   <g:custom_label_1>destacado</g:custom_label_1>
 </item>
