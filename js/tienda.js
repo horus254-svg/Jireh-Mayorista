@@ -96,10 +96,6 @@ const tienda = (() => {
   el("antesCampana").onclick=()=>rotar(-1);
   el("otraCampana").onclick=()=>rotar(1);
   el("pausaCampana").onclick=()=>{pausa=!pausa;rotar()};
-  // El logo necesita canal alfa. Evitar la miniatura de catálogo de Drive.
-  function fuenteLogo(src){
-    return src.replace(/^(https:\/\/lh3\.googleusercontent\.com\/d\/[\w-]+)(?:=w\d+)?$/i,"$1=s0-fpng");
-  }
   function portada(){
     const fecha=hoy();
     const campañas=cfg.portada==="verano"?[{titulo:"Todo para el verano",imagen:"verano",categoria:"Verano",activa:true}]:cfg.campanasTienda;
@@ -126,7 +122,8 @@ const tienda = (() => {
     const logo=el("logoLocal"),marcaBtn=el("marcaT");
     marcaBtn.setAttribute("aria-label",marca+" · Inicio");
     const mostrar=ok=>{logo.hidden=!ok;marcaBtn.classList.toggle("conLogo",ok)};
-    const url=fuenteLogo(urlHttpSegura(cfg.logoTienda));
+    // Conservar el PNG original de Drive sin parámetros de miniatura.
+    const url=urlHttpSegura(cfg.logoTienda);
     if(!url){logo.removeAttribute("src");mostrar(false)}
     else if(logo.getAttribute("src")!==url){
       mostrar(false);
