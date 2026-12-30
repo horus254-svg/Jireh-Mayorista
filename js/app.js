@@ -170,7 +170,7 @@ async function cargarConfigCliente() {
 const CANTIDAD_PRODUCTOS_NUEVOS = 8;
 
 // Versión de la página pública (se ve en la consola y viaja en los informes de error)
-const VERSION_CATALOGO = "3.2.4";
+const VERSION_CATALOGO = "3.2.5";
 try{ console.info("[catálogo] versión " + VERSION_CATALOGO); }catch(e){}
 
 // Días que dura el cartel "Nuevo" desde que se agregó el producto (FECHA_ALTA).
@@ -560,33 +560,13 @@ function procesarProductos(listaProductos){
         });
 
         // El servidor entrega el orden del panel antes de destacar novedades.
-        renderChips(productosConStock);
-        tienda.categorias();
+        tienda.categorias(productosConStock);
         aplicarFiltros();
 }
 
 /* =========================================================
    CATEGORÍAS (CHIPS)
 ========================================================= */
-
-function renderChips(ordenCatalogo){
-
-    const categorias = [...new Set(
-        ordenCatalogo
-        .map(p => String(p.CATEGORIA || "").trim())
-        .filter(Boolean)
-    )];
-
-    const cont = document.getElementById("categoria-chips");
-
-    let html = `<button type="button" class="chip active" data-cat="">Todas</button>`;
-
-    categorias.forEach(cat=>{
-        html += `<button type="button" class="chip" data-cat="${escapeHtml(cat)}">${escapeHtml(cat)}</button>`;
-    });
-
-    cont.innerHTML = html;
-}
 
 function limpiarFiltros(render=true){
     tienda.modo = "all";
@@ -603,11 +583,7 @@ function limpiarFiltros(render=true){
     document.getElementById("precio-max").value = "";
     document.getElementById("precio-clear").classList.remove("visible");
 
-    document.querySelectorAll("#categoria-chips .chip").forEach(c => c.classList.remove("active"));
-
-    const todas = document.querySelector('#categoria-chips .chip[data-cat=""]');
-    if(todas) todas.classList.add("active");
-
+    if(render) tienda.actualizarEnlace("");
     if(render) aplicarFiltros();
 }
 
@@ -997,22 +973,6 @@ document.getElementById("productos").addEventListener("click", function(e){
             abrirQuickView(producto);
             break;
     }
-});
-
-/* Delegación de clics en los chips de categoría */
-document.getElementById("categoria-chips").addEventListener("click", function(e){
-
-    const btn = e.target.closest(".chip");
-    if(!btn) return;
-
-    document.querySelectorAll("#categoria-chips .chip").forEach(c => c.classList.remove("active"));
-    btn.classList.add("active");
-
-    tienda.modo="all";
-    estado.categoria = btn.dataset.cat || "";
-    tienda.cerrar();
-    window.scrollTo(0,0);
-    aplicarFiltros();
 });
 
 /* =========================================================
@@ -1542,8 +1502,8 @@ function restaurarURLBase(){
 
     restaurarSchemaNegocio();
 
-    if(window.location.href !== urlBase){
-        history.pushState({}, "", urlBase);
+    if(new URLSearchParams(location.search).has("producto")){
+        history.replaceState({}, "", tienda.urlCategoria(estado.categoria));
     }
 }
 
@@ -1563,6 +1523,7 @@ window.addEventListener("popstate", function(){
     if(!codigoParam){
         const modal = bootstrap.Modal.getInstance(document.getElementById("quickViewModal"));
         if(modal) modal.hide();
+        abrirCategoriaDesdeURL(true);
         return;
     }
 
@@ -1584,21 +1545,14 @@ function abrirProductoDesdeURL(){
 
 // ?categoria=slug → filtra el catálogo por esa categoría. Lo usan los enlaces
 // "abrir esta categoría en el catálogo" de las páginas /categoria/<slug>/.
-function abrirCategoriaDesdeURL(){
-
-    const params = new URLSearchParams(window.location.search);
-    const param = params.get("categoria");
-    if(!param || params.get("producto")) return;
-
-    const slug = generarSlug(param);
-    const categoria = [...new Set(estado.productos.map(p => String(p.CATEGORIA || "").trim()))]
-        .find(c => c && generarSlug(c) === slug);
-    if(!categoria) return;
-
-    tienda.modo="all";
-    estado.categoria = categoria;
-    document.querySelectorAll("#categoria-chips .chip").forEach(c => c.classList.toggle("active", c.dataset.cat === categoria));
-    aplicarFiltros();
+function abrirCategoriaDesdeURL(historial=false){
+    const param=new URLSearchParams(location.search).get("categoria");
+    if(!param && !historial)return;
+    const categoria=param && tienda.desdeParametro(param);
+    if(param && !categoria){
+        mostrarToast("Esta categoría no tiene productos disponibles en este momento.", "info");
+    }
+    tienda.seleccionar(categoria || "",false);
 }
 
 // ?producto=CODIGO-slug → producto. El código puede tener guiones

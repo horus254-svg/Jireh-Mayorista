@@ -2380,7 +2380,7 @@
 <section class="card p-3 mt-3" id="webMarca" style="scroll-margin-top:90px"><h5>Logo y encabezado</h5>
 <div class="d-flex align-items-center gap-3 mb-3 flex-wrap">
 <div id="logoVista" style="width:170px;height:84px;display:grid;place-items:center;background:white;border:1px solid #ddd;border-radius:12px;color:#142548;overflow:hidden"></div>
-<div style="flex:1;min-width:210px"><label for="logoArchivo">Subir logo del local</label>
+<div style="flex:1;min-width:210px"><label for="logoArchivo">Subir logo del local y ajustar encuadre</label>
 <input class="form-control mb-2" type="file" id="logoArchivo" accept="image/png,image/jpeg,image/webp">
 <label for="logoUrl">O pegar una URL pública HTTPS</label>
 <input class="form-control" type="url" id="logoUrl" maxlength="2048" placeholder="https://…">
@@ -4111,6 +4111,35 @@
 </div>
 
 <!-- ===== RECORTE PANORÁMICO DE IMAGEN DEL BANNER ===== -->
+<dialog id="logoDialog" aria-labelledby="tituloLogo" style="width:min(94vw,560px);max-width:96vw;max-height:92dvh;padding:0;border:0;border-radius:18px;background:#fff;color:#13253d;box-shadow:0 20px 65px #0004">
+  <div class="product-modal-header">
+    <h6 id="tituloLogo">Ajustar logo del local</h6>
+    <button type="button" id="logoCerrar" aria-label="Cerrar">✕</button>
+  </div>
+  <div class="p-3">
+    <p class="small">Arrastrá el logo para moverlo. Usá el control de zoom, la rueda del mouse o dos dedos. El fondo cuadriculado queda transparente.</p>
+    <canvas id="logoMarco" width="680" height="248" tabindex="0" aria-label="Encuadre del logo. Usá las flechas para moverlo." style="display:block;width:100%;height:auto;touch-action:none;cursor:grab;user-select:none;background:repeating-conic-gradient(#e8edf4 0% 25%,white 0% 50%) 0/20px 20px;box-shadow:0 0 0 1px #b6c4d5"></canvas>
+    <div class="d-flex justify-content-between align-items-center mt-3">
+      <label for="logoZoom" class="fw-semibold">Zoom <output id="logoPorcentaje">100%</output></label>
+      <button id="logoReset" type="button" class="btn btn-sm btn-outline-secondary">Restablecer</button>
+    </div>
+    <div class="d-flex gap-2 align-items-center my-2">
+      <button type="button" class="btn btn-outline-secondary" id="logoMenos" aria-label="Alejar">−</button>
+      <input id="logoZoom" type="range" class="form-range" min="25" max="800" step="1" value="100">
+      <button type="button" class="btn btn-outline-secondary" id="logoMas" aria-label="Acercar">+</button>
+    </div>
+    <div class="d-flex gap-3 align-items-center justify-content-center flex-wrap text-center small">
+      <div>Computadora<canvas id="logoPC" width="400" height="124" style="display:block;width:min(40vw,200px);height:auto"></canvas></div>
+      <div>Celular<canvas id="logoMovil" width="196" height="84" style="display:block;width:98px;height:42px"></canvas></div>
+    </div>
+  </div>
+  <div class="d-flex flex-wrap gap-2 justify-content-end p-3 border-top">
+    <button type="button" class="btn btn-outline-secondary" id="logoCancelar">Cancelar</button>
+    <button type="button" class="btn btn-success" id="logoConfirmar">Usar esta imagen</button>
+  </div>
+</dialog>
+<style>#logoDialog::backdrop{background:rgba(7,13,31,.62)}</style>
+
 <div class="product-modal-backdrop" id="cropBannerModalBackdrop">
   <div class="product-modal" style="max-width:520px; width:94vw;">
     <div class="product-modal-header">
@@ -5183,7 +5212,7 @@
 <script src="informe-errores.js"></script>
 <script src="veek-auth.js"></script>
 <script src="admin.js?v=3.2.3"></script>
-<script src="portadas.js?v=3.2.1"></script>
+<script src="portadas.js?v=3.2.6"></script>
 <script src="imagenes-categoria.js?v=3.2.1"></script>
 <script src="deposito.js"></script>
 <script src="deposito-docs.js"></script>

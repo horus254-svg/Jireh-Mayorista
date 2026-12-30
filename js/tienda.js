@@ -6,7 +6,48 @@ const tienda = (() => {
   try { for (const id of JSON.parse(localStorage.getItem(key) || "[]")) fav.add(String(id)); } catch {}
   let cfg = {}, top = new Map(), sugerencia = false;
   const nombres = {fav:"Favoritos", sale:"Ofertas", new:"Novedades", top:"Más vendidos", all:"Catálogo"};
-  const chips = () => Array.from(el("categoria-chips").querySelectorAll("[data-cat]"));
+  let categorias=[], claves=new Map();
+  function urlCategoria(cat){
+    const url=new URL(location.pathname,location.origin);
+    if(cat)url.searchParams.set("categoria",claves.get(cat)||generarSlug(cat)||cat);
+    return url.href;
+  }
+  function actualizarEnlace(cat){
+    if(!cat && !new URLSearchParams(location.search).has("categoria"))return;
+    const url=urlCategoria(cat);
+    if(location.href!==url)history.pushState({categoria:cat},"",url);
+  }
+  function seleccionar(cat,escribir=true){
+    clearTimeout(debounceTimer);
+    clearTimeout(precioDebounceTimer);
+    limpiarFiltros(false);
+    el("orden-select").value=estado.orden="relevancia";
+    estado.categoria=cat;
+    api.modo=cat?"all":"home";
+    if(escribir)actualizarEnlace(cat);
+    aplicarFiltros();
+    window.scrollTo(0,0);
+    requestAnimationFrame(()=>{
+      const activa=fila.querySelector('[aria-current="page"]');
+      if(activa)fila.scrollLeft=activa.offsetLeft-fila.offsetLeft-(fila.clientWidth-activa.offsetWidth)/2;
+    });
+  }
+  async function copiar(){
+    const url=urlCategoria(estado.categoria);
+    try{
+      await navigator.clipboard.writeText(url);
+      mostrarToast("Enlace de "+estado.categoria+" copiado","success");
+    }catch{
+      const campo=el("enlaceManual");
+      campo.value=url;campo.hidden=false;campo.focus();campo.select();
+      mostrarToast("Copiá el enlace seleccionado.","info");
+    }
+  }
+  el("copiarCategoria").onclick=copiar;
+  el("compartirCategoria").onclick=async()=>{
+    try{await navigator.share({title:estado.categoria,url:urlCategoria(estado.categoria)})}
+    catch(e){if(e.name!=="AbortError")copiar()}
+  };
   const actualizarFav = () => {
     el("favN").textContent = fav.size || "";
     document.querySelectorAll('[data-view="fav"]').forEach(b=>b.setAttribute("aria-pressed",api.modo==="fav"));
@@ -42,8 +83,7 @@ const tienda = (() => {
     el("botonCampana").textContent=c.texto||"Ver colección";
     el("destinoCampana").setAttribute("aria-label",[c.titulo,c.texto||"Ver colección",c.categoria].filter(Boolean).join(" · "));
     el("destinoCampana").onclick=()=>{
-      const destino=chips().find(b=>b.dataset.cat===c.categoria);
-      if(c.categoria && destino){limpiarFiltros(false);destino.click()}
+      if(c.categoria)seleccionar(c.categoria);
       else navegar("all");
     };
     el("indiceCampana").textContent=(indice+1)+" / "+N;
@@ -59,7 +99,7 @@ const tienda = (() => {
   function portada(){
     const fecha=hoy();
     const campañas=cfg.portada==="verano"?[{titulo:"Todo para el verano",imagen:"verano",categoria:"Verano",activa:true}]:cfg.campanasTienda;
-    const opciones=chips().map(b=>b.dataset.cat);
+    const opciones=categorias;
     activas=[];
     if(!["sin","propia"].includes(cfg.portada) && Array.isArray(campañas)){
       for(const c of campañas){
@@ -93,14 +133,7 @@ const tienda = (() => {
   }
   function navegar(v){
     if(v==="buscar"){el("search").focus();return;}
-    if(v==="cats"){
-      const box=el("sidebar-categorias");
-      box.hidden=!box.hidden;
-      document.querySelector('[data-view="cats"].menuT').setAttribute("aria-expanded",!box.hidden);
-      if(!box.hidden) (box.querySelector(".active")||box.querySelector("button"))?.focus();
-      return;
-    }
-    api.cerrar();
+    actualizarEnlace("");
     clearTimeout(debounceTimer);
     el("orden-select").value=estado.orden="relevancia";
     limpiarFiltros(false);
@@ -115,9 +148,7 @@ const tienda = (() => {
       navegar(button.dataset.view);
       if(button.id==="filtrarT" && window.innerWidth<=768) alternarFiltrosMovil(true);
     }
-    else if(!e.target.closest("#sidebar-categorias")) api.cerrar();
   });
-  document.addEventListener("keydown",e=>{if(e.key==="Escape") api.cerrar()});
   function cerca(a,b){
     if(a.length<4 || Math.abs(a.length-b.length)>1 || /\d/.test(a)) return false;
     let i=0,j=0,errores=0;
@@ -132,10 +163,43 @@ const tienda = (() => {
   const fila=el("portadaCats"), atras=el("prevCat"), adelante=el("nextCat");
   function actualizarFlechas(){
     const max=fila.scrollWidth-fila.clientWidth;
+    fila.classList.toggle("desplazable",max>1);
     atras.disabled=fila.scrollLeft<=1;
     adelante.disabled=fila.scrollLeft>=max-1;
     atras.hidden=adelante.hidden=max<=1;
   }
+  // Capturar en el enlace conserva el clic normal incluso al pulsar la foto.
+  let gesto=null, omitirClic=false;
+  fila.addEventListener("dragstart",e=>e.preventDefault());
+  fila.addEventListener("pointerdown",e=>{
+    omitirClic=false;
+    if(e.pointerType!=="mouse" || e.button!==0 || fila.scrollWidth<=fila.clientWidth)return;
+    const origen=e.target.closest("a") || fila;
+    origen.setPointerCapture(e.pointerId);
+    gesto={id:e.pointerId,x:e.clientX,inicio:fila.scrollLeft};
+  });
+  fila.addEventListener("pointermove",e=>{
+    if(gesto?.id!==e.pointerId)return;
+    const distancia=gesto.x-e.clientX;
+    if(!omitirClic && Math.abs(distancia)<6)return;
+    omitirClic=true;
+    fila.classList.add("arrastrando");
+    fila.scrollLeft=gesto.inicio+distancia;
+  });
+  function soltarFila(e){
+    if(!gesto || (e && gesto.id!==e.pointerId))return;
+    gesto=null;
+    fila.classList.remove("arrastrando");
+  }
+  for(const evento of ["pointerup","pointercancel","lostpointercapture"])
+    fila.addEventListener(evento,soltarFila);
+  window.addEventListener("blur",()=>soltarFila());
+  fila.addEventListener("click",e=>{
+    if(!omitirClic || !e.detail)return;
+    omitirClic=false;
+    e.preventDefault();
+    e.stopPropagation();
+  },true);
   function deslizar(sentido){
     const ancho=fila.firstElementChild?.offsetWidth||100;
     const paso=ancho+parseFloat(getComputedStyle(fila).columnGap);
@@ -149,7 +213,11 @@ const tienda = (() => {
   else window.addEventListener("resize",actualizarFlechas);
   const api={
     modo:"home",
-    cerrar(){el("sidebar-categorias").hidden=true;el("tienda").querySelector(".menuT").setAttribute("aria-expanded","false")},
+    seleccionar,actualizarEnlace,urlCategoria,
+    desdeParametro(valor){
+      return categorias.find(c=>claves.get(c)===valor) || categorias.find(c=>c===valor) ||
+        categorias.find(c=>generarSlug(c) && generarSlug(c)===generarSlug(valor));
+    },
     config(c){
       cfg=c;
       
@@ -161,38 +229,33 @@ const tienda = (() => {
       el("dockCart").textContent=n?"Carrito · "+n:"Carrito";
       el("minT").textContent=pedidoMinimo>0?"Compra mínima online $"+formatearPrecio(pedidoMinimo):"Sin mínimo de compra";
     },
-    categorias(){
+    categorias(orden){
       top=new Map(estado.productos.filter(p=>Number(p._TOP_TIENDA)>0).map(p=>[String(p.CODIGO),Number(p._TOP_TIENDA)]));
-      const lista=chips().filter(b=>b.dataset.cat);
-      const caja=el("portadaCats");
-      caja.replaceChildren();
-      for(const b of lista){
-        const cat=b.dataset.cat;
-        const url=cfg.imagenesCategoria?.[cat];
-        b.querySelector("img")?.remove();
-        if(typeof url==="string" && /^https:\/\//i.test(url)){
-          const icon=new Image();
-          icon.alt="";
-          icon.loading="lazy";
-          icon.onerror=()=>icon.remove();
-          icon.src=imgOptimizada(url,96);
-          b.prepend(icon);
+      if(orden){
+        categorias=[...new Set(orden.map(p=>String(p.CATEGORIA||"").trim()).filter(Boolean))];
+        claves=new Map();
+        const usadas=new Set();
+        for(const cat of categorias){
+          const slug=generarSlug(cat);
+          const id=slug && !usadas.has(slug)?slug:"~"+cat;
+          claves.set(cat,id);usadas.add(id);
         }
       }
-      // El orden configurado solo determina la prioridad. Cada categoría con stock conserva su acceso.
+      const caja=el("portadaCats");
+      caja.replaceChildren();
       const fotos=new Map();
       for(const p of estado.productos){
         const clave=String(p.CATEGORIA||"").trim();
         if(clave && !fotos.has(clave) && urlHttpSegura(p.IMAGEN))fotos.set(clave,p);
       }
-      for(const b of lista){
-        const cat=b.dataset.cat;
+      for(const cat of categorias){
         const p=fotos.get(cat);
-        const boton=document.createElement("button");
-        boton.type="button";
+        const boton=document.createElement("a");
+        boton.href=urlCategoria(cat);
+        boton.dataset.cat=cat;
         const foto=document.createElement("span");
         foto.textContent=cat[0];
-        const propia=b.querySelector("img")?.src;
+        const propia=urlHttpSegura(cfg.imagenesCategoria?.[cat]);
         if(propia || p){
           const img=new Image();
           img.alt="";
@@ -210,7 +273,11 @@ const tienda = (() => {
           foto.replaceChildren(img);
         }
         boton.append(foto,cat.toLowerCase());
-        boton.onclick=()=>{limpiarFiltros(false);b.click();window.scrollTo(0,0)};
+        boton.onclick=e=>{
+          if(e.button || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey)return;
+          e.preventDefault();
+          seleccionar(cat);
+        };
         caja.append(boton);
       }
       requestAnimationFrame(actualizarFlechas);
@@ -249,7 +316,13 @@ const tienda = (() => {
       const vacio=api.modo==="fav"&&!fav.size;
       el("sin-resultados").querySelector("h5").textContent=vacio?"Todavía no tenés favoritos":"No encontramos productos";
       el("sin-resultados").querySelector("p").textContent=vacio?"Tocá el corazón en una ficha para guardarla en este dispositivo.":"Probá con otra palabra o elegí otra categoría.";
-      chips().forEach(b=>b.classList.toggle("active",b.dataset.cat===estado.categoria));
+      for(const a of fila.children){
+        if(a.dataset.cat===estado.categoria)a.setAttribute("aria-current","page");
+        else a.removeAttribute("aria-current");
+      }
+      el("copiarCategoria").hidden=!estado.categoria;
+      el("compartirCategoria").hidden=!estado.categoria || typeof navigator.share!=="function";
+      el("enlaceManual").hidden=true;
       actualizarFav();
     },
     corazon(p){

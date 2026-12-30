@@ -22,6 +22,95 @@
     pintar();
     if(avisos.length>1)temporizador=setInterval(()=>{i=(i+1)%avisos.length;pintar()},4000);
   }
+  // El lienzo transparente es también el archivo que se enviará a Drive.
+  function ajustarLogo(bitmap){
+    const dialog=$("logoDialog"), marco=$("logoMarco"), zoom=$("logoZoom");
+    const W=marco.width,H=marco.height,base=Math.min(W/bitmap.width,H/bitmap.height);
+    let x=W/2,y=H/2,z=1;
+    const puntos=new Map();
+    const limitar=(n,a,b)=>Math.max(a,Math.min(b,n));
+    function pintar(){
+      const w=bitmap.width*base*z,h=bitmap.height*base*z;
+      x=limitar(x,Math.min(12,w/2)-w/2,W+w/2-Math.min(12,w/2));
+      y=limitar(y,Math.min(12,h/2)-h/2,H+h/2-Math.min(12,h/2));
+      const ctx=marco.getContext("2d");
+      ctx.clearRect(0,0,W,H);
+      ctx.imageSmoothingQuality="high";
+      ctx.drawImage(bitmap,x-w/2,y-h/2,w,h);
+      for(const vista of [$("logoPC"),$("logoMovil")]){
+        const g=vista.getContext("2d"),s=Math.min(vista.width/W,vista.height/H);
+        g.clearRect(0,0,vista.width,vista.height);
+        g.imageSmoothingQuality="high";
+        g.drawImage(marco,(vista.width-W*s)/2,(vista.height-H*s)/2,W*s,H*s);
+      }
+      zoom.value=Math.round(z*100);
+      $("logoPorcentaje").textContent=zoom.value+"%";
+    }
+    function escalar(valor,cx=W/2,cy=H/2){
+      const nuevo=limitar(valor,.25,8);
+      x=cx+(x-cx)*nuevo/z;
+      y=cy+(y-cy)*nuevo/z;
+      z=nuevo;
+      pintar();
+    }
+    function posicion(e){
+      const r=marco.getBoundingClientRect();
+      return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};
+    }
+    function gesto(){
+      const [a,b]=puntos.values();
+      return b?{x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.hypot(a.x-b.x,a.y-b.y)}:a;
+    }
+    const eventos=new AbortController();
+    const on=(el,t,fn)=>el.addEventListener(t,fn,{signal:eventos.signal,passive:false});
+    on(marco,"pointerdown",e=>{
+      if(e.button!==0 || puntos.size>=2)return;
+      marco.setPointerCapture(e.pointerId);
+      puntos.set(e.pointerId,posicion(e));
+      marco.style.cursor="grabbing";
+    });
+    on(marco,"pointermove",e=>{
+      if(!puntos.has(e.pointerId))return;
+      const a=gesto();
+      puntos.set(e.pointerId,posicion(e));
+      const b=gesto();
+      x+=b.x-a.x;y+=b.y-a.y;
+      escalar(a.d>0?z*b.d/a.d:z,b.x,b.y);
+    });
+    for(const tipo of ["pointerup","pointercancel","lostpointercapture"])on(marco,tipo,e=>{
+      puntos.delete(e.pointerId);
+      if(!puntos.size)marco.style.cursor="grab";
+    });
+    on(marco,"wheel",e=>{
+      e.preventDefault();
+      const p=posicion(e);
+      escalar(z*Math.exp(-e.deltaY*.0015),p.x,p.y);
+    });
+    on(dialog,"keydown",e=>e.stopPropagation());
+    on(marco,"keydown",e=>{
+      const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+      if(!d)return;
+      e.preventDefault();
+      const paso=e.shiftKey?10:1;
+      x+=d[0]*paso;y+=d[1]*paso;pintar();
+    });
+    on(zoom,"input",()=>escalar(Number(zoom.value)/100));
+    on($("logoMas"),"click",()=>escalar(z*1.15));
+    on($("logoMenos"),"click",()=>escalar(z/1.15));
+    on($("logoReset"),"click",()=>{z=1;x=W/2;y=H/2;pintar()});
+    on($("logoConfirmar"),"click",()=>dialog.close("aplicar"));
+    for(const id of ["logoCancelar","logoCerrar"])on($(id),"click",()=>dialog.close("cancelar"));
+    return new Promise(resolve=>{
+      dialog.returnValue="";
+      on(dialog,"close",()=>{
+        eventos.abort();
+        marco.style.cursor="grab";
+        resolve(dialog.returnValue==="aplicar"?marco:null);
+      });
+      pintar();
+      dialog.showModal();
+    });
+  }
   async function subir(entrada,url,info,logo){
     const file=entrada.files[0];
     if(!file)return;
@@ -29,16 +118,23 @@
     if(!/^image\/(jpeg|webp|png)$/.test(file.type)||file.size>12*1024*1024){info.textContent="Usá una imagen JPG, PNG o WebP de hasta 12 MB.";return}
     pendientes++;
     entrada.disabled=url.disabled=true;
-    info.textContent="Subiendo a Drive…";
+    info.textContent=logo?"Preparando el logo…":"Subiendo a Drive…";
     try{
-      // PNG conserva la transparencia del logo. No se recorta ni deforma la imagen.
       const bitmap=await createImageBitmap(file);
-      const scale=Math.min(1,(logo?680:1800)/Math.max(bitmap.width,bitmap.height));
-      const canvas=document.createElement("canvas");
-      canvas.width=Math.max(1,Math.round(bitmap.width*scale));
-      canvas.height=Math.max(1,Math.round(bitmap.height*scale));
-      canvas.getContext("2d").drawImage(bitmap,0,0,canvas.width,canvas.height);
-      bitmap.close();
+      let canvas;
+      try{
+        if(logo){
+          canvas=await ajustarLogo(bitmap);
+          if(!canvas){info.textContent="Se conservó el logo anterior.";return;}
+          info.textContent="Subiendo a Drive…";
+        }else{
+          const scale=Math.min(1,1800/Math.max(bitmap.width,bitmap.height));
+          canvas=document.createElement("canvas");
+          canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+          canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+          canvas.getContext("2d").drawImage(bitmap,0,0,canvas.width,canvas.height);
+        }
+      }finally{bitmap.close();}
       const tipoMime=logo?"image/png":"image/jpeg";
       const r=await fetchAPI(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
         body:JSON.stringify({action:"subirImagenProducto",imagenBase64:canvas.toDataURL(tipoMime,.9),tipoMime,codigoProducto:logo?"LOGO_TIENDA":"PORTADA_TIENDA"})},{timeoutMs:45000});
