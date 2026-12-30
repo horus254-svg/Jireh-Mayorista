@@ -170,7 +170,7 @@ async function cargarConfigCliente() {
 const CANTIDAD_PRODUCTOS_NUEVOS = 8;
 
 // Versión de la página pública (se ve en la consola y viaja en los informes de error)
-const VERSION_CATALOGO = "3.2.3";
+const VERSION_CATALOGO = "3.2.4";
 try{ console.info("[catálogo] versión " + VERSION_CATALOGO); }catch(e){}
 
 // Días que dura el cartel "Nuevo" desde que se agregó el producto (FECHA_ALTA).
@@ -3340,7 +3340,9 @@ function aplicarBeneficios(cfg){
     const instagramTextoEl = document.getElementById("beneficio-instagram-texto");
 
     if(instagramEl && instagramTextoEl && instagramUrl){
-        instagramEl.href = instagramUrl;
+        instagramEl.href = esLinkValido(instagramUrl)
+            ? (/^https?:/i.test(instagramUrl) ? instagramUrl : "https://"+instagramUrl)
+            : "https://www.instagram.com/"+encodeURIComponent(instagramUrl.replace(/^@/,""))+"/";
         // Si pegaron solo "@usuario" o "usuario", se usa como texto;
         // si es una URL completa, se muestra "Instagram" como texto fijo.
         instagramTextoEl.textContent = instagramUrl.startsWith("http")
@@ -3439,6 +3441,7 @@ function aplicarBeneficios(cfg){
     renderBeneficioTextoLibre("beneficio-texto2-wrap", texto2);
     configurarChipBeneficio("beneficio-texto2-wrap", !!texto2);
 
+    document.querySelector(".beneficios").hidden = !document.querySelector("#beneficios-row > :not(.d-none)");
     // Pedido mínimo configurable
     const minimoConfigurado = Number(cfg.pedidoMinimo);
     if(!isNaN(minimoConfigurado) && minimoConfigurado >= 0){

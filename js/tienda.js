@@ -129,6 +129,24 @@ const tienda = (() => {
     }
     return errores+a.length-i+b.length-j<=1;
   }
+  const fila=el("portadaCats"), atras=el("prevCat"), adelante=el("nextCat");
+  function actualizarFlechas(){
+    const max=fila.scrollWidth-fila.clientWidth;
+    atras.disabled=fila.scrollLeft<=1;
+    adelante.disabled=fila.scrollLeft>=max-1;
+    atras.hidden=adelante.hidden=max<=1;
+  }
+  function deslizar(sentido){
+    const ancho=fila.firstElementChild?.offsetWidth||100;
+    const paso=ancho+parseFloat(getComputedStyle(fila).columnGap);
+    fila.scrollBy({left:sentido*paso*Math.max(1,Math.floor(fila.clientWidth/paso)),
+      behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
+  }
+  atras.onclick=()=>deslizar(-1);
+  adelante.onclick=()=>deslizar(1);
+  fila.addEventListener("scroll",actualizarFlechas,{passive:true});
+  if(window.ResizeObserver)new ResizeObserver(actualizarFlechas).observe(fila);
+  else window.addEventListener("resize",actualizarFlechas);
   const api={
     modo:"home",
     cerrar(){el("sidebar-categorias").hidden=true;el("tienda").querySelector(".menuT").setAttribute("aria-expanded","false")},
@@ -195,6 +213,7 @@ const tienda = (() => {
         boton.onclick=()=>{limpiarFiltros(false);b.click();window.scrollTo(0,0)};
         caja.append(boton);
       }
+      requestAnimationFrame(actualizarFlechas);
       portada();
     },
     filtrar(lista){
