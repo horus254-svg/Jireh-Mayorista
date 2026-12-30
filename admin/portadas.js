@@ -146,13 +146,17 @@
     }catch(e){info.textContent="No se cambió la foto. "+e.message}
     finally{entrada.disabled=url.disabled=false;pendientes--}
   }
+  // El logo necesita canal alfa. Evitar la miniatura de catálogo de Drive.
+  function fuenteLogo(src){
+    return src.replace(/^(https:\/\/lh3\.googleusercontent\.com\/d\/[\w-]+)(?:=w\d+)?$/i,"$1=s0-fpng");
+  }
   function logo(){
     const vista=$("logoVista"),src=$("logoUrl").value.trim();
     vista.textContent=$("cfgNavbarTexto").value || $("cfgNombreLocal").value || "Nombre del local";
     if(!https(src))return;
     const img=new Image();img.alt="Logo";img.style="width:155px;height:76px;object-fit:contain";
     img.onerror=()=>{if(img.isConnected)vista.textContent="Revisá el enlace"};
-    img.src=src;vista.replaceChildren(img);
+    img.src=fuenteLogo(src);vista.replaceChildren(img);
   }
   function numerar(){
     filas().forEach((fila,i)=>{
