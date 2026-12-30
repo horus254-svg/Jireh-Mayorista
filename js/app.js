@@ -170,7 +170,7 @@ async function cargarConfigCliente() {
 const CANTIDAD_PRODUCTOS_NUEVOS = 8;
 
 // Versión de la página pública (se ve en la consola y viaja en los informes de error)
-const VERSION_CATALOGO = "3.2.0";
+const VERSION_CATALOGO = "3.2.3";
 try{ console.info("[catálogo] versión " + VERSION_CATALOGO); }catch(e){}
 
 // Días que dura el cartel "Nuevo" desde que se agregó el producto (FECHA_ALTA).
@@ -559,7 +559,8 @@ function procesarProductos(listaProductos){
             return 0;
         });
 
-        renderChips();
+        // El servidor entrega el orden del panel antes de destacar novedades.
+        renderChips(productosConStock);
         tienda.categorias();
         aplicarFiltros();
 }
@@ -568,10 +569,10 @@ function procesarProductos(listaProductos){
    CATEGORÍAS (CHIPS)
 ========================================================= */
 
-function renderChips(){
+function renderChips(ordenCatalogo){
 
     const categorias = [...new Set(
-        estado.productos
+        ordenCatalogo
         .map(p => String(p.CATEGORIA || "").trim())
         .filter(Boolean)
     )];
@@ -3217,6 +3218,7 @@ function aplicarConfigApariencia(cfg){
             }
         }catch(errTemp){ console.warn("Tema de temporada:", errTemp); }
 
+        aplicarBannerTop([cfg.bannerTopMensajes || "", window.__temporadaCartel || ""].filter(Boolean).join("\n"));
         // --- Título / subtítulo del banner ---
         // Si vienen vacíos desde Configuración, se ocultan del todo (en vez
         // de dejar el texto de respaldo del HTML para siempre) — pensado
@@ -3248,6 +3250,10 @@ function aplicarConfigApariencia(cfg){
         // --- Imagen de fondo del banner (opcional) ---
         const heroEl = document.getElementById("hero");
 
+        if(heroEl && !cfg.bannerImagen){
+            heroEl.style.removeProperty("--hero-bg-img");
+            heroEl.classList.remove("hero--imagen","hero--sin-degradado");
+        }
         if(heroEl && cfg.bannerImagen){
             // El banner incluido en el sitio tiene versión WebP (≈75 KB en
             // vez de ≈200 KB): se usa si el navegador la soporta.
@@ -3264,7 +3270,7 @@ function aplicarConfigApariencia(cfg){
             // oscurecido que existe solo para que ese texto se lea bien
             // sobre la foto — así la imagen del banner se ve nítida, sin
             // ningún velo encima.
-            heroEl.classList.toggle("hero--sin-degradado", tituloVacio);
+            heroEl.classList.toggle("hero--sin-degradado", tituloVacio && !cfg.bannerSubtitulo);
         }
 
         // --- Título de la pestaña del navegador ---
@@ -3278,8 +3284,8 @@ function aplicarConfigApariencia(cfg){
         }
 
         // --- Sección "Beneficios" (chips bajo el banner) ---
-        aplicarBeneficios(cfg);
         tienda.config(cfg);
+        aplicarBeneficios(cfg);
 
     }catch(err){
         console.error("No se pudo aplicar la apariencia:", err);
@@ -3327,7 +3333,7 @@ function aplicarBeneficios(cfg){
     }
 
     // --- Instagram ---
-    const instagramRaw = (cfg.beneficioInstagramUrl || "").trim();
+    const instagramRaw = String(cfg.beneficioInstagramUrl || "").trim();
     // Puede ser "@usuario" (solo texto, sin link) o una URL http(s); nunca javascript:
     const instagramUrl = (/^[a-z][a-z0-9+.-]*:/i.test(instagramRaw) && !urlHttpSegura(instagramRaw)) ? "" : instagramRaw;
     const instagramEl = document.getElementById("beneficio-instagram");
@@ -3344,7 +3350,7 @@ function aplicarBeneficios(cfg){
     configurarChipBeneficio("beneficio-instagram-wrap", !!instagramUrl);
 
     // --- Teléfono 1 ---
-    const tel1 = (cfg.beneficioTelefono1 || "").trim();
+    const tel1 = String(cfg.beneficioTelefono1 || "").trim();
     const tel1El = document.getElementById("beneficio-telefono1");
     const tel1TextoEl = document.getElementById("beneficio-telefono1-texto");
 
@@ -3355,7 +3361,7 @@ function aplicarBeneficios(cfg){
     configurarChipBeneficio("beneficio-telefono1-wrap", !!tel1);
 
     // --- Teléfono 2 ---
-    const tel2 = (cfg.beneficioTelefono2 || "").trim();
+    const tel2 = String(cfg.beneficioTelefono2 || "").trim();
     const tel2El = document.getElementById("beneficio-telefono2");
     const tel2TextoEl = document.getElementById("beneficio-telefono2-texto");
 
@@ -3366,7 +3372,7 @@ function aplicarBeneficios(cfg){
     configurarChipBeneficio("beneficio-telefono2-wrap", !!tel2);
 
     // --- Dirección: chip que abre el modal de ubicación ---
-    const direccion = (cfg.beneficioDireccion || "").trim();
+    const direccion = String(cfg.beneficioDireccion || cfg.direccion || "").trim();
     const direccionTextoEl = document.getElementById("beneficio-direccion-texto");
 
     if(direccionTextoEl && direccion){
@@ -3425,16 +3431,13 @@ function aplicarBeneficios(cfg){
     // --- Textos libres (si el contenido es un link, se muestra como
     // botón clickable con el nombre de la red social detectada en vez
     // del texto plano original) ---
-    const texto1 = (cfg.beneficioTextoLibre1 || "").trim();
+    const texto1 = String(cfg.beneficioTextoLibre1 || "").trim();
     renderBeneficioTextoLibre("beneficio-texto1-wrap", texto1);
     configurarChipBeneficio("beneficio-texto1-wrap", !!texto1);
 
-    const texto2 = (cfg.beneficioTextoLibre2 || "").trim();
+    const texto2 = String(cfg.beneficioTextoLibre2 || "").trim();
     renderBeneficioTextoLibre("beneficio-texto2-wrap", texto2);
     configurarChipBeneficio("beneficio-texto2-wrap", !!texto2);
-
-    // El cartel del tema de temporada va primero en la franja de arriba
-    aplicarBannerTop([window.__temporadaCartel || "", cfg.bannerTopMensajes || ""].filter(Boolean).join("\n"));
 
     // Pedido mínimo configurable
     const minimoConfigurado = Number(cfg.pedidoMinimo);
@@ -3467,6 +3470,11 @@ function aplicarBeneficios(cfg){
  * rota entre ellos cada pocos segundos con un fade simple.
  */
 let bannerTopIntervalId = null;
+if(window.ResizeObserver){
+    new ResizeObserver(([entry])=>{
+        document.documentElement.style.setProperty("--top-banner-h",entry.target.offsetHeight+"px");
+    }).observe(document.getElementById("top-banner"));
+}
 
 function aplicarBannerTop(mensajesTexto){
     const banner = document.getElementById("top-banner");
@@ -3479,7 +3487,7 @@ function aplicarBannerTop(mensajesTexto){
     }
 
     const mensajes = String(mensajesTexto || "")
-        .split("\n")
+        .split(/\r\n?|\n|\\n/)
         .map(m => m.trim())
         .filter(m => m.length > 0);
 

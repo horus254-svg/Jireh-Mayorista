@@ -2300,100 +2300,23 @@
     <!-- ===== PESTAÑA: CATÁLOGO WEB — Cómo se ve la página pública ===== -->
     <div class="cfg-tab-pane" id="cfgTab-catalogo">
 
-      <div class="card p-3 mt-3" id="cardTemporada">
-        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
-          <div>
-            <h6 style="margin-bottom:2px;">Tema de temporada</h6>
-            <p class="text-muted mb-0" style="font-size:13px;">Cambia el catálogo para una fecha especial: colores, adornos, fondo, animación, cartel arriba de todo e ícono en los productos. Los colores también se aplican a este panel mientras el tema está activo.</p>
-          </div>
-          <span class="temp-estado" id="tempEstado"></span>
-        </div>
-
-        <div class="temp-grilla mt-3" id="tempGrilla" role="radiogroup" aria-label="Tema de temporada"></div>
-
-        <div class="row g-2 mt-2">
-          <div class="col-md-4 col-6">
-            <label class="form-label" for="tempDesde">Desde <span class="text-muted" style="font-size:11px;">(opcional)</span></label>
-            <input type="date" class="form-control form-control-sm" id="tempDesde" onchange="actualizarEstadoTemporada()">
-          </div>
-          <div class="col-md-4 col-6">
-            <label class="form-label" for="tempHasta">Hasta <span class="text-muted" style="font-size:11px;">(opcional)</span></label>
-            <input type="date" class="form-control form-control-sm" id="tempHasta" onchange="actualizarEstadoTemporada()">
-          </div>
-          <div class="col-md-4 d-flex align-items-end">
-            <div class="form-text" style="font-size:11.5px;">Sin fechas: queda puesto hasta que elijas otro o "Sin tema". Con fechas: se activa y se saca solo.</div>
-          </div>
-          <div class="col-12">
-            <label class="form-label" for="tempCartel">Cartel arriba de todo <span class="text-muted" style="font-size:11px;">(vacío = sin cartel; va antes de los mensajes rotativos)</span></label>
-            <input type="text" class="form-control form-control-sm" id="tempCartel" maxlength="140">
-          </div>
-          <div class="col-12 d-flex flex-wrap gap-3">
-            <div class="form-check form-switch">
-              <input class="form-check-input" type="checkbox" id="tempAnimacion" checked>
-              <label class="form-check-label" for="tempAnimacion">Animación (nieve, confeti, corazones…)</label>
-            </div>
-            <div class="form-check form-switch">
-              <input class="form-check-input" type="checkbox" id="tempColores" checked onchange="previsualizarColoresTemporadaPanel()">
-              <label class="form-check-label" for="tempColores">Usar los colores del tema (catálogo y panel)</label>
-            </div>
-          </div>
-        </div>
-
-        <div class="d-flex flex-wrap gap-2 justify-content-end mt-3">
-          <button type="button" class="btn btn-outline-secondary" onclick="vistaPreviaTemporada()">Ver en el catálogo</button>
-          <button type="button" class="btn btn-success" id="btnGuardarTemporada" onclick="guardarTemporada()">Guardar tema</button>
-        </div>
-      </div>
-
-      <div class="card p-3 mt-3">
-        <h6 style="margin-bottom:14px;">Apariencia del catálogo web</h6>
-
-        <div class="mb-3">
-          <label class="form-label">Texto del encabezado (navbar) <span class="text-muted" style="font-size:11px;">(opcional)</span></label>
-          <input type="text" class="form-control" id="cfgNavbarTexto" placeholder="Ej: Mi Negocio Mayorista">
-          <div class="form-text" style="font-size:11.5px;">Es el texto que aparece arriba de todo, al lado del ícono, en cualquier pantalla del catálogo.</div>
-        </div>
-
-        <div class="mb-3">
-          <label class="form-label">Ícono del encabezado <span class="text-muted" style="font-size:11px;">(opcional)</span></label>
-          <input type="text" class="form-control" id="cfgNavbarIcono" maxlength="4" style="max-width:120px;" placeholder="🏬">
-          <div class="form-text" style="font-size:11.5px;">Pegá cualquier emoji (..). Evitá un carrito o una bolsa — ya hay un botón de carrito al lado, y usar el mismo tipo de ícono para las dos cosas confunde al cliente.</div>
-        </div>
-
-        <div class="mb-3">
-          <label for="cfgPortada" class="form-label">Portada de la tienda online</label>
-          <select class="form-select mb-2" id="cfgPortada">
-          <option value="auto">Automática · verano en Jireh de diciembre a febrero</option>
-          <option value="verano">Verano · requiere la categoría Verano con stock</option>
-          <option value="propia">Usar siempre mi banner personalizado</option>
-          <option value="sin">Sin banner</option></select>
-          <label for="cfgAcentoTienda">Color de botones y marca</label>
-          <input id="cfgAcentoTienda" class="form-control form-control-color mb-2" type="color" value="#d90422">
-          <label for="cfgCategoriasTienda">Categorías de portada</label>
-          <input id="cfgCategoriasTienda" class="form-control" maxlength="240" placeholder="Juguetes, Térmicos, Verano, Mochilas, Librería, Bazar">
-          <div class="form-text mb-3">Separá los nombres por comas. Se muestran hasta seis categorías disponibles y se completan con las restantes.</div>
-          <details id="editorCategorias" class="border rounded p-3 mb-3">
-            <summary class="fw-bold">Imágenes de categorías</summary>
-            <p class="small text-muted mt-2">Elegí una categoría para cambiar su foto en el menú y en la portada. Los productos conservan sus imágenes.</p>
-            <fieldset id="fotoCampos">
-              <label for="fotoCat">Categoría</label>
-              <select id="fotoCat" class="form-select mb-2"></select>
-              <div class="d-flex gap-3 align-items-center">
-                <div id="fotoVista" style="width:88px;height:88px;border-radius:50%;background:#eff3fa;display:grid;place-items:center;flex-shrink:0;overflow:hidden"></div>
-                <div style="min-width:0">
-                  <label for="fotoArchivo">Subir una imagen</label>
-                  <input type="file" id="fotoArchivo" class="form-control form-control-sm" accept="image/jpeg,image/png,image/webp">
-                  <label for="fotoUrl" class="mt-2">O pegar una URL pública HTTPS</label>
-                  <input type="url" id="fotoUrl" class="form-control form-control-sm" maxlength="2048" placeholder="https://…">
-                </div>
-              </div>
-              <div class="d-flex gap-2 flex-wrap mt-3">
-                <button type="button" class="btn btn-primary btn-sm" id="fotoGuardar">Guardar foto</button>
-                <button type="button" class="btn btn-outline-secondary btn-sm" id="fotoAuto">Volver a foto automática</button>
-              </div>
-            </fieldset>
-            <div class="small mt-2" role="status" id="fotoEstado"></div>
-          </details>
+<div class="d-flex flex-wrap gap-2 mt-3" id="atajosWeb">
+<button class="btn btn-outline-secondary btn-sm" type="button" data-salto="webPortadas">Banner y portadas</button><button class="btn btn-outline-secondary btn-sm" type="button" data-salto="webAvisos">Mensajes rotativos</button><button class="btn btn-outline-secondary btn-sm" type="button" data-salto="webMarca">Logo y encabezado</button><button class="btn btn-outline-secondary btn-sm" type="button" data-salto="webCats">Categorías</button><button class="btn btn-outline-secondary btn-sm" type="button" data-salto="webTema">Colores</button><button class="btn btn-outline-secondary btn-sm" type="button" data-salto="cardTemporada">Adornos de temporada</button></div>
+<div id="estadoVersionTienda" role="status" class="small mt-2"></div><section class="card p-3 mt-3" id="webPortadas" style="scroll-margin-top:90px"><h5>Banner y portadas</h5>
+<label for="cfgPortada" class="form-label">Qué mostrar en el inicio</label>
+<select class="form-select" id="cfgPortada">
+<option value="propia">Solo mi banner principal</option>
+<option value="auto">Automática · rotar portadas activas por fecha</option>
+<option value="sin">Sin banner ni portadas</option></select>
+<div id="modoInfo" class="form-text mb-3"></div>
+<div id="editorCampanas" class="mb-3">
+<p>Las portadas activas se alternan cada 6 segundos en el orden de la lista. Las fechas son opcionales e inclusivas. Una categoría sin stock omite esa portada.</p>
+<datalist id="destinosTienda"></datalist><div id="listaCampanas"></div>
+<div class="d-flex flex-wrap gap-2"><button type="button" class="btn btn-primary" id="nuevaPortada">+ Nueva portada</button>
+<button type="button" class="btn btn-outline-secondary" id="plantillaVerano">Usar plantilla de verano</button></div>
+</div>
+<h6 class="mt-2">Banner principal</h6>
+<div class="mb-3">
           <label class="form-label">Título del banner <span class="text-muted" style="font-size:11px;">(opcional)</span></label>
           <input type="text" class="form-control" id="cfgBannerTitulo" placeholder="Ej: Mi Negocio Mayorista" oninput="actualizarPreviewBanner()">
         </div>
@@ -2439,7 +2362,69 @@
           </div>
         </div>
 
+        <div class="text-end mt-2"><button type="button" class="btn btn-success" onclick="guardarAparienciaForm()">Guardar apariencia</button></div></section><div class="card p-3 mt-3" id="webAvisos" style="scroll-margin-top:90px"><h5>Mensajes rotativos</h5><div id="muestraMensajes" style="padding:9px 14px;background:#08634b;color:white;text-align:center;border-radius:8px" class="mb-2"></div>
+        <p class="text-muted" style="font-size:12.5px; margin-top:-4px; margin-bottom:14px;">
+          Un mensaje por línea. Cambian cada 4 segundos. Un solo aviso queda fijo. El cartel de temporada, si lo configuraste, se suma a esta lista.
+        </p>
+
         <div class="mb-3">
+          <textarea class="form-control" id="cfgBannerTopMensajes" rows="4" placeholder="Envíos a todo el país&#10;Stock actualizado&#10;Aceptamos todos los medios de pago"></textarea>
+          <div class="form-text" style="font-size:11.5px;">Un mensaje por renglón. Al vaciar este campo se quitan los avisos regulares. El mínimo de compra se muestra por separado.</div>
+        </div>
+
+        <div class="d-flex justify-content-end mt-3">
+          <button class="btn btn-success" id="btnGuardarBannerTop" onclick="guardarBannerTopForm()">Guardar mensajes</button>
+        </div>
+      </div>
+
+<section class="card p-3 mt-3" id="webMarca" style="scroll-margin-top:90px"><h5>Logo y encabezado</h5>
+<div class="d-flex align-items-center gap-3 mb-3 flex-wrap">
+<div id="logoVista" style="width:170px;height:84px;display:grid;place-items:center;background:white;border:1px solid #ddd;border-radius:12px;color:#142548;overflow:hidden"></div>
+<div style="flex:1;min-width:210px"><label for="logoArchivo">Subir logo del local</label>
+<input class="form-control mb-2" type="file" id="logoArchivo" accept="image/png,image/jpeg,image/webp">
+<label for="logoUrl">O pegar una URL pública HTTPS</label>
+<input class="form-control" type="url" id="logoUrl" maxlength="2048" placeholder="https://…">
+<button type="button" class="btn btn-link btn-sm" id="sinLogo">Quitar logo y usar texto</button>
+<div id="logoInfo" class="small" role="status"></div></div></div>
+<p class="form-text">El logo reemplaza el texto y el ícono en la tienda. Si la imagen no carga, se usa el encabezado de abajo. El archivo se sube a Drive y queda visible por enlace.</p>
+
+        <div class="mb-3">
+          <label class="form-label">Texto del encabezado (navbar) <span class="text-muted" style="font-size:11px;">(opcional)</span></label>
+          <input type="text" class="form-control" id="cfgNavbarTexto" placeholder="Ej: Mi Negocio Mayorista">
+          <div class="form-text" style="font-size:11.5px;">Es el texto que aparece arriba de todo, al lado del ícono, en cualquier pantalla del catálogo.</div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Ícono del encabezado <span class="text-muted" style="font-size:11px;">(opcional)</span></label>
+          <input type="text" class="form-control" id="cfgNavbarIcono" maxlength="4" style="max-width:120px;" placeholder="🏬">
+          <div class="form-text" style="font-size:11.5px;">Pegá cualquier emoji (..). Evitá un carrito o una bolsa — ya hay un botón de carrito al lado, y usar el mismo tipo de ícono para las dos cosas confunde al cliente.</div>
+        </div>
+
+        <div class="text-end mt-2"><button type="button" class="btn btn-success" onclick="guardarAparienciaForm()">Guardar apariencia</button></div></section><section class="card p-3 mt-3" id="webCats" style="scroll-margin-top:90px"><h5>Categorías de portada</h5>          <p class="form-text">Se muestran todas las categorías con productos publicados y stock. Para cambiar el orden, usá Productos → Ordenar catálogo.</p>
+          <details id="editorCategorias" class="border rounded p-3 mb-3">
+            <summary class="fw-bold">Imágenes de categorías</summary>
+            <p class="small text-muted mt-2">Elegí una categoría para cambiar su foto en el menú y en la portada. Los productos conservan sus imágenes.</p>
+            <fieldset id="fotoCampos">
+              <label for="fotoCat">Categoría</label>
+              <select id="fotoCat" class="form-select mb-2"></select>
+              <div class="d-flex gap-3 align-items-center">
+                <div id="fotoVista" style="width:88px;height:88px;border-radius:50%;background:#eff3fa;display:grid;place-items:center;flex-shrink:0;overflow:hidden"></div>
+                <div style="min-width:0">
+                  <label for="fotoArchivo">Subir una imagen</label>
+                  <input type="file" id="fotoArchivo" class="form-control form-control-sm" accept="image/jpeg,image/png,image/webp">
+                  <label for="fotoUrl" class="mt-2">O pegar una URL pública HTTPS</label>
+                  <input type="url" id="fotoUrl" class="form-control form-control-sm" maxlength="2048" placeholder="https://…">
+                </div>
+              </div>
+              <div class="d-flex gap-2 flex-wrap mt-3">
+                <button type="button" class="btn btn-primary btn-sm" id="fotoGuardar">Guardar foto</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" id="fotoAuto">Volver a foto automática</button>
+              </div>
+            </fieldset>
+            <div class="small mt-2" role="status" id="fotoEstado"></div>
+          </details>
+</section><div class="card p-3 mt-3" id="webTema" style="scroll-margin-top:90px"><h5>Colores de la tienda</h5><div class="mb-3">          <label for="cfgAcentoTienda">Color de botones y marca</label>
+          <input id="cfgAcentoTienda" class="form-control form-control-color mb-2" type="color" value="#d90422">
           <label class="form-label">Color del sitio <span class="text-muted" style="font-size:11px;">(se aplica acá y en el catálogo)</span></label>
           <select class="form-select" id="cfgTema">
             <option value="navy">Violeta cálido (original)</option>
@@ -2477,26 +2462,55 @@
         </div>
       </div>
 
-      <div class="card p-3 mt-3">
-        <h6 style="margin-bottom:6px;">Banner superior (mensajes rotativos)</h6>
-        <p class="text-muted" style="font-size:12.5px; margin-top:-4px; margin-bottom:14px;">
-          Una franja verde arriba de todo el catálogo, que va rotando solo entre los mensajes que escribas acá. Escribí un mensaje por línea — si dejás solo uno, queda fijo sin rotar.
-        </p>
-
-        <div class="mb-3">
-          <textarea class="form-control" id="cfgBannerTopMensajes" rows="4" placeholder="Envíos a todo el país&#10;Stock actualizado&#10;Aceptamos todos los medios de pago"></textarea>
-          <div class="form-text" style="font-size:11.5px;">Un mensaje por renglón. Vaciá el campo entero para ocultar la franja por completo.</div>
+      <div class="card p-3 mt-3" id="cardTemporada">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+          <div>
+            <h6 style="margin-bottom:2px;">Adornos y colores de temporada</h6>
+            <p class="text-muted mb-0" style="font-size:13px;">Las imágenes se editan en Banner y portadas. Este tema controla colores, adornos, fondo, animación, cartel arriba de todo e ícono en los productos. Los colores también se aplican a este panel mientras el tema está activo.</p>
+          </div>
+          <span class="temp-estado" id="tempEstado"></span>
         </div>
 
-        <div class="d-flex justify-content-end mt-3">
-          <button class="btn btn-success" id="btnGuardarBannerTop" onclick="guardarBannerTopForm()">Guardar</button>
+        <div class="temp-grilla mt-3" id="tempGrilla" role="radiogroup" aria-label="Tema de temporada"></div>
+
+        <div class="row g-2 mt-2">
+          <div class="col-md-4 col-6">
+            <label class="form-label" for="tempDesde">Desde <span class="text-muted" style="font-size:11px;">(opcional)</span></label>
+            <input type="date" class="form-control form-control-sm" id="tempDesde" onchange="actualizarEstadoTemporada()">
+          </div>
+          <div class="col-md-4 col-6">
+            <label class="form-label" for="tempHasta">Hasta <span class="text-muted" style="font-size:11px;">(opcional)</span></label>
+            <input type="date" class="form-control form-control-sm" id="tempHasta" onchange="actualizarEstadoTemporada()">
+          </div>
+          <div class="col-md-4 d-flex align-items-end">
+            <div class="form-text" style="font-size:11.5px;">Sin fechas: queda puesto hasta que elijas otro o "Sin tema". Con fechas: se activa y se saca solo.</div>
+          </div>
+          <div class="col-12">
+            <label class="form-label" for="tempCartel">Cartel arriba de todo <span class="text-muted" style="font-size:11px;">(vacío = sin cartel; va antes de los mensajes rotativos)</span></label>
+            <input type="text" class="form-control form-control-sm" id="tempCartel" maxlength="140">
+          </div>
+          <div class="col-12 d-flex flex-wrap gap-3">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="tempAnimacion" checked>
+              <label class="form-check-label" for="tempAnimacion">Animación (nieve, confeti, corazones…)</label>
+            </div>
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="tempColores" checked onchange="previsualizarColoresTemporadaPanel()">
+              <label class="form-check-label" for="tempColores">Usar los colores del tema (catálogo y panel)</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 justify-content-end mt-3">
+          <button type="button" class="btn btn-outline-secondary" onclick="vistaPreviaTemporada()">Ver en el catálogo</button>
+          <button type="button" class="btn btn-success" id="btnGuardarTemporada" onclick="guardarTemporada()">Guardar tema</button>
         </div>
       </div>
 
       <div class="card p-3 mt-3">
-        <h6 style="margin-bottom:14px;">Beneficios del catálogo (debajo del banner)</h6>
+        <h6 style="margin-bottom:14px;">Redes, contacto y ubicación</h6>
         <p class="text-muted" style="font-size:12.5px; margin-top:-8px; margin-bottom:14px;">
-          Estos son los 6 carteles cortos que aparecen debajo del banner del catálogo. El que dejes vacío, simplemente no se muestra.
+          Estos accesos aparecen al final del listado de productos. El que dejes vacío, simplemente no se muestra.
         </p>
 
         <div class="mb-3">
@@ -5165,11 +5179,12 @@
 
 <script defer src="vendor/chart.umd.min.js"></script>
 
-<script src="temporadas.js?v=3.2.0"></script>
+<script src="temporadas.js?v=3.2.1"></script>
 <script src="informe-errores.js"></script>
 <script src="veek-auth.js"></script>
-<script src="admin.js?v=3.2.0"></script>
-<script src="imagenes-categoria.js?v=3.2.0"></script>
+<script src="admin.js?v=3.2.3"></script>
+<script src="portadas.js?v=3.2.1"></script>
+<script src="imagenes-categoria.js?v=3.2.1"></script>
 <script src="deposito.js"></script>
 <script src="deposito-docs.js"></script>
 <script src="deposito-ficha.js"></script>

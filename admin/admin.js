@@ -743,7 +743,7 @@ async function cargarConfigNegocioForm() {
   const form = document.getElementById("cfgNombreLocal");
   if (form) form.placeholder = "Cargando...";
 
-  const cfg = await cargarConfigNegocioDesdeBackend();
+  const cfg = await cargarConfigNegocioDesdeBackend({paraEditar:true});
 
   // Setter seguro: si el input no existe en este HTML, no rompe el resto de la carga.
   const setVal = (id, valor) => {
@@ -771,6 +771,7 @@ async function cargarConfigNegocioForm() {
   setVal("cfgCbuTransferencia", cfg.cbuTransferencia ?? CONFIG_NEGOCIO_DEFAULT.cbuTransferencia);
   setVal("cfgNombreTitularCbu", cfg.nombreTitularCbu ?? CONFIG_NEGOCIO_DEFAULT.nombreTitularCbu);
   setVal("cfgBannerTopMensajes", cfg.bannerTopMensajes ?? "");
+  window.editorPortadas?.cargar(cfg);
   setVal("cfgTransportesNoDisponibles", cfg.transportesNoDisponibles ?? "");
   cargarSidebarForm(cfg);
   cargarDriveProductosForm(cfg);
@@ -1540,7 +1541,6 @@ function cargarAparienciaForm(cfg) {
   document.getElementById("cfgNavbarIcono").value     = cfg.navbarIcono     ?? APARIENCIA_DEFAULT.navbarIcono;
   document.getElementById("cfgPortada").value = cfg.portada || "auto";
   document.getElementById("cfgAcentoTienda").value = cfg.acentoTienda || "#d90422";
-  document.getElementById("cfgCategoriasTienda").value = cfg.categoriasTienda || "";
   document.getElementById("cfgBannerTitulo").value    = cfg.bannerTitulo    ?? APARIENCIA_DEFAULT.bannerTitulo;
   document.getElementById("cfgBannerSubtitulo").value = cfg.bannerSubtitulo ?? APARIENCIA_DEFAULT.bannerSubtitulo;
   document.getElementById("cfgBannerImagen").value    = cfg.bannerImagen   ?? APARIENCIA_DEFAULT.bannerImagen;
@@ -1857,7 +1857,11 @@ async function guardarAparienciaForm() {
     return;
   }
 
+  let visual;
+  try{ visual=window.editorPortadas.leer(); }
+  catch(e){toast(e.message,"error");return;}
   const cfg = {
+    ...visual,
     nombre,
     subtitulo: document.getElementById("cfgSubtitulo").value.trim(),
     direccion: document.getElementById("cfgDireccion").value.trim(),
@@ -1867,7 +1871,6 @@ async function guardarAparienciaForm() {
 
     portada: document.getElementById("cfgPortada").value,
     acentoTienda: document.getElementById("cfgAcentoTienda").value,
-    categoriasTienda: document.getElementById("cfgCategoriasTienda").value.trim(),
     bannerTitulo: document.getElementById("cfgBannerTitulo").value.trim(),
     bannerSubtitulo: document.getElementById("cfgBannerSubtitulo").value.trim(),
     bannerImagen:    document.getElementById("cfgBannerImagen").value.trim(),
@@ -1902,8 +1905,10 @@ async function guardarAparienciaForm() {
   if (btn) { btn.disabled = true; btn.innerHTML = "Guardando..."; }
 
   try {
-    const params = new URLSearchParams({ action: "guardarConfiguracionNegocio", ...cfg });
-    const response = await fetchAPI(API_URL + "?" + params.toString());
+    window.editorPortadas.guardando(true);
+    const payload = Object.fromEntries(new URLSearchParams({action:"guardarConfiguracionNegocio", ...cfg}));
+    if(visual.campanasTienda)payload.campanasTienda=JSON.stringify(visual.campanasTienda);
+    const response=await fetchAPI(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
     const data = await response.json();
 
     if (!data.success) {
@@ -1912,13 +1917,15 @@ async function guardarAparienciaForm() {
     }
 
     configNegocioCache = { ...configNegocioCache, ...cfg };
+    if(window.posOffline?.guardarConfigNegocioCache) await window.posOffline.guardarConfigNegocioCache(configNegocioCache).catch(()=>{});
     aplicarTemaAdmin(configNegocioCache);
-    toast("Apariencia guardada — ya se ve en el panel y en el catálogo", "success");
+    toast("Apariencia guardada. La tienda puede tardar unos minutos en actualizarse.", "success");
 
   } catch (error) {
     console.error("Error al guardar la apariencia:", error);
     toast("Error de conexión al guardar la apariencia", "error");
   } finally {
+    window.editorPortadas.guardando(false);
     if (btn) { btn.disabled = false; btn.innerHTML = textoOriginal; }
   }
 }
@@ -2053,7 +2060,8 @@ async function guardarBannerTopForm() {
     }
 
     configNegocioCache.bannerTopMensajes = bannerTopMensajes;
-    toast("Banner superior guardado — ya se ve en el catálogo", "success");
+    if(window.posOffline?.guardarConfigNegocioCache) await window.posOffline.guardarConfigNegocioCache(configNegocioCache).catch(()=>{});
+    toast("Mensajes guardados. La tienda puede tardar unos minutos en actualizarse.", "success");
 
   } catch (error) {
     console.error("Error al guardar el banner superior:", error);
@@ -7401,8 +7409,12 @@ function actualizarPreviewBanner() {
 
   const tituloEl = document.getElementById("cfgBannerTitulo");
   const subtituloEl = document.getElementById("cfgBannerSubtitulo");
-  const titulo    = (tituloEl && tituloEl.value.trim())    || "Tu negocio";
-  const subtitulo = (subtituloEl && subtituloEl.value.trim()) || "Catálogo Mayorista Online";
+  const titulo = tituloEl?.value.trim() || "";
+  const subtitulo = subtituloEl?.value.trim() || "";
+  for (const mock of [mockD,mockM]) if(mock){
+    mock.querySelector(".banner-mock-overlay").hidden=!titulo && !subtitulo;
+    mock.hidden=!url && !titulo && !subtitulo;
+  }
   ["bannerMockTituloD", "bannerMockTituloM"].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = titulo; });
   ["bannerMockSubtituloD", "bannerMockSubtituloM"].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = subtitulo; });
 }

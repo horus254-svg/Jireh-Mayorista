@@ -1,0 +1,157 @@
+// Configuración visual de la tienda. Las subidas usan el mismo servicio de Drive del catálogo.
+(() => {
+  const $=id=>document.getElementById(id);
+  if(!$("webPortadas"))return;
+  let pendientes=0, listo=false, guardando=false, temporizador;
+  const lista=$("listaCampanas");
+  const filas=()=>Array.from(lista.children);
+  const https=s=>/^https:\/\/[^\s]+$/i.test(s);
+  const campos=["titulo","texto","imagen","categoria","desde","hasta"];
+  const dato=(fila,k)=>fila.querySelector('[name="'+k+'"]');
+  const plantilla={imagen:"verano",titulo:"Todo para el verano",texto:"Ver colección",categoria:"Verano",activa:true};
+  function modo(){
+    const m=$("cfgPortada").value;
+    $("editorCampanas").hidden=m!=="auto";
+    $("modoInfo").textContent=m==="auto"?"Si no hay una portada vigente, se muestra el banner principal.":"sin"===m?"El contenido queda guardado y oculto.":"Se muestra el banner principal de abajo. Las campañas quedan pausadas.";
+  }
+  function mensajes(){
+    clearInterval(temporizador);
+    const avisos=$("cfgBannerTopMensajes").value.split(/\r?\n/).map(t=>t.trim()).filter(Boolean);
+    let i=0;
+    const pintar=()=>{$("muestraMensajes").textContent=avisos[i]||"Sin avisos regulares"};
+    pintar();
+    if(avisos.length>1)temporizador=setInterval(()=>{i=(i+1)%avisos.length;pintar()},4000);
+  }
+  async function subir(entrada,url,info,logo){
+    const file=entrada.files[0];
+    if(!file)return;
+    entrada.value="";
+    if(!/^image\/(jpeg|webp|png)$/.test(file.type)||file.size>12*1024*1024){info.textContent="Usá una imagen JPG, PNG o WebP de hasta 12 MB.";return}
+    pendientes++;
+    entrada.disabled=url.disabled=true;
+    info.textContent="Subiendo a Drive…";
+    try{
+      // PNG conserva la transparencia del logo. No se recorta ni deforma la imagen.
+      const bitmap=await createImageBitmap(file);
+      const scale=Math.min(1,(logo?680:1800)/Math.max(bitmap.width,bitmap.height));
+      const canvas=document.createElement("canvas");
+      canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+      canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+      canvas.getContext("2d").drawImage(bitmap,0,0,canvas.width,canvas.height);
+      bitmap.close();
+      const tipoMime=logo?"image/png":"image/jpeg";
+      const r=await fetchAPI(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
+        body:JSON.stringify({action:"subirImagenProducto",imagenBase64:canvas.toDataURL(tipoMime,.9),tipoMime,codigoProducto:logo?"LOGO_TIENDA":"PORTADA_TIENDA"})},{timeoutMs:45000});
+      const d=await r.json();
+      if(!d.success || !https(d.url))throw Error(d.message||"Falló la subida.");
+      url.value=d.url;
+      url.dispatchEvent(new Event("input",{bubbles:true}));
+      info.textContent="Imagen subida. Tocá Guardar apariencia para publicarla.";
+    }catch(e){info.textContent="No se cambió la foto. "+e.message}
+    finally{entrada.disabled=url.disabled=false;pendientes--}
+  }
+  function logo(){
+    const vista=$("logoVista"),src=$("logoUrl").value.trim();
+    vista.textContent=$("cfgNavbarTexto").value || $("cfgNombreLocal").value || "Nombre del local";
+    if(!https(src))return;
+    const img=new Image();img.alt="Logo";img.style="width:155px;height:76px;object-fit:contain";
+    img.onerror=()=>{if(img.isConnected)vista.textContent="Revisá el enlace"};
+    img.src=src;vista.replaceChildren(img);
+  }
+  function numerar(){
+    filas().forEach((fila,i)=>{
+      fila.querySelector("strong").textContent="Portada "+(i+1);
+      fila.querySelector(".arriba").disabled=i===0;
+      fila.querySelector(".abajo").disabled=i===lista.childElementCount-1;
+    });
+  }
+  function agregar(c={},enfocar=false){
+    if(lista.childElementCount>=12){toast("Podés configurar hasta 12 portadas.","error");return}
+    const f=document.createElement("fieldset");
+    f.className="border rounded p-3 mb-3";
+    f.innerHTML=`<div class="d-flex gap-2 align-items-center flex-wrap mb-2">
+      <strong class="me-auto"></strong><label><input type="checkbox" name="activa"> Activa</label>
+      <button type="button" class="btn btn-outline-secondary btn-sm arriba">Subir</button>
+      <button type="button" class="btn btn-outline-secondary btn-sm abajo">Bajar</button>
+      <button type="button" class="btn btn-outline-danger btn-sm quitar">Eliminar</button></div>
+      <div class="vista mb-2" style="position:relative;overflow:hidden;border-radius:10px;background:#e8eef5">
+        <img alt="Vista de la portada" style="width:100%;max-height:220px;object-fit:contain">
+        <div style="position:absolute;top:10%;left:4%;max-width:70%;pointer-events:none"><b style="background:#fff;color:#142348"></b><br><span class="badge mt-2" style="background:#142348;color:white"></span></div>
+      </div>
+      <label class="d-block">Subir imagen panorámica<input type="file" class="form-control form-control-sm" accept="image/jpeg,image/png,image/webp"></label>
+      <label class="d-block mt-2">Imagen · URL HTTPS o plantilla «verano»<input name="imagen" maxlength="2048" class="form-control"></label>
+      <div role="status" class="small mb-1"></div>
+      <div class="row g-2">
+        <label class="col-sm-6">Título opcional<input name="titulo" maxlength="100" class="form-control"></label>
+        <label class="col-sm-6">Texto del botón<input name="texto" placeholder="Ver colección" maxlength="45" class="form-control"></label>
+        <label class="col-12">Categoría de destino<input name="categoria" list="destinosTienda" placeholder="Todo el catálogo" maxlength="180" class="form-control"></label>
+        <label class="col-sm-6">Desde<input name="desde" type="date" class="form-control"></label>
+        <label class="col-sm-6">Hasta<input name="hasta" type="date" class="form-control"></label>
+      </div>`;
+    campos.forEach(k=>dato(f,k).value=c[k]||"");
+    dato(f,"activa").checked=c.activa!==false;
+    const img=f.querySelector("img"),info=f.querySelector('[role="status"]');
+    const pintar=()=>{
+      const src=dato(f,"imagen").value.trim();
+      const path=src==="verano"?"verano.webp":https(src)?src:"";
+      if(img.getAttribute("src")!==path){
+        if(path)img.src=path;else img.removeAttribute("src");
+      }
+      f.querySelector(".vista").hidden=!path;
+      f.querySelector(".vista b").textContent=dato(f,"titulo").value;
+      f.querySelector(".badge").textContent=dato(f,"texto").value||"Ver colección";
+    };
+    img.onerror=()=>{info.textContent="No se pudo ver esta imagen. Revisá el enlace."};
+    f.oninput=pintar;
+    f.querySelector('input[type="file"]').onchange=e=>subir(e.target,dato(f,"imagen"),info,false);
+    f.querySelector(".arriba").onclick=()=>{if(f.previousElementSibling)lista.insertBefore(f,f.previousElementSibling);numerar()};
+    f.querySelector(".abajo").onclick=()=>{if(f.nextElementSibling)lista.insertBefore(f.nextElementSibling,f);numerar()};
+    f.querySelector(".quitar").onclick=()=>{if(!pendientes){f.remove();numerar()}};
+    lista.append(f);numerar();pintar();
+    if(enfocar)f.scrollIntoView({block:"center"});
+  }
+  function leer(){
+    if(guardando || pendientes)throw Error("Esperá a que termine la carga o el guardado.");
+    if(!listo){
+      if($("logoUrl").value.trim() || lista.childElementCount)throw Error("Actualizá Apps Script a 3.2.1 y volvé a abrir Configuración.");
+      return {};
+    }
+    const logoTienda=$("logoUrl").value.trim();
+    if(logoTienda&&!https(logoTienda))throw Error("Revisá la URL HTTPS del logo.");
+    const campanasTienda=filas().map((f,i)=>{
+      const c={activa:dato(f,"activa").checked};
+      campos.forEach(k=>c[k]=dato(f,k).value.trim());
+      if(!https(c.imagen)&&c.imagen!=="verano")throw Error("Falta la imagen de la portada "+(i+1)+".");
+      if(c.desde && c.hasta && c.hasta<c.desde)throw Error("Revisá las fechas de la portada "+(i+1)+".");
+      return c;
+    });
+    return {logoTienda,campanasTienda};
+  }
+  $("atajosWeb").onclick=e=>{const id=e.target.dataset.salto;if(id)$(id).scrollIntoView({block:"start"})};
+  $("cfgPortada").onchange=modo;
+  $("cfgBannerTopMensajes").addEventListener("input",mensajes);
+  $("nuevaPortada").onclick=()=>agregar({},true);
+  $("plantillaVerano").onclick=()=>agregar(plantilla,true);
+  $("logoArchivo").onchange=e=>subir(e.target,$("logoUrl"),$("logoInfo"),true);
+  $("logoUrl").oninput=logo;
+  $("cfgNavbarTexto").addEventListener("input",logo);
+  $("sinLogo").onclick=()=>{if(!pendientes){$("logoUrl").value="";$("logoInfo").textContent="Guardá la apariencia para confirmar.";logo()}};
+  window.editorPortadas={
+    leer,mensajes,guardando:v=>{guardando=v},
+    cargar(cfg){
+      listo=Array.isArray(cfg.campanasTienda);
+      $("estadoVersionTienda").textContent=listo?"":"El servidor todavía no ofrece las portadas nuevas. Actualizá Apps Script a 3.2.1.";
+      $("logoUrl").value=cfg.logoTienda||"";$("logoInfo").textContent="";
+      lista.replaceChildren();
+      const anterior=cfg.portada==="verano";
+      $("cfgPortada").value=anterior?"auto":cfg.portada||"auto";
+      (anterior?[plantilla]:listo?cfg.campanasTienda:[]).forEach(c=>agregar(c));
+      modo();logo();mensajes();
+      if(!$("destinosTienda").children.length && API_URL){
+        fetchAPI(API_URL+"?action=categorias").then(r=>r.json()).then(d=>{
+          if(Array.isArray(d.categorias))$("destinosTienda").replaceChildren(...d.categorias.filter(Boolean).map(t=>new Option(t,t)));
+        }).catch(()=>{});
+      }
+    }
+  };
+})();

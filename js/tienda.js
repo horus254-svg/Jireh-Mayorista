@@ -4,7 +4,7 @@ const tienda = (() => {
   const key = "favoritos:" + location.pathname;
   const fav = new Set();
   try { for (const id of JSON.parse(localStorage.getItem(key) || "[]")) fav.add(String(id)); } catch {}
-  let cfg = {}, top = new Map(), verano = "", sugerencia = false;
+  let cfg = {}, top = new Map(), sugerencia = false;
   const nombres = {fav:"Favoritos", sale:"Ofertas", new:"Novedades", top:"Más vendidos", all:"Catálogo"};
   const chips = () => Array.from(el("categoria-chips").querySelectorAll("[data-cat]"));
   const actualizarFav = () => {
@@ -14,22 +14,83 @@ const tienda = (() => {
   const alto = () => document.documentElement.style.setProperty("--navbar-h",el("tienda").offsetHeight+"px");
   if(window.ResizeObserver) new ResizeObserver(alto).observe(el("tienda"));
   alto();
-  function portada(){
-    const esJireh = /jireh/i.test(cfg.nombre || cfg.navbarTexto || CONFIG_NEGOCIO.NOMBRE_NEGOCIO || "");
-    const mes = new Date().getMonth();
-    const activa = !!verano && (cfg.portada==="verano" ||
-      ((!cfg.portada || cfg.portada==="auto") && esJireh && (mes===11 || mes<=1)));
-    el("summer").hidden=!activa;
-    el("hero").hidden=activa || cfg.portada==="sin" || (!cfg.bannerImagen && !cfg.bannerTitulo && !cfg.bannerSubtitulo);
-    const marca = cfg.navbarTexto || cfg.nombre || CONFIG_NEGOCIO.NOMBRE_NEGOCIO || "Catálogo";
-    const doble = /^(jireh)( mayorista)?$/i.test(marca.trim());
-    el("navbar-brand-texto").textContent=doble?"Jireh":marca;
-    el("subT").hidden=!doble;
-    el("navbar-brand-icono").hidden=!cfg.navbarIcono || cfg.navbarIcono==="🏬";
-    el("envT").textContent=esJireh?"Envíos a todo el país":"";
-    el("dirT").textContent=cfg.beneficioDireccion || cfg.direccion || "";
+  let reloj,indice=0,pausa=false,activas=[],generacion=0;
+  const hoy=()=>{
+    const fecha=new Date();
+    try{
+      const partes=new Intl.DateTimeFormat("en-CA",{year:"numeric",month:"2-digit",day:"2-digit",timeZone:cfg.zonaHoraria||"America/Argentina/Buenos_Aires"}).formatToParts(fecha);
+      const valor=k=>partes.find(x=>x.type===k).value;
+      return [valor("year"),valor("month"),valor("day")].join("-");
+    }catch{return fecha.toISOString().slice(0,10)}
+  };
+  function rotar(delta=0){
+    clearInterval(reloj);
+    const N=activas.length;
+    el("campanas").hidden=!N;
+    el("controlCampana").hidden=N<2;
+    el("hero").hidden=!!N || cfg.portada==="sin" || !(cfg.bannerImagen||cfg.bannerTitulo||cfg.bannerSubtitulo);
+    if(!N)return;
+    indice=(indice+delta+N)%N;
+    const c=activas[indice],foto=el("fotoCampana");
+    const revision=++generacion;
+    foto.onerror=()=>{
+      if(revision!==generacion)return;
+      activas.splice(indice,1);rotar();
+    };
+    foto.src=c.imagen==="verano"?"img/verano.webp":c.imagen;
+    el("tituloCampana").textContent=c.titulo||"";
+    el("botonCampana").textContent=c.texto||"Ver colección";
+    el("destinoCampana").setAttribute("aria-label",[c.titulo,c.texto||"Ver colección",c.categoria].filter(Boolean).join(" · "));
+    el("destinoCampana").onclick=()=>{
+      const destino=chips().find(b=>b.dataset.cat===c.categoria);
+      if(c.categoria && destino){limpiarFiltros(false);destino.click()}
+      else navegar("all");
+    };
+    el("indiceCampana").textContent=(indice+1)+" / "+N;
+    el("pausaCampana").textContent=pausa?"▶":"Ⅱ";
+    el("pausaCampana").setAttribute("aria-label",pausa?"Reanudar portadas":"Pausar portadas");
+    if(N>1 && !pausa)reloj=setInterval(()=>{
+      if(!document.hidden && !document.body.classList.contains("interiorT") && !document.body.classList.contains("modal-open"))rotar(1);
+    },6000);
   }
-
+  el("antesCampana").onclick=()=>rotar(-1);
+  el("otraCampana").onclick=()=>rotar(1);
+  el("pausaCampana").onclick=()=>{pausa=!pausa;rotar()};
+  function portada(){
+    const fecha=hoy();
+    const campañas=cfg.portada==="verano"?[{titulo:"Todo para el verano",imagen:"verano",categoria:"Verano",activa:true}]:cfg.campanasTienda;
+    const opciones=chips().map(b=>b.dataset.cat);
+    activas=[];
+    if(!["sin","propia"].includes(cfg.portada) && Array.isArray(campañas)){
+      for(const c of campañas){
+        if(!c?.activa || (c.desde && c.desde>fecha) || (c.hasta && c.hasta<fecha))continue;
+        if(c.imagen!=="verano" && !/^https:\/\//i.test(c.imagen))continue;
+        const dest=opciones.find(t=>normalizarBusqueda(t)===normalizarBusqueda(c.categoria));
+        if(c.categoria && !dest)continue;
+        activas.push({...c,categoria:dest||""});
+      }
+    }
+    indice=0;
+    rotar();
+    const marca=String(cfg.navbarTexto || cfg.nombre || CONFIG_NEGOCIO.NOMBRE_NEGOCIO || "Catálogo");
+    const doble=/^jireh mayorista$/i.test(marca.trim());
+    el("navbar-brand-texto").textContent=doble?marca.split(" ")[0]:marca;
+    el("subT").hidden=!doble;
+    el("navbar-brand-icono").hidden=!cfg.navbarIcono;
+    el("envT").textContent="";
+    el("dirT").textContent=cfg.beneficioDireccion || cfg.direccion || "";
+    const logo=el("logoLocal"),marcaBtn=el("marcaT");
+    marcaBtn.setAttribute("aria-label",marca+" · Inicio");
+    const mostrar=ok=>{logo.hidden=!ok;marcaBtn.classList.toggle("conLogo",ok)};
+    const url=imgOptimizada(urlHttpSegura(cfg.logoTienda),480);
+    if(!url){logo.removeAttribute("src");mostrar(false)}
+    else if(logo.getAttribute("src")!==url){
+      mostrar(false);
+      logo.onload=()=>mostrar(true);
+      logo.onerror=()=>mostrar(false);
+      logo.src=url;
+    }
+  }
   function navegar(v){
     if(v==="buscar"){el("search").focus();return;}
     if(v==="cats"){
@@ -43,8 +104,8 @@ const tienda = (() => {
     clearTimeout(debounceTimer);
     el("orden-select").value=estado.orden="relevancia";
     limpiarFiltros(false);
-    if(v==="summer") estado.categoria=verano;
-    api.modo=v==="inicio"?"home":v==="summer"?"all":v;
+
+    api.modo=v==="inicio"?"home":v;
     aplicarFiltros();
     window.scrollTo(0,0);
   }
@@ -85,10 +146,6 @@ const tienda = (() => {
     categorias(){
       top=new Map(estado.productos.filter(p=>Number(p._TOP_TIENDA)>0).map(p=>[String(p.CODIGO),Number(p._TOP_TIENDA)]));
       const lista=chips().filter(b=>b.dataset.cat);
-      const preferencias=String(cfg.categoriasTienda||"Juguetes,Térmicos,Verano,Mochilas,Librería,Bazar,Hogar").split(",").map(t=>normalizarBusqueda(t.trim()));
-      const orden=b=>{const i=preferencias.indexOf(normalizarBusqueda(b.dataset.cat));return i<0?999:i};
-      lista.sort((a,b)=>orden(a)-orden(b));
-      verano=lista.find(b=>normalizarBusqueda(b.dataset.cat)==="verano")?.dataset.cat||"";
       const caja=el("portadaCats");
       caja.replaceChildren();
       for(const b of lista){
@@ -104,16 +161,25 @@ const tienda = (() => {
           b.prepend(icon);
         }
       }
-      for(const b of lista.slice(0,6)){
+      // El orden configurado solo determina la prioridad. Cada categoría con stock conserva su acceso.
+      const fotos=new Map();
+      for(const p of estado.productos){
+        const clave=String(p.CATEGORIA||"").trim();
+        if(clave && !fotos.has(clave) && urlHttpSegura(p.IMAGEN))fotos.set(clave,p);
+      }
+      for(const b of lista){
         const cat=b.dataset.cat;
-        const p=estado.productos.find(p=>String(p.CATEGORIA).trim()===cat && urlHttpSegura(p.IMAGEN));
+        const p=fotos.get(cat);
         const boton=document.createElement("button");
+        boton.type="button";
         const foto=document.createElement("span");
         foto.textContent=cat[0];
         const propia=b.querySelector("img")?.src;
         if(propia || p){
           const img=new Image();
           img.alt="";
+          img.loading="lazy";
+          img.decoding="async";
           const automatica=p?imgOptimizada(urlHttpSegura(p.IMAGEN),200):"";
           let reintentar=!!(propia && automatica);
           img.onerror=()=>{

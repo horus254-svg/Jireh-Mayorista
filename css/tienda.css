@@ -26,7 +26,9 @@ body{background:white!important;color:var(--azul);margin:0}
 #summer{background:linear-gradient(90deg,#c8f2ff 0%,#c8f2ff99 24%,transparent 56%),url(../img/verano.webp) right center/auto 120% no-repeat,#8ee8fa;padding:2.2% 4%;min-height:min(23vw,295px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
 #summer h1{font-size:clamp(28px,5vw,67px);font-weight:900;line-height:.99;letter-spacing:-.045em;margin:0 0 .3em;color:var(--azul)}
 #summer button{font-size:clamp(14px,1.6vw,21px);font-weight:700;padding:.45em 1.45em}
-#portadaCats{gap:1%;padding:20px 0;justify-content:space-around;overflow:auto}
+#portadaCats{display:grid;grid-template-columns:repeat(auto-fit,minmax(126px,1fr));align-items:start;gap:14px 8px;padding:20px 0}
+#portadaCats:empty{display:none}
+#portadaCats button{overflow-wrap:anywhere;line-height:1.25;width:100%}
 #portadaCats button{flex-direction:column;font-size:15px;text-transform:capitalize;flex:1;min-width:0}
 #portadaCats span{width:clamp(76px,8vw,108px);aspect-ratio:1;border-radius:50%;background:#ffe3e6;display:grid;place-items:center;overflow:hidden;font-size:32px}
 #portadaCats button:nth-child(3n+2) span{background:#dbeeff}
@@ -75,9 +77,9 @@ body{background:white!important;color:var(--azul);margin:0}
  #summer{min-height:31vw;background-size:cover,auto 105%;padding:4%}
  #summer h1{font-size:6.7vw}
  #summer button{font-size:3.2vw;padding:.4em .85em}
- #portadaCats{justify-content:flex-start;padding:12px 0;scrollbar-width:none}
+ #portadaCats{grid-template-columns:repeat(auto-fit,minmax(96px,1fr));padding:12px 0;gap:12px 4px}
  #portadaCats button{flex:0 0 24%;font-size:12px;overflow-wrap:anywhere}
- #portadaCats span{width:18vw;max-width:96px}
+ #portadaCats span{width:min(18vw,90px);max-width:100%}
  #productos{--bs-gutter-x:10px}
  .card-product .card-body-custom{padding:8px}
  .card-product .btn-primary{font-size:12px}
@@ -105,3 +107,36 @@ body:not(.interiorT) .categorias-section,body:not(.interiorT) #resultados-info{d
 #sidebar-categorias .chip img{width:34px;height:34px;object-fit:contain;border-radius:50%;background:white;margin-right:7px}
 #whatsapp-float-btn{z-index:1010}
 #whatsapp-float-btn span:not([hidden]):has(svg){display:inline-flex}
+/* Cada aviso ocupa la misma celda. El aviso más largo reserva el alto real. */
+#top-banner{background:#08634b;color:#fff;z-index:1032}
+#top-banner .top-banner-track{display:grid;grid-template-columns:minmax(0,1fr);height:auto;min-height:32px;padding:5px 14px;font-size:14px;line-height:1.35}
+#top-banner .msg{display:block;grid-area:1/1;overflow-wrap:anywhere;visibility:hidden;animation:none}
+#top-banner .msg.activo{visibility:visible;animation:top-banner-fade .35s ease}
+.infoT{background:linear-gradient(110deg,var(--grad-a),var(--grad-b))}
+#marcaT.conLogo>:not(img){display:none}
+#tienda #marcaT.conLogo{width:clamp(105px,15vw,200px)}
+#logoLocal{display:block;object-fit:contain;width:100%;height:62px}
+#navbar-brand-icono{font-size:.65em}
+#campanas{position:relative;overflow:hidden;border-radius:16px;width:min(94%,var(--ancho));margin:14px auto 0;background:#eef3fa}
+.interiorT #campanas{display:none}
+#destinoCampana{position:relative;display:block;width:100%;border:0;padding:0;background:none;color:var(--azul);text-align:left}
+#fotoCampana{width:100%;display:block;max-height:clamp(200px,31vw,412px);object-fit:contain}
+#copyCampana{position:absolute;inset:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:0 4%;gap:clamp(6px,1.2vw,18px);background:linear-gradient(90deg,#edfbffb0,transparent 64%)}
+#copyCampana:has(strong:empty){background:none;justify-content:flex-end;padding-bottom:2%}
+#tituloCampana{font-weight:900;line-height:1.05;font-size:clamp(18px,4.3vw,60px);max-width:55%;text-wrap:balance;overflow-wrap:anywhere;text-shadow:0 1px 7px white;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+#tituloCampana:empty{display:none}
+#botonCampana{font-weight:700;background:var(--rojo);color:white;font-size:clamp(12px,1.6vw,20px);border-radius:9px;padding:.45em 1em;max-width:58%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#controlCampana{position:absolute;right:10px;bottom:10px;background:#05142ed9;color:white;border-radius:30px;display:flex;align-items:center;padding:0 5px;font-size:13px}
+#controlCampana button{background:none;border:0;color:white;width:36px;height:36px;font-size:21px}
+#controlCampana #pausaCampana{font-size:14px}
+@media(max-width:850px){
+ #top-banner .top-banner-track{font-size:12px;min-height:28px}
+ #logoLocal{height:42px}
+ #tienda #marcaT.conLogo{width:26%}
+ #controlCampana{bottom:4px;right:4px;font-size:11px}
+ #controlCampana button{width:29px;height:30px}
+ #botonCampana{max-width:49%}
+ #fotoCampana{min-height:120px}
+}
+
+@media(max-width:520px){#portadaCats{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 2px}#portadaCats button{padding:3px 1px;font-size:clamp(11px,3vw,13px)}}
