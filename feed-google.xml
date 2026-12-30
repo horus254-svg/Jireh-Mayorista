@@ -1117,20 +1117,6 @@
   <g:custom_label_0>TERMICOS</g:custom_label_0>
 </item>
 <item>
-  <g:id>6933724750019</g:id>
-  <g:title>Termo System 1200 ml Acero Liso con Bombilla Neo</g:title>
-  <g:description>Termo System 1200 ml Acero Liso con Bombilla Neo. Termo de doble pared que conserva la temperatura del agua durante horas, ideal para el mate, el café o el té. Material: acero inoxidable. Capacidad: 1200 ml. Termo de doble pared con tapa vaso de acero y manija rebatible; acabado liso mate.</g:description>
-  <g:link>https://horus254-svg.github.io/Jireh-Mayorista/producto/6933724750019-termo-system-1200-ml-acero-liso-con-bombilla-neo/</g:link>
-  <g:image_link>https://drive.google.com/thumbnail?id=1x2--8s2wiz36cD3fL8rsdaf_nwVRIhNp&amp;sz=w1000</g:image_link>
-  <g:availability>in_stock</g:availability>
-  <g:price>17700.00 ARS</g:price>
-  <g:condition>new</g:condition>
-  <g:gtin>6933724750019</g:gtin>
-  <g:product_type>TERMICOS</g:product_type>
-  <g:material>Acero inoxidable</g:material>
-  <g:custom_label_0>TERMICOS</g:custom_label_0>
-</item>
-<item>
   <g:id>DC014S</g:id>
   <g:title>Botella Térmica Sport de Acero 500 ml Linkwell</g:title>
   <g:description>Botella Térmica Sport de Acero 500 ml Linkwell. Botella térmica reutilizable que conserva el frío o el calor de la bebida; ideal para el gimnasio, la oficina o la escuela. Material: acero inoxidable. Capacidad: 500 ml. Botella térmica deportiva con tapa pico con sorbete y manija de transporte.</g:description>
@@ -2379,6 +2365,20 @@
   <g:identifier_exists>no</g:identifier_exists>
   <g:product_type>JUGUETES</g:product_type>
   <g:material>Vidrio</g:material>
+  <g:custom_label_0>JUGUETES</g:custom_label_0>
+</item>
+<item>
+  <g:id>7453077236415</g:id>
+  <g:title>Juego de Pesca Grande en Forma de Nemo</g:title>
+  <g:description>Juego de Pesca Grande en Forma de Nemo. Juego de pesca que estimula la coordinación y la motricidad fina. Material: plástico. Medidas: 32 × 26 cm. Edad recomendada: desde 3 años. Juego de pesca con base giratoria en forma de pez payaso, caña y peces. ¡Quien pesca más gana!</g:description>
+  <g:link>https://horus254-svg.github.io/Jireh-Mayorista/producto/7453077236415-juego-de-pesca-grande-en-forma-de-nemo/</g:link>
+  <g:image_link>https://lh3.googleusercontent.com/d/1SoNracYzSe7CtEeWqy9jRrqn3WPu6EpZ</g:image_link>
+  <g:availability>in_stock</g:availability>
+  <g:price>9000.00 ARS</g:price>
+  <g:condition>new</g:condition>
+  <g:gtin>7453077236415</g:gtin>
+  <g:product_type>JUGUETES</g:product_type>
+  <g:material>Plástico</g:material>
   <g:custom_label_0>JUGUETES</g:custom_label_0>
 </item>
 <item>
@@ -7332,20 +7332,6 @@
   <g:product_type>ELECTRONICOS</g:product_type>
   <g:material>Plástico y vidrio</g:material>
   <g:custom_label_0>ELECTRONICOS</g:custom_label_0>
-</item>
-<item>
-  <g:id>CVNBR</g:id>
-  <g:title>Chop de Vidrio Negro Motivos Boca y River</g:title>
-  <g:description>Chop de Vidrio Negro Motivos Boca y River. Chop para cerveza, gaseosa o cualquier bebida fría; un clásico para regalar. Con diseño de fútbol, ideal para hinchas. Material: vidrio. Acabado negro mate con escudo grabado. Diseños surtidos.</g:description>
-  <g:link>https://horus254-svg.github.io/Jireh-Mayorista/producto/CVNBR-chop-de-vidrio-negro-motivos-boca-y-river/</g:link>
-  <g:image_link>https://drive.google.com/thumbnail?id=1e3EZEZhElERHSPTqZbBaG6Eji9jN2JHZ&amp;sz=w1000</g:image_link>
-  <g:availability>in_stock</g:availability>
-  <g:price>5100.00 ARS</g:price>
-  <g:condition>new</g:condition>
-  <g:identifier_exists>no</g:identifier_exists>
-  <g:product_type>VIDRIO</g:product_type>
-  <g:material>Vidrio</g:material>
-  <g:custom_label_0>VIDRIO</g:custom_label_0>
 </item>
 <item>
   <g:id>10M</g:id>
