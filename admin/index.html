@@ -1126,7 +1126,7 @@
             <button class="pos-action-btn pos-btn-finalize" id="btnFinalizarVenta" onclick="abrirModalFinalizarVenta()">Finalizar <kbd>F2</kbd></button>
             <!-- v2.8.3: cada botón dice qué hace (antes era solo el dibujo) -->
             <button class="pos-action-btn pos-btn-print pos-btn-con-texto"   id="btnImprimirTicket" onclick="imprimirTicketThermal()" title="Imprimir el ticket sin cobrar (presupuesto)" aria-label="Imprimir el ticket sin cobrar" disabled><span aria-hidden="true">🖨️</span><span class="pos-action-lbl">Imprimir</span></button>
-            <button class="pos-action-btn pos-btn-pedido pos-btn-con-texto"  id="btnGenerarPedido"  onclick="abrirModalPedidoAdmin()" title="Guardar como pedido: no cobra y aparta el stock" aria-label="Guardar como pedido"><span aria-hidden="true">📦</span><span class="pos-action-lbl">Pedido</span></button>
+            <button class="pos-action-btn pos-btn-pedido pos-btn-con-texto"  id="btnGenerarPedido"  onclick="abrirModalPedidoAdmin()" title="Guardar como pedido: no cobra; el stock sale al prepararlo" aria-label="Guardar como pedido"><span aria-hidden="true">📦</span><span class="pos-action-lbl">Pedido</span></button>
             <button class="pos-action-btn pos-btn-cotizar pos-btn-con-texto" id="btnCotizarPOS" data-solo-deposito style="display:none;" onclick="abrirCotizacionDesdePOS()" title="Cotización (A4)" aria-label="Cotización"><span aria-hidden="true">📝</span><span class="pos-action-lbl">Cotizar</span></button>
             <button class="pos-action-btn pos-btn-traspaso pos-btn-con-texto" id="btnTraspasoPOS" data-solo-deposito style="display:none;" onclick="traspasoDesdePOS()" title="Mandar al local (traspaso)" aria-label="Traspaso al local"><span aria-hidden="true">🚚</span><span class="pos-action-lbl">Traspaso</span></button>
             <button class="pos-action-btn pos-btn-clear pos-btn-con-texto"   id="btnVaciarTicket"   onclick="vaciarTicketPOS()"       title="Vaciar el ticket" aria-label="Vaciar el ticket"><span aria-hidden="true">🗑️</span><span class="pos-action-lbl">Vaciar</span></button>
@@ -2821,11 +2821,60 @@
           <div class="col-12"><label class="form-label" for="pcAviso">Aviso fijo abajo (promos, horarios, redes)</label>
             <input type="text" class="form-control form-control-sm" id="pcAviso" maxlength="160" placeholder="Vacío = no se muestra" onchange="guardarDisenoPantalla()"></div>
         </div>
+        <div class="mb-2">
+          <div class="form-label mb-1">Estilos listos</div>
+          <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-sm" style="background:#0b1220;color:#38bdf8;" onclick="aplicarEstiloPantalla('original')">Original</button>
+            <button type="button" class="btn btn-sm" style="background:#12002e;color:#22d3ee;" onclick="aplicarEstiloPantalla('neon')">Neón</button>
+            <button type="button" class="btn btn-sm" style="background:#7f1d1d;color:#fde047;" onclick="aplicarEstiloPantalla('fuego')">Fuego</button>
+            <button type="button" class="btn btn-sm" style="background:#064e3b;color:#a3e635;" onclick="aplicarEstiloPantalla('tropical')">Tropical</button>
+            <button type="button" class="btn btn-sm" style="background:#4c1d95;color:#f9a8d4;" onclick="aplicarEstiloPantalla('violeta')">Violeta</button>
+            <button type="button" class="btn btn-sm" style="background:#fff7ed;color:#c2410c;border:1px solid #fdba74;" onclick="aplicarEstiloPantalla('claro')">Claro</button>
+          </div>
+        </div>
         <div class="d-flex flex-wrap align-items-end gap-3 mb-2">
           <label class="form-label mb-0">Color de fondo<br><input type="color" class="form-control form-control-color" id="pcColorFondo" value="#0b1220" onchange="guardarDisenoPantalla()"></label>
+          <label class="form-label mb-0">Segundo color de fondo<br><input type="color" class="form-control form-control-color" id="pcColorFondo2" value="#1e293b" onchange="guardarDisenoPantalla({ colorFondo2: this.value })"></label>
           <label class="form-label mb-0">Color destacado<br><input type="color" class="form-control form-control-color" id="pcColorAcento" value="#38bdf8" onchange="guardarDisenoPantalla()"></label>
           <button type="button" class="btn btn-outline-secondary btn-sm" onclick="restaurarColoresPantalla()">Colores originales</button>
         </div>
+        <div class="d-flex flex-wrap align-items-end gap-3 mb-2">
+          <label class="form-label mb-0">Tamaño de letra<br>
+            <select class="form-select form-select-sm" id="pcEscala" onchange="guardarDisenoPantalla()">
+              <option value="1">Normal</option><option value="1.15">Grande</option><option value="1.3">Muy grande</option>
+            </select></label>
+          <label class="form-label mb-0">Intensidad del color<br><input type="range" class="form-range" id="pcSaturacion" min="80" max="160" step="5" value="100" onchange="guardarDisenoPantalla()"></label>
+          <label class="form-label mb-0">Brillo<br><input type="range" class="form-range" id="pcBrillo" min="80" max="130" step="5" value="100" onchange="guardarDisenoPantalla()"></label>
+        </div>
+        <label class="d-flex align-items-center gap-2 mb-2" style="cursor:pointer;">
+          <input type="checkbox" id="pcEfectos" onchange="guardarDisenoPantalla()"> Efectos llamativos (fondo en movimiento, brillos y precios que laten)
+        </label>
+        <div class="d-flex flex-wrap align-items-end gap-3 mb-2">
+          <label class="form-label mb-0">Tipo de letra<br>
+            <select class="form-select form-select-sm" id="pcTipografia" onchange="guardarDisenoPantalla()">
+              <option value="sistema">Normal</option><option value="redonda">Redondeada</option><option value="clasica">Clásica</option>
+              <option value="ancha">Ancha</option><option value="impacto">Impacto</option>
+            </select></label>
+          <label class="form-label mb-0">Color del total<br><input type="color" class="form-control form-control-color" id="pcColorTotal" onchange="guardarDisenoPantalla({ colorTotal: this.value })"></label>
+          <label class="form-label mb-0">Tamaño del logo<br>
+            <select class="form-select form-select-sm" id="pcEscalaLogo" onchange="guardarDisenoPantalla()">
+              <option value="1">Normal</option><option value="1.6">Grande</option><option value="2.2">Muy grande</option>
+            </select></label>
+        </div>
+        <div class="d-flex flex-wrap gap-3 mb-2">
+          <label class="d-flex align-items-center gap-2" style="cursor:pointer;"><input type="checkbox" id="pcTotalIzq" onchange="guardarDisenoPantalla()"> Total a la izquierda</label>
+          <label class="d-flex align-items-center gap-2" style="cursor:pointer;"><input type="checkbox" id="pcReloj" checked onchange="guardarDisenoPantalla()"> Mostrar la hora</label>
+          <label class="d-flex align-items-center gap-2" style="cursor:pointer;"><input type="checkbox" id="pcPrecio" checked onchange="guardarDisenoPantalla()"> Mostrar precio por unidad</label>
+          <label class="d-flex align-items-center gap-2" style="cursor:pointer;"><input type="checkbox" id="pcArticulos" checked onchange="guardarDisenoPantalla()"> Mostrar cantidad de artículos</label>
+          <label class="d-flex align-items-center gap-2" style="cursor:pointer;"><input type="checkbox" id="pcAvisoMueve" onchange="guardarDisenoPantalla()"> Aviso en movimiento</label>
+        </div>
+        <div class="mb-2">
+          <label class="form-label" for="pcFondoImagen">Imagen de fondo</label>
+          <input type="file" class="form-control form-control-sm" id="pcFondoImagen" accept="image/png,image/jpeg,image/webp" onchange="cargarFondoPantalla(this)">
+          <div id="pcFondoVista" class="mt-1"></div>
+          <label class="form-label mt-1 mb-0">Cuánto se atenúa la imagen<br><input type="range" class="form-range" id="pcOscurecer" min="0" max="90" step="5" value="60" onchange="guardarDisenoPantalla()"></label>
+        </div>
+        <button type="button" class="btn btn-outline-secondary btn-sm mb-2" onclick="restablecerAparienciaPantalla()">Restablecer toda la apariencia</button>
         <label class="d-flex align-items-center gap-2 mb-2" style="cursor:pointer;">
           <input type="checkbox" id="pcTemporada" checked onchange="guardarDisenoPantalla()"> Acompañar el tema de temporada del catálogo (mientras dure, reemplaza los colores)
         </label>
@@ -4095,7 +4144,7 @@
 
       <div class="config-preview-hint mb-3" id="paAyuda">
         <span class="ic">ℹ️</span>
-        Esto crea un pedido (queda en la sección Pedidos) — no es una venta (no entra en la caja), pero aparta el stock de esos productos hasta que se entregue o se cancele. El ticket actual del POS se usa como detalle del pedido.
+        Esto crea un pedido (queda en la sección Pedidos) — no es una venta (no entra en la caja), y el stock se descuenta recién cuando pase a Preparando. El ticket actual del POS se usa como detalle del pedido.
       </div>
 
       <!-- Selector de cliente existente -->
@@ -5083,10 +5132,10 @@
 
 <script defer src="vendor/chart.umd.min.js"></script>
 
-<script src="temporadas.js?v=3.1.2"></script>
+<script src="temporadas.js?v=3.1.4"></script>
 <script src="informe-errores.js"></script>
 <script src="veek-auth.js"></script>
-<script src="admin.js?v=3.1.2-1"></script>
+<script src="admin.js?v=3.1.4"></script>
 <script src="deposito.js"></script>
 <script src="deposito-docs.js"></script>
 <script src="deposito-ficha.js"></script>

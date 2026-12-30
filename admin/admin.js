@@ -3803,7 +3803,7 @@ async function cambiarEstado(pedidoId, estado, el, confirmarSinStock) {
   if (ok) {
     _terminarPedidoProcesando(pedidoId, el, true, "✓ Guardado");
     toast(`Pedido ${pedidoId}: estado cambiado a ${estado}`, "success");
-    refrescarStockEnVivo(true); // cancelar devuelve stock; un pedido viejo lo descuenta al prepararlo
+    refrescarStockEnVivo(true); // preparar descuenta stock; cancelar o volver a Nuevo lo devuelve
     _refrescarPedidosConDestello(pedidoId);
   } else if (pedirConfirmacion) {
     // No alcanza el stock: se pregunta antes de dejarlo en negativo
@@ -10518,7 +10518,7 @@ async function finalizarVentaPOS() {
   abrirModalFinalizarVenta();
 }
 
-/* ---- generar pedido desde el POS (no es una venta; v2.8.1: aparta el stock al crearse) ---- */
+/* ---- generar pedido desde el POS (no es una venta; el stock sale al pasar a Preparando) ---- */
 
 /** Valor del campo "Alícuota de IVA" del formulario de producto, o null si no está a la vista */
 function _alicuotaIvaFormulario() {
@@ -10862,10 +10862,6 @@ async function confirmarPedidoAdmin() {
     cerrarModalPedidoAdmin();
     window._idOperacionPedidoAdmin = null;
 
-    // v2.8.1: el pedido aparta la mercadería al crearse (el backend ya la
-    // descontó): se refleja en el catálogo en memoria. No toca métricas.
-    _descontarStockEnListasEnMemoria(ticketPOS);
-    try { renderPosGrid(document.getElementById("posBusqueda")?.value.trim() || ""); } catch (e) {}
     ticketPOS = [];
     limpiarPineadoPOS();
     resetearDescuentoPOS();
@@ -16610,6 +16606,16 @@ function pintarDisenoPantalla() {
   const poner = (id, v) => { document.getElementById(id).value = v; };
   poner("pcBienvenida", d.bienvenida); poner("pcAgradecimiento", d.agradecimiento); poner("pcAviso", d.aviso);
   poner("pcColorFondo", d.colorFondo); poner("pcColorAcento", d.colorAcento); poner("pcSegundos", d.segundos);
+  poner("pcColorFondo2", d.colorFondo2 || "#1e293b"); poner("pcEscala", String(d.escala || 1));
+  poner("pcSaturacion", d.saturacion || 100); poner("pcBrillo", d.brillo || 100);
+  document.getElementById("pcEfectos").checked = !!d.efectos;
+  poner("pcTipografia", d.tipografia || "sistema"); poner("pcColorTotal", d.colorTotal || d.colorAcento);
+  poner("pcEscalaLogo", String(d.escalaLogo || 1)); poner("pcOscurecer", d.oscurecerFondo == null ? 60 : d.oscurecerFondo);
+  const marcar = (id, v) => { document.getElementById(id).checked = v; };
+  marcar("pcTotalIzq", !!d.totalIzquierda); marcar("pcReloj", d.mostrarReloj !== false); marcar("pcPrecio", d.mostrarPrecio !== false);
+  marcar("pcArticulos", d.mostrarArticulos !== false); marcar("pcAvisoMueve", !!d.avisoMovimiento);
+  document.getElementById("pcFondoVista").innerHTML = d.fondoImagen
+    ? `<img src="${escapeHtml(d.fondoImagen)}" alt="" style="height:52px; border-radius:6px;"><button type="button" class="btn btn-sm btn-link text-danger p-0 ms-1" onclick="guardarDisenoPantalla({ fondoImagen: '' })">Quitar</button>` : "";
   document.getElementById("pcTemporada").checked = d.usarTemporada;
   document.getElementById("pcDestacados").checked = d.mostrarDestacados;
   const miniatura = (src) => `<img src="${escapeHtml(src)}" alt="" style="height:52px; max-width:120px; object-fit:contain; border:1px solid #ddd; border-radius:6px;">`;
@@ -16626,6 +16632,14 @@ async function guardarDisenoPantalla(cambios) {
   const diseno = Object.assign({}, _pcDiseno, {
     bienvenida: valor("pcBienvenida"), agradecimiento: valor("pcAgradecimiento"), aviso: valor("pcAviso"),
     colorFondo: valor("pcColorFondo"), colorAcento: valor("pcColorAcento"), segundos: Number(valor("pcSegundos")),
+    escala: Number(valor("pcEscala")), saturacion: Number(valor("pcSaturacion")), brillo: Number(valor("pcBrillo")),
+    efectos: document.getElementById("pcEfectos").checked,
+    tipografia: valor("pcTipografia"), escalaLogo: Number(valor("pcEscalaLogo")), oscurecerFondo: Number(valor("pcOscurecer")),
+    totalIzquierda: document.getElementById("pcTotalIzq").checked,
+    mostrarReloj: document.getElementById("pcReloj").checked,
+    mostrarPrecio: document.getElementById("pcPrecio").checked,
+    mostrarArticulos: document.getElementById("pcArticulos").checked,
+    avisoMovimiento: document.getElementById("pcAvisoMueve").checked,
     usarTemporada: document.getElementById("pcTemporada").checked,
     mostrarDestacados: document.getElementById("pcDestacados").checked
   }, cambios || {});
@@ -16638,10 +16652,53 @@ async function guardarDisenoPantalla(cambios) {
   } catch (e) { toast("No se pudo guardar el diseño de la pantalla", "error"); }
 }
 
+const ESTILOS_PANTALLA = {
+  original: ["#0b1220", "",        "#38bdf8", false],
+  neon:     ["#12002e", "#001f3f", "#22d3ee", true],
+  fuego:    ["#450a0a", "#9a3412", "#fde047", true],
+  tropical: ["#022c22", "#0f766e", "#a3e635", true],
+  violeta:  ["#2e1065", "#86198f", "#f9a8d4", true],
+  claro:    ["#fff7ed", "#fef3c7", "#c2410c", true]
+};
+
+/** Un estilo listo reemplaza los colores, también los de temporada (si no, no se vería) */
+function aplicarEstiloPantalla(nombre) {
+  const [colorFondo, colorFondo2, colorAcento, efectos] = ESTILOS_PANTALLA[nombre];
+  document.getElementById("pcColorFondo").value = colorFondo;
+  document.getElementById("pcColorAcento").value = colorAcento;
+  document.getElementById("pcEfectos").checked = efectos;
+  document.getElementById("pcTemporada").checked = false;
+  guardarDisenoPantalla({ colorFondo2, colorTotal: "" });
+}
+
+async function cargarFondoPantalla(input) {
+  const archivo = input.files[0];
+  input.value = "";
+  if (!archivo) return;
+  try { let foto = await _achicarImagen(archivo, 1600, "image/jpeg");
+    if (foto.length > 1500000) foto = await _achicarImagen(archivo, 1000, "image/jpeg"); // foto muy pesada
+    await guardarDisenoPantalla({ fondoImagen: foto });
+  }
+  catch (e) { toast("No se pudo cargar la imagen", "error"); }
+}
+
+/** Vuelve a la apariencia de fábrica; conserva textos, logo, imágenes propias y destacados */
+function restablecerAparienciaPantalla() {
+  const poner = (id, v) => { document.getElementById(id).value = v; };
+  const marcar = (id, v) => { document.getElementById(id).checked = v; };
+  poner("pcColorFondo", "#0b1220"); poner("pcColorAcento", "#38bdf8"); poner("pcEscala", "1"); poner("pcSaturacion", 100);
+  poner("pcBrillo", 100); poner("pcTipografia", "sistema"); poner("pcEscalaLogo", "1"); poner("pcOscurecer", 60);
+  marcar("pcEfectos", false); marcar("pcTotalIzq", false); marcar("pcReloj", true); marcar("pcPrecio", true);
+  marcar("pcArticulos", true); marcar("pcAvisoMueve", false); marcar("pcTemporada", true);
+  guardarDisenoPantalla({ colorFondo2: "", colorTotal: "", fondoImagen: "" });
+}
+
 function restaurarColoresPantalla() {
   document.getElementById("pcColorFondo").value = "#0b1220";
   document.getElementById("pcColorAcento").value = "#38bdf8";
-  guardarDisenoPantalla();
+  document.getElementById("pcSaturacion").value = 100;
+  document.getElementById("pcBrillo").value = 100;
+  guardarDisenoPantalla({ colorFondo2: "", colorTotal: "" });
 }
 
 /** Achica la imagen antes de guardarla (una foto de cámara pesa varios MB) */
