@@ -90,7 +90,7 @@ const tienda = (() => {
     el("pausaCampana").textContent=pausa?"▶":"Ⅱ";
     el("pausaCampana").setAttribute("aria-label",pausa?"Reanudar portadas":"Pausar portadas");
     if(N>1 && !pausa)reloj=setInterval(()=>{
-      if(!document.hidden && !document.body.classList.contains("interiorT") && !document.body.classList.contains("modal-open"))rotar(1);
+      if(!document.hidden && !document.body.classList.contains("sinPortadaT") && !document.body.classList.contains("modal-open"))rotar(1);
     },6000);
   }
   el("antesCampana").onclick=()=>rotar(-1);
@@ -309,6 +309,8 @@ const tienda = (() => {
     titulo(){
       const inicio=api.modo==="home" && !estado.categoria && !estado.busqueda && estado.precioMin===null && estado.precioMax===null && (!estado.orden||estado.orden==="relevancia");
       document.body.classList.toggle("interiorT",!inicio);
+      // Las categorías y Ver todos conservan la portada y los filtros del catálogo.
+      document.body.classList.toggle("sinPortadaT",!inicio && !estado.categoria && api.modo!=="all");
       el("tituloT").textContent=estado.busqueda?(sugerencia?"Resultados similares":"Resultados"):estado.categoria||nombres[api.modo]||(api.destacados?"Más vendidos":"Catálogo");
       el("filtrarT").hidden=!inicio || !api.destacados;
       el("tituloT").nextElementSibling.dataset.view=api.destacados?"top":"all";
