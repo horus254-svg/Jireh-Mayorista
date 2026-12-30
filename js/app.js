@@ -170,7 +170,7 @@ async function cargarConfigCliente() {
 const CANTIDAD_PRODUCTOS_NUEVOS = 8;
 
 // Versión de la página pública (se ve en la consola y viaja en los informes de error)
-const VERSION_CATALOGO = "3.1.4";
+const VERSION_CATALOGO = "3.2.0";
 try{ console.info("[catálogo] versión " + VERSION_CATALOGO); }catch(e){}
 
 // Días que dura el cartel "Nuevo" desde que se agregó el producto (FECHA_ALTA).
@@ -447,7 +447,7 @@ async function cargarProductos(){
     // guardado y se actualiza en segundo plano (así no espera al servidor).
     const previo = leerCatalogoLocal();
     if(previo){
-        procesarProductos(previo);
+        if(!estado.productos.length) procesarProductos(previo);
         // Ya hay algo para mostrar: se quita la pantalla de carga al instante
         quitarPantallaCarga();
     }else{
@@ -477,6 +477,7 @@ async function cargarProductos(){
             throw new Error("Respuesta inválida del catálogo");
         }
 
+        document.getElementById("avisoT").hidden=true;
         guardarCatalogoLocal(data.productos);
         procesarProductos(data.productos);
 
@@ -484,6 +485,7 @@ async function cargarProductos(){
 
         console.error(err);
 
+        if(previo) tienda.aviso("No pudimos actualizar el catálogo. Estás viendo la última copia guardada.");
         if(!previo){
             mostrarErrorCatalogo();
             mostrarToast("No pudimos cargar el catálogo. Revisá tu conexión y volvé a intentar.", "error");
@@ -528,7 +530,7 @@ function procesarProductos(listaProductos){
                 .slice(0, CANTIDAD_PRODUCTOS_NUEVOS)
                 .filter(p => Number(String(p.STOCK).trim()) > 0)
                 .forEach(p => codigosNuevos.add(String(p.CODIGO)));
-        } else {
+        } else if(!listaProductos.some(p => p.FECHA_ALTA !== undefined || Number(p._FILA)>0)){
             // Backend sin actualizar (no manda _FILA): comportamiento anterior.
             productosConStock
                 .slice(-CANTIDAD_PRODUCTOS_NUEVOS)
@@ -558,6 +560,7 @@ function procesarProductos(listaProductos){
         });
 
         renderChips();
+        tienda.categorias();
         aplicarFiltros();
 }
 
@@ -584,7 +587,8 @@ function renderChips(){
     cont.innerHTML = html;
 }
 
-function limpiarFiltros(){
+function limpiarFiltros(render=true){
+    tienda.modo = "all";
 
     estado.categoria = "";
     estado.busqueda = "";
@@ -603,7 +607,7 @@ function limpiarFiltros(){
     const todas = document.querySelector('#categoria-chips .chip[data-cat=""]');
     if(todas) todas.classList.add("active");
 
-    aplicarFiltros();
+    if(render) aplicarFiltros();
 }
 
 /* =========================================================
@@ -673,7 +677,7 @@ function aplicarFiltros(){
 
     actualizarBotonFiltrosMovil();
 
-    let lista = estado.productos;
+    let lista = tienda.filtrar(estado.productos);
 
     if(estado.categoria){
         lista = lista.filter(p => String(p.CATEGORIA || "").trim() === estado.categoria);
@@ -681,7 +685,7 @@ function aplicarFiltros(){
 
     if(estado.busqueda){
         const terminos = normalizarBusqueda(estado.busqueda).split(/\s+/).filter(Boolean);
-        lista = lista.filter(p => terminos.every(t => (p._busqueda || "").includes(t)));
+        lista = tienda.buscar(lista, terminos);
     }
 
     if(estado.precioMin !== null){
@@ -692,6 +696,7 @@ function aplicarFiltros(){
         lista = lista.filter(p => Number(p.PRECIO) <= estado.precioMax);
     }
 
+    tienda.titulo();
     lista = ordenarLista(lista);
 
     // Se guarda la lista visible actual, para que el botón de descarga
@@ -757,6 +762,7 @@ function buscarProductos(){
         const texto = document.getElementById("search").value.toLowerCase().trim();
 
         estado.busqueda = texto;
+        if(texto){tienda.modo="all";window.scrollTo(0,0);}
 
         document.getElementById("search-clear").classList.toggle("visible", texto.length > 0);
 
@@ -827,11 +833,12 @@ function mostrarProductos(lista){
             <div class="card-product h-100" data-code="${codigo}" data-action="quickview">
 
                 ${String(p.DESTACADO || "").trim().toUpperCase() === "SI"
-                    ? `<div class="ribbon-destacado">⭐ DESTACADO</div>`
-                    : (p._esNuevo ? `<div class="ribbon-nuevo">🆕 NUEVO</div>` : "")}
+                    ? `<div class="ribbon-destacado">Destacado</div>`
+                    : (p._esNuevo ? `<div class="ribbon-nuevo">Nuevo</div>` : "")}
 
-                ${String(p.OFERTA || "").trim().toUpperCase() === "SI" ? `<div class="ribbon-oferta">🔥 OFERTA</div>` : ""}
+                ${String(p.OFERTA || "").trim().toUpperCase() === "SI" ? `<div class="ribbon-oferta">Oferta</div>` : ""}
 
+                ${tienda.corazon(p)}
                 <div class="card-img-wrap">
                     <a href="${href}" class="card-link" data-action="quickview" tabindex="-1" aria-hidden="true">
                         <img
@@ -871,7 +878,7 @@ function mostrarProductos(lista){
                     </div>
 
                     <button type="button" class="btn btn-primary" data-action="agregar">
-                        🛒 Agregar
+                        ＋ Agregar al carrito
                     </button>` : `
                     <button type="button" class="btn btn-success" data-action="consultar-precio">
                         💬 Consultar precio
@@ -908,7 +915,8 @@ function mostrarProductos(lista){
     const agregarPagina = () => {
         if (miGen !== _renderGenCatalogo || mostrados >= lista.length) return;
         const fin = Math.min(mostrados + POR_PAGINA, lista.length);
-        const html = lista.slice(mostrados, fin).map(tarjetaHtml).join("");
+        const html = lista.slice(mostrados, fin).map((p,i)=>
+            (tienda.destacados && mostrados+i===tienda.destacados ? '<h2 class="col-12 subT">Catálogo</h2>' : '')+tarjetaHtml(p)).join("");
         if (mostrados === 0) {
             container.innerHTML = html;
         } else {
@@ -960,6 +968,7 @@ document.getElementById("productos").addEventListener("click", function(e){
 
     switch(actionEl.dataset.action){
 
+        case "favorito": tienda.favorito(codigo,actionEl); break;
         case "qty-plus":
             const stockMax = Number(String(producto.STOCK ?? "").trim()) || 0;
             const qtyActual = parseInt(qtyInput.value) || 1;
@@ -998,8 +1007,10 @@ document.getElementById("categoria-chips").addEventListener("click", function(e)
     document.querySelectorAll("#categoria-chips .chip").forEach(c => c.classList.remove("active"));
     btn.classList.add("active");
 
+    tienda.modo="all";
     estado.categoria = btn.dataset.cat || "";
-
+    tienda.cerrar();
+    window.scrollTo(0,0);
     aplicarFiltros();
 });
 
@@ -1203,7 +1214,7 @@ function abrirQuickView(producto, actualizarUrl){
     {
         const btnQv = document.getElementById("qv-agregar");
         const stepperQv = document.getElementById("qv-cantidad")?.closest(".qty-stepper");
-        if(btnQv) btnQv.textContent = tienePrecio(producto) ? "🛒 Agregar al carrito" : "💬 Consultar precio por WhatsApp";
+        if(btnQv) btnQv.textContent = tienePrecio(producto) ? "＋ Agregar al carrito" : "💬 Consultar precio por WhatsApp";
         if(stepperQv) stepperQv.classList.toggle("d-none", !tienePrecio(producto));
     }
 
@@ -1583,6 +1594,7 @@ function abrirCategoriaDesdeURL(){
         .find(c => c && generarSlug(c) === slug);
     if(!categoria) return;
 
+    tienda.modo="all";
     estado.categoria = categoria;
     document.querySelectorAll("#categoria-chips .chip").forEach(c => c.classList.toggle("active", c.dataset.cat === categoria));
     aplicarFiltros();
@@ -1857,6 +1869,7 @@ function actualizarContador(){
     const totalPrecio = estado.carrito.reduce((acc,item) => acc + (item.PRECIO * item.cantidad), 0);
 
     document.getElementById("cart-count").innerText = cantidadTotal;
+    tienda.carrito(cantidadTotal);
 
     const mcb = document.getElementById("mobile-cart-bar");
 
@@ -2531,7 +2544,7 @@ function mostrarPedidoRecibido(datos){
         btnWa.classList.replace("btn-success", "btn-outline-success");
     } else {
         cajaPago.classList.add("d-none");
-        textoPr.textContent = "Tu pedido ya quedó registrado. Envianos el detalle por WhatsApp para coordinar el pago y el envío.";
+        textoPr.textContent = "Tu pedido quedó registrado. El stock se reserva al cobrar o preparar. Envianos el detalle por WhatsApp para coordinar el pago y el envío.";
         btnWa.textContent = "Enviar por WhatsApp";
         btnWa.classList.replace("btn-outline-success", "btn-success");
     }
@@ -3266,6 +3279,7 @@ function aplicarConfigApariencia(cfg){
 
         // --- Sección "Beneficios" (chips bajo el banner) ---
         aplicarBeneficios(cfg);
+        tienda.config(cfg);
 
     }catch(err){
         console.error("No se pudo aplicar la apariencia:", err);
@@ -3631,6 +3645,16 @@ async function descargarCatalogoPDF(){
     if(grilla && !grilla.children.length) mostrarSkeleton();
     quitarPantallaCarga();
   }, 6000);
+  const copiaInicial = leerCatalogoLocal();
+  if(copiaInicial){
+    try {
+      const previa = JSON.parse(localStorage.getItem(CLAVE_CACHE_CONFIG)||"null");
+      if(previa) aplicarConfigApariencia(previa);
+      procesarProductos(copiaInicial);
+      tienda.aviso("Actualizando precios y disponibilidad…");
+      quitarPantallaCarga();
+    } catch(e){console.warn("No se pudo mostrar la copia guardada",e)}
+  }
   await cargarConfigCliente();
   apariencaCargadaPromise = aplicarApariencia();
   actualizarContador();

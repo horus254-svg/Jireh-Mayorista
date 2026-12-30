@@ -2361,6 +2361,39 @@
         </div>
 
         <div class="mb-3">
+          <label for="cfgPortada" class="form-label">Portada de la tienda online</label>
+          <select class="form-select mb-2" id="cfgPortada">
+          <option value="auto">Automática · verano en Jireh de diciembre a febrero</option>
+          <option value="verano">Verano · requiere la categoría Verano con stock</option>
+          <option value="propia">Usar siempre mi banner personalizado</option>
+          <option value="sin">Sin banner</option></select>
+          <label for="cfgAcentoTienda">Color de botones y marca</label>
+          <input id="cfgAcentoTienda" class="form-control form-control-color mb-2" type="color" value="#d90422">
+          <label for="cfgCategoriasTienda">Categorías de portada</label>
+          <input id="cfgCategoriasTienda" class="form-control" maxlength="240" placeholder="Juguetes, Térmicos, Verano, Mochilas, Librería, Bazar">
+          <div class="form-text mb-3">Separá los nombres por comas. Se muestran hasta seis categorías disponibles y se completan con las restantes.</div>
+          <details id="editorCategorias" class="border rounded p-3 mb-3">
+            <summary class="fw-bold">Imágenes de categorías</summary>
+            <p class="small text-muted mt-2">Elegí una categoría para cambiar su foto en el menú y en la portada. Los productos conservan sus imágenes.</p>
+            <fieldset id="fotoCampos">
+              <label for="fotoCat">Categoría</label>
+              <select id="fotoCat" class="form-select mb-2"></select>
+              <div class="d-flex gap-3 align-items-center">
+                <div id="fotoVista" style="width:88px;height:88px;border-radius:50%;background:#eff3fa;display:grid;place-items:center;flex-shrink:0;overflow:hidden"></div>
+                <div style="min-width:0">
+                  <label for="fotoArchivo">Subir una imagen</label>
+                  <input type="file" id="fotoArchivo" class="form-control form-control-sm" accept="image/jpeg,image/png,image/webp">
+                  <label for="fotoUrl" class="mt-2">O pegar una URL pública HTTPS</label>
+                  <input type="url" id="fotoUrl" class="form-control form-control-sm" maxlength="2048" placeholder="https://…">
+                </div>
+              </div>
+              <div class="d-flex gap-2 flex-wrap mt-3">
+                <button type="button" class="btn btn-primary btn-sm" id="fotoGuardar">Guardar foto</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" id="fotoAuto">Volver a foto automática</button>
+              </div>
+            </fieldset>
+            <div class="small mt-2" role="status" id="fotoEstado"></div>
+          </details>
           <label class="form-label">Título del banner <span class="text-muted" style="font-size:11px;">(opcional)</span></label>
           <input type="text" class="form-control" id="cfgBannerTitulo" placeholder="Ej: Mi Negocio Mayorista" oninput="actualizarPreviewBanner()">
         </div>
@@ -5132,10 +5165,11 @@
 
 <script defer src="vendor/chart.umd.min.js"></script>
 
-<script src="temporadas.js?v=3.1.4"></script>
+<script src="temporadas.js?v=3.2.0"></script>
 <script src="informe-errores.js"></script>
 <script src="veek-auth.js"></script>
-<script src="admin.js?v=3.1.4"></script>
+<script src="admin.js?v=3.2.0"></script>
+<script src="imagenes-categoria.js?v=3.2.0"></script>
 <script src="deposito.js"></script>
 <script src="deposito-docs.js"></script>
 <script src="deposito-ficha.js"></script>

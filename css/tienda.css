@@ -1,0 +1,107 @@
+:root{--azul:#071b46;--rojo:#d90422;--ancho:1220px;--alto:calc(var(--navbar-h) + var(--top-banner-h) + var(--minimo-bar-h))}
+body{background:white!important;color:var(--azul);margin:0}
+[hidden],#mobile-cart-bar{display:none!important}
+.vi{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#tienda{position:fixed;z-index:1030;top:var(--top-banner-h);left:0;right:0;background:white;box-shadow:0 2px 10px #071b4610}
+#tienda button,#dockT button,#portadaCats button,.tituloT button,.corazon{border:0;background:none;color:inherit;font:inherit;font-weight:700;padding:5px;display:flex;align-items:center;justify-content:center;gap:6px}
+#tienda button:hover,.tituloT button,#tienda [aria-pressed=true],#dockT [aria-pressed=true]{color:var(--rojo)}
+.infoT,.lineT,.linksT,.tituloT,#portadaCats{display:flex;align-items:center;justify-content:center}
+.infoT,.top-banner{background:var(--azul);color:white}
+.infoT{gap:30px;font-size:13px;font-weight:600;min-height:31px}
+#tienda #dirT{color:white;max-width:35vw;display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.infoT :empty{display:none!important}
+.lineT,.linksT,#portadaCats,.catalogo-layout,#summer,#hero{width:min(94%,var(--ancho));margin:auto}
+.lineT{gap:clamp(10px,2.3vw,40px);padding:10px 0;font-size:15px}
+#tienda #marcaT{display:block;line-height:1;color:var(--rojo);font-weight:900;font-size:clamp(24px,3.4vw,46px);letter-spacing:-.055em;padding:0;max-width:25%;overflow-wrap:anywhere}
+#marcaT small{display:block;color:var(--azul);font-size:.265em;letter-spacing:.23em;margin-top:3px}
+#tienda .menuT,#dockT{display:none}
+#tienda b:not(:empty){background:var(--rojo);color:white;border-radius:20px;min-width:21px;font-size:12px;padding:2px 5px}
+#tienda #search{background:#f2f5f9;border:1px solid #dfe5ed;padding-left:46px;outline:0}
+#search::-webkit-search-cancel-button{display:none}
+.linksT{border-top:1px solid #e5e9ef;justify-content:space-around;font-size:14px;padding:5px 0}
+#tienda [data-view=sale],#summer button,.card-product .btn-primary,.card-product .btn-primary:hover{background:var(--rojo)!important;color:white!important;border:0;border-radius:9px;box-shadow:none;text-transform:none;letter-spacing:0}
+#tienda [data-view=sale]{padding:5px 18px}
+#tienda .btn-arrepentimiento-top{color:var(--azul);font-size:12px;opacity:1;max-width:none}
+#summer,#hero{margin-top:16px;border-radius:18px;overflow:hidden}
+#summer{background:linear-gradient(90deg,#c8f2ff 0%,#c8f2ff99 24%,transparent 56%),url(../img/verano.webp) right center/auto 120% no-repeat,#8ee8fa;padding:2.2% 4%;min-height:min(23vw,295px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+#summer h1{font-size:clamp(28px,5vw,67px);font-weight:900;line-height:.99;letter-spacing:-.045em;margin:0 0 .3em;color:var(--azul)}
+#summer button{font-size:clamp(14px,1.6vw,21px);font-weight:700;padding:.45em 1.45em}
+#portadaCats{gap:1%;padding:20px 0;justify-content:space-around;overflow:auto}
+#portadaCats button{flex-direction:column;font-size:15px;text-transform:capitalize;flex:1;min-width:0}
+#portadaCats span{width:clamp(76px,8vw,108px);aspect-ratio:1;border-radius:50%;background:#ffe3e6;display:grid;place-items:center;overflow:hidden;font-size:32px}
+#portadaCats button:nth-child(3n+2) span{background:#dbeeff}
+#portadaCats button:nth-child(3n) span{background:#fff0c2}
+#portadaCats button:nth-child(5) span{background:#ece3ff}
+#portadaCats img{width:100%;height:100%;object-fit:contain;aspect-ratio:1;mix-blend-mode:multiply}
+#portadaCats button:hover span{outline:2px solid var(--rojo)}
+.interiorT :is(#summer,#hero,#portadaCats){display:none}
+.interiorT .catalogo-layout{margin-top:18px}
+#grillaT{scroll-margin-top:calc(var(--alto) + 10px)}
+#sidebar-categorias{position:fixed;z-index:1028;background:white;top:var(--alto);left:max(2%,(100vw - var(--ancho))/2);width:min(320px,88vw);height:auto;max-height:calc(100dvh - var(--alto) - 70px);overflow:auto;padding:14px;border-radius:0 0 16px 16px;box-shadow:0 10px 34px #071b4633}
+#sidebar-categorias .chip{font-size:14px;padding:10px}
+#sidebar-categorias .active{background:var(--azul);color:white}
+.tituloT{justify-content:space-between;margin-bottom:10px}
+.tituloT h2,.subT{font-weight:850;letter-spacing:-.035em;font-size:clamp(23px,2.45vw,34px);margin:0;color:var(--azul)}
+.catalogo-main>.container{padding:0}
+#productos{--bs-gutter-x:16px}
+.card-product{border:1px solid #dce1e8;box-shadow:none;border-radius:15px;display:flex;flex-direction:column}
+.card-product .card-body-custom{display:flex;flex:1;flex-direction:column;text-align:left;padding:12px 15px}
+.card-product .card-img-wrap img{aspect-ratio:1.28}
+.card-product .ticket-perf,.card-product .stock-ok,.card-product small{display:none}
+.card-product h5,.card-product .price{color:var(--azul);font-weight:750}
+.card-product .price{font-weight:900;font-size:24px;margin:4px 0 8px}
+.card-product .qty-stepper{margin:auto auto 8px}
+.card-product .btn-primary{font-weight:700;font-size:15px;padding:10px 2px}
+.card-product :is(.ribbon-destacado,.ribbon-oferta,.ribbon-nuevo){left:8px;right:auto;font-size:11px;top:9px;transform:none;background:#edf4ff;color:var(--azul);border-radius:6px;padding:4px 8px;box-shadow:none}
+.card-product .ribbon-oferta{background:var(--rojo);color:white}
+.card-product:has(.ribbon-oferta) :is(.ribbon-nuevo,.ribbon-destacado){display:none}
+.card-product .corazon{position:absolute;top:6px;right:6px;border-radius:50%;background:#fffffff0;width:38px;height:38px;z-index:5}
+.corazon[aria-pressed=true] .vi{fill:var(--rojo);color:var(--rojo)}
+#avisoT{padding:10px;background:#fff3c5}
+#dockT{position:fixed;bottom:0;left:0;right:0;z-index:1029;background:white;box-shadow:0 -3px 12px #071b4614;padding:6px 0 calc(6px + env(safe-area-inset-bottom));justify-content:space-around}
+#dockT button{flex-direction:column;gap:3px;font-size:11px}
+@media(max-width:850px){
+ #tienda .menuT,#dockT{display:flex}
+ #tienda .linksT{justify-content:flex-start;gap:14px;overflow:auto;white-space:nowrap;font-size:12px;scrollbar-width:none}
+ .linksT [data-view=cats],#tienda .lineT button>span:not([id]),#envT,#tienda #dirT{display:none}
+ .infoT{min-height:26px;font-size:12px}
+ .lineT{flex-wrap:wrap;gap:6px 10px;padding:7px 0}
+ #tienda #marcaT{margin-right:auto;font-size:30px;max-width:34%}
+ .lineT .search-wrap{order:5;flex:1 0 100%}
+ #tienda #search{font-size:16px;padding-block:8px}
+ #tienda .lineT button{padding:2px;gap:2px}
+ body{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+ #summer,#hero{border-radius:12px;margin-top:10px}
+ #summer{min-height:31vw;background-size:cover,auto 105%;padding:4%}
+ #summer h1{font-size:6.7vw}
+ #summer button{font-size:3.2vw;padding:.4em .85em}
+ #portadaCats{justify-content:flex-start;padding:12px 0;scrollbar-width:none}
+ #portadaCats button{flex:0 0 24%;font-size:12px;overflow-wrap:anywhere}
+ #portadaCats span{width:18vw;max-width:96px}
+ #productos{--bs-gutter-x:10px}
+ .card-product .card-body-custom{padding:8px}
+ .card-product .btn-primary{font-size:12px}
+ .card-product .price{font-size:19px}
+ .tituloT button{font-size:13px}
+ #whatsapp-float-btn{bottom:calc(78px + env(safe-area-inset-bottom))}
+}
+@media(max-width:380px){#tienda #btn-consultar-pedido-nav{display:none}}
+#tienda #search-clear:not(.visible),#tienda .infoT :empty{display:none}
+#tienda #search-clear.visible{right:10px}
+#tienda #search-clear{padding:5px}
+#productos .subT{margin:12px 0 16px}
+#productos .card-product{border-color:#d9e1ec}
+body:not(.interiorT) .categorias-section,body:not(.interiorT) #resultados-info{display:none}
+@media(max-width:850px){#tienda .linksT [data-view=cats]{display:none}}
+.tituloT h2{margin-right:auto}
+#filtrarT{margin-left:10px;color:var(--azul);font-size:13px}
+#tienda .linksT .btn-arrepentimiento-top{flex-shrink:0}
+#whatsapp-float-btn span[hidden]{display:none!important}
+#top-banner .top-banner-track{font-size:12px;height:26px}
+.card-product .card-body-custom .qty-stepper{margin-top:auto}
+@media(min-width:851px){#summer{padding:1.8% 4%;min-height:min(20vw,246px);background-size:cover,auto 124%}#portadaCats{padding:14px 0}}
+@media(max-width:380px){.tituloT{flex-wrap:wrap}.tituloT h2{font-size:20px}.tituloT button,#filtrarT{font-size:11px;margin-left:2px}}
+#portadaCats span.propia img{mix-blend-mode:normal}
+#sidebar-categorias .chip img{width:34px;height:34px;object-fit:contain;border-radius:50%;background:white;margin-right:7px}
+#whatsapp-float-btn{z-index:1010}
+#whatsapp-float-btn span:not([hidden]):has(svg){display:inline-flex}

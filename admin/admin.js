@@ -1534,9 +1534,13 @@ function toggleGradPersonalizado() {
 
 /** Loads the saved banner/tema config into the "Apariencia" form (called when Configuración opens) */
 function cargarAparienciaForm(cfg) {
+  window.editorFotosCategoria?.cargar(cfg);
   try { cargarTemporadaForm(cfg); } catch (e) { console.warn("Tema de temporada:", e); }
   document.getElementById("cfgNavbarTexto").value     = cfg.navbarTexto     ?? APARIENCIA_DEFAULT.navbarTexto;
   document.getElementById("cfgNavbarIcono").value     = cfg.navbarIcono     ?? APARIENCIA_DEFAULT.navbarIcono;
+  document.getElementById("cfgPortada").value = cfg.portada || "auto";
+  document.getElementById("cfgAcentoTienda").value = cfg.acentoTienda || "#d90422";
+  document.getElementById("cfgCategoriasTienda").value = cfg.categoriasTienda || "";
   document.getElementById("cfgBannerTitulo").value    = cfg.bannerTitulo    ?? APARIENCIA_DEFAULT.bannerTitulo;
   document.getElementById("cfgBannerSubtitulo").value = cfg.bannerSubtitulo ?? APARIENCIA_DEFAULT.bannerSubtitulo;
   document.getElementById("cfgBannerImagen").value    = cfg.bannerImagen   ?? APARIENCIA_DEFAULT.bannerImagen;
@@ -1861,7 +1865,10 @@ async function guardarAparienciaForm() {
     telefono2: document.getElementById("cfgTelefono2").value.trim(),
     pie:       document.getElementById("cfgPie").value.trim(),
 
-    bannerTitulo:    document.getElementById("cfgBannerTitulo").value.trim(),
+    portada: document.getElementById("cfgPortada").value,
+    acentoTienda: document.getElementById("cfgAcentoTienda").value,
+    categoriasTienda: document.getElementById("cfgCategoriasTienda").value.trim(),
+    bannerTitulo: document.getElementById("cfgBannerTitulo").value.trim(),
     bannerSubtitulo: document.getElementById("cfgBannerSubtitulo").value.trim(),
     bannerImagen:    document.getElementById("cfgBannerImagen").value.trim(),
     tema:            document.getElementById("cfgTema").value,
