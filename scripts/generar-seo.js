@@ -45,6 +45,9 @@ const CFG = C.cargarConfig();
 const SITE_URL = CFG.siteUrl;
 const API_URL = CFG.apiUrl;
 const NEGOCIO = CFG.empresa;
+const ficha = require("../js/empresa.js")(CFG.crudo);
+const modalidad = ficha.mayorista ? " al por mayor" : "";
+const entrega = ficha.envio ? " " + ficha.envio : "";
 
 if (!SITE_URL) { console.error("❌ Falta sitioUrl en config.json (o la variable SITE_URL)."); process.exit(1); }
 if (!API_URL) { console.error("❌ Falta apiUrl/apiUrlLectura en config.json (o la variable API_URL)."); process.exit(1); }
@@ -82,7 +85,7 @@ function datosProducto(p, seg) {
     const partes = [nombre + (categoria ? " — " + categoria : "") + "."];
     if (caracteristicas.length) partes.push(caracteristicas.map(([k, v]) => k + ": " + v).join(". ") + ".");
     if (precio !== null) partes.push("Precio $" + C.formatearPrecio(precio) + ".");
-    partes.push("Venta al por mayor en " + NEGOCIO + ". Envíos a toda Argentina.");
+    partes.push("Venta" + modalidad + " en " + NEGOCIO + "." + entrega);
     const descripcionFactual = partes.join(" ");
 
     // Una descripción propia corta ("Caja x12") sola no alcanza para Google: se
@@ -167,7 +170,7 @@ function cabecera({ titulo, descripcion, urlCanonica, ogTipo, ogImagen, extraHea
 <meta property="og:title" content="${esc(titulo)}">
 <meta property="og:description" content="${esc(descripcion)}">
 <meta property="og:image" content="${esc(ogImagen)}">
-<meta property="og:locale" content="es_AR">
+<meta property="og:locale" content="${esc(ficha.idioma)}">
 <meta property="og:site_name" content="${esc(NEGOCIO)}">
 
 <meta name="twitter:card" content="summary_large_image">
@@ -328,7 +331,7 @@ ${d.caracteristicas.length ? `<h2 class="sub">Características</h2>
 <dl class="carac">
 ${d.caracteristicas.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("\n")}
 </dl>` : ""}
-<p class="meta">Código: ${esc(d.codigoCrudo)}${d.gtin ? ` (código de barras)` : ""} · Venta al por mayor en ${esc(NEGOCIO)}.</p>
+<p class="meta">Código: ${esc(d.codigoCrudo)}${d.gtin ? ` (código de barras)` : ""} · Venta${modalidad} en ${esc(NEGOCIO)}.</p>
 <p><a class="btn" href="${esc(d.urlCompra)}">Comprar en el catálogo</a></p>
 </div>
 </article>
@@ -364,7 +367,7 @@ function introCategoria(cat) {
     const n = cat.items.length;
     const frases = [];
     const rango = rangoPrecios(cat);
-    frases.push(`En ${esc(NEGOCIO)} tenemos ${n} ${n === 1 ? "producto" : "productos"} de ${esc(cat.nombre.toLowerCase())} para comprar al por mayor${rango ? ", con precios " + esc(rango) : ""}.`);
+    frases.push(`En ${esc(NEGOCIO)} tenemos ${n} ${n === 1 ? "producto" : "productos"} de ${esc(cat.nombre.toLowerCase())} para comprar${modalidad}${rango ? ", con precios " + esc(rango) : ""}.`);
 
     const marcas = [];
     cat.items.forEach(it => {
@@ -379,18 +382,18 @@ function introCategoria(cat) {
     const cajas = cat.items.filter(it => Number(it.p.UNIDADES_POR_CAJA) > 0).length;
     if (cajas) frases.push(`${cajas === n ? "Todos se venden" : cajas + (cajas === 1 ? " se vende" : " se venden")} también por caja cerrada.`);
 
-    frases.push("Envíos a toda Argentina.");
+    if(ficha.envio) frases.push(esc(ficha.envio));
     return `<p class="intro">${frases.join(" ")}</p>`;
 }
 
 function htmlCategoria(cat) {
     const url = SITE_URL + "/categoria/" + cat.seg + "/";
     const n = cat.items.length;
-    const titulo = cat.nombre + " al por mayor | " + NEGOCIO;
+    const titulo = cat.nombre + modalidad + " | " + NEGOCIO;
     const descripcion = C.recortar(
-        cat.nombre + ": " + n + (n === 1 ? " producto" : " productos") + " al por mayor en " + NEGOCIO +
+        cat.nombre + ": " + n + (n === 1 ? " producto" : " productos") + modalidad + " en " + NEGOCIO +
         (rangoPrecios(cat) ? ", " + rangoPrecios(cat) : "") +
-        (CFG.direccion ? ", " + CFG.direccion : "") + ". Envíos a toda Argentina.", 158);
+        (CFG.direccion ? ", " + CFG.direccion : "") + "." + entrega, 158);
     const primera = C.urlHttps(cat.items[0].p.IMAGEN);
 
     const jsonLista = {
@@ -424,7 +427,7 @@ function htmlCategoria(cat) {
 ${barraSuperior()}
 <main class="wrap">
 <nav class="crumbs" aria-label="Ruta de navegación"><a href="${esc(SITE_URL)}/">Inicio</a> › ${esc(cat.nombre)}</nav>
-<h1>${esc(cat.nombre)} al por mayor</h1>
+<h1>${esc(cat.nombre)}${modalidad}</h1>
 ${introCategoria(cat)}
 <p>Elegí un producto para ver su ficha o <a href="${esc(SITE_URL + "/?categoria=" + cat.seg)}">abrí esta categoría en el catálogo para armar tu pedido</a>.</p>
 <ul class="grid">

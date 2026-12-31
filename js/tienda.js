@@ -132,8 +132,9 @@ const tienda = (() => {
     indice=0;
     rotar();
     const marca=String(cfg.navbarTexto || cfg.nombre || CONFIG_NEGOCIO.NOMBRE_NEGOCIO || "Catálogo");
-    const doble=/^jireh mayorista$/i.test(marca.trim());
-    el("navbar-brand-texto").textContent=doble?marca.split(" ")[0]:marca;
+    const doble=/^\S+\s+mayorista$/i.test(marca.trim());
+    el("subT").textContent=doble?"MAYORISTA":"";
+    el("navbar-brand-texto").textContent=doble?marca.trim().split(/\s+/)[0]:marca;
     el("subT").hidden=!doble;
     el("navbar-brand-icono").hidden=!cfg.navbarIcono;
     el("envT").textContent="";

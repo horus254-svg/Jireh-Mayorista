@@ -24,6 +24,7 @@ let API_URL_LECTURA_BASE = ""; // Worker de Cloudflare (solo lecturas del catál
 // Sheets (sin internet, la API caída, etc.) — así ninguna página
 // se queda en blanco o rota. Genéricos a propósito: no deben tener
 // el nombre ni la URL de ningún cliente en particular.
+let fichaEmpresa;
 const CONFIG_NEGOCIO_RESPALDO = {
   API_URL: API_URL_BASE,
   NOMBRE_NEGOCIO: "Catálogo",
@@ -74,14 +75,20 @@ async function resolverApiUrlBase(){
       // config.json es el archivo de datos del cliente: sus valores pasan
       // a ser el respaldo si Sheets no responde (nombre, WhatsApp, URL...).
       if(cfg.empresa){ CONFIG_NEGOCIO_RESPALDO.NOMBRE_NEGOCIO = cfg.empresa; CONFIG_NEGOCIO_RESPALDO.SEO_TITULO = cfg.empresa; }
+      if(typeof window.empresaPublica === "function" && cfg.empresa){
+        fichaEmpresa=window.empresaPublica(cfg);
+        Object.assign(CONFIG_NEGOCIO_RESPALDO,{
+          SEO_TITULO:fichaEmpresa.titulo, SEO_DESCRIPCION:fichaEmpresa.descripcion, SEO_KEYWORDS:fichaEmpresa.palabras,
+          FOOTER_TITULO_1:cfg.footerTitulo1 || fichaEmpresa.nombre, FOOTER_TEXTO_1:cfg.footerTexto1 || fichaEmpresa.direccion,
+          FOOTER_TEXTO_2:cfg.footerTexto2 || cfg.categoriasTexto || "", FOOTER_TEXTO_3:cfg.footerTexto3 || fichaEmpresa.envio,
+          FOOTER_COPYRIGHT:cfg.footerCopyright || "© "+fichaEmpresa.nombre
+        });
+      }
       if(cfg.nombreCorto) CONFIG_NEGOCIO_RESPALDO.NOMBRE_CORTO = cfg.nombreCorto;
       if(cfg.descripcion) CONFIG_NEGOCIO_RESPALDO.SEO_DESCRIPCION = cfg.descripcion;
       if(cfg.whatsapp) CONFIG_NEGOCIO_RESPALDO.WHATSAPP_NUMERO = String(cfg.whatsapp).replace(/[^\d]/g, "");
       if(cfg.sitioUrl) CONFIG_NEGOCIO_RESPALDO.URL_SITIO = normalizarUrlConBarraFinal(cfg.sitioUrl);
-      CONFIG_NEGOCIO = { ...CONFIG_NEGOCIO_RESPALDO, ...CONFIG_NEGOCIO, NOMBRE_NEGOCIO: CONFIG_NEGOCIO_RESPALDO.NOMBRE_NEGOCIO,
-        NOMBRE_CORTO: CONFIG_NEGOCIO_RESPALDO.NOMBRE_CORTO, WHATSAPP_NUMERO: CONFIG_NEGOCIO_RESPALDO.WHATSAPP_NUMERO,
-        URL_SITIO: CONFIG_NEGOCIO_RESPALDO.URL_SITIO, SEO_TITULO: CONFIG_NEGOCIO_RESPALDO.SEO_TITULO,
-        SEO_DESCRIPCION: CONFIG_NEGOCIO_RESPALDO.SEO_DESCRIPCION };
+      Object.assign(CONFIG_NEGOCIO, CONFIG_NEGOCIO_RESPALDO);
     }
   }catch(error){
     console.error("No se pudo leer config.json para obtener la API URL:", error);
@@ -126,13 +133,26 @@ let _configuracionNegocioPromise = null;
    las demás páginas no necesitan bajar todos los productos. Si no hay Worker,
    o es una versión vieja sin "inicio", devuelve null y todo sigue como antes. */
 let _inicioCatalogoPromise = null;
+/** fetch con tiempo límite (v2.8.2) */
+function _fetchConLimite(url, ms){
+  if(typeof AbortController === "undefined") return fetch(url);
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), ms);
+  return fetch(url, { signal: ctl.signal }).finally(() => clearTimeout(timer));
+}
+
 function obtenerInicioCatalogo(){
   if(typeof window === "undefined" || !window.VEEK_PEDIR_INICIO || !API_URL_LECTURA_BASE) return Promise.resolve(null);
   if(!_inicioCatalogoPromise){
-    _inicioCatalogoPromise = fetch(API_URL_LECTURA_BASE + "?action=inicio")
+    // v2.8.2: con tiempo límite. Antes, si el Worker no contestaba, la
+    // página quedaba esperando sin fin detrás de la pantalla de carga.
+    const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = ctl ? setTimeout(() => ctl.abort(), 15000) : null;
+    _inicioCatalogoPromise = fetch(API_URL_LECTURA_BASE + "?action=inicio", ctl ? { signal: ctl.signal } : undefined)
       .then(res => res.ok ? res.json() : null)
       .then(d => (d && d.success && d.productos && d.configuracionNegocio) ? d : null)
-      .catch(() => null);
+      .catch(() => null)
+      .finally(() => { if(timer) clearTimeout(timer); });
   }
   return _inicioCatalogoPromise;
 }
@@ -143,12 +163,12 @@ async function obtenerConfiguracionNegocioCruda(apiUrl){
     _configuracionNegocioPromise = obtenerInicioCatalogo()
       .then(ini => {
         if(ini) return ini.configuracionNegocio;
-        return fetch(lectura + "?action=configuracionNegocio")
+        return _fetchConLimite(lectura + "?action=configuracionNegocio", 15000)
       .then(res => { if(!res.ok) throw new Error("HTTP " + res.status); return res.json(); })
       .catch(err => {
         // Si el Worker falla, se reintenta directo contra Apps Script.
         if(lectura === apiUrl) throw err;
-        return fetch(apiUrl + "?action=configuracionNegocio").then(res => res.json());
+        return _fetchConLimite(apiUrl + "?action=configuracionNegocio", 30000).then(res => res.json());
       });
       })
       .catch(err => {
@@ -232,7 +252,11 @@ async function cargarConfigNegocio(){
  */
 function aplicarConfigSEO(){
   const c = CONFIG_NEGOCIO;
-
+  const schemaEl = document.getElementById("schema-negocio");
+  // Una respuesta tardía de configuración no debe reemplazar la ficha abierta.
+  if(schemaEl){
+    try { if(JSON.parse(schemaEl.textContent)["@type"]==="Product") return; } catch {}
+  }
   function setMeta(selector, attr, valor){
     const el = document.querySelector(selector);
     if(el && valor) el.setAttribute(attr, valor);
@@ -248,22 +272,33 @@ function aplicarConfigSEO(){
   setMeta('meta[property="og:title"]', "content", c.SEO_TITULO);
   setMeta('meta[property="og:description"]', "content", c.SEO_DESCRIPCION);
   if(c.URL_SITIO && c.ICONO_URL){
-    setMeta('meta[property="og:image"]', "content", c.URL_SITIO.replace(/\/$/, "") + "/" + c.ICONO_URL);
-    setMeta('meta[name="twitter:image"]', "content", c.URL_SITIO.replace(/\/$/, "") + "/" + c.ICONO_URL);
+    setMeta('meta[property="og:image"]', "content", new URL(c.ICONO_URL,c.URL_SITIO).href);
+    setMeta('meta[name="twitter:image"]', "content", new URL(c.ICONO_URL,c.URL_SITIO).href);
   }
   setMeta('meta[property="og:site_name"]', "content", c.NOMBRE_NEGOCIO);
 
   setMeta('meta[name="twitter:title"]', "content", c.SEO_TITULO);
   setMeta('meta[name="twitter:description"]', "content", c.SEO_DESCRIPCION);
 
-  const schemaEl = document.querySelector('script[type="application/ld+json"]');
+  if(fichaEmpresa){
+    setMeta('meta[property="og:locale"]',"content",fichaEmpresa.idioma);
+    const poner=(selector,valor)=>{ const nodo=document.querySelector(selector); if(nodo)nodo.textContent=valor; };
+    poner("#seo-info-titulo",fichaEmpresa.encabezado);
+    poner("#seo-presentacion",fichaEmpresa.presentacion);
+    for(const [id,valor] of [["seo-direccion",fichaEmpresa.direccion],["seo-envios",fichaEmpresa.envio]]){
+      const bloque=document.getElementById(id);
+      if(bloque){bloque.hidden=!valor;poner("#"+id+" p",valor)}
+    }
+    if(!document.querySelector("#marcaT[aria-label]")) poner("#navbar-brand-texto",c.NOMBRE_NEGOCIO);
+  }
   if(schemaEl){
     try{
-      const schema = JSON.parse(schemaEl.textContent);
+      const schema = fichaEmpresa ? {...fichaEmpresa.schema} : JSON.parse(schemaEl.textContent);
+      if(c.SEO_DESCRIPCION) schema.description=c.SEO_DESCRIPCION;
       schema.name = c.NOMBRE_NEGOCIO;
       if(c.URL_SITIO) schema.url = c.URL_SITIO;
       if(c.URL_SITIO && c.ICONO_URL){
-        schema.logo = c.URL_SITIO.replace(/\/$/, "") + "/" + c.ICONO_URL;
+        schema.logo = new URL(c.ICONO_URL,c.URL_SITIO).href;
         schema.image = schema.logo;
       }
       schemaEl.textContent = JSON.stringify(schema, null, 2);

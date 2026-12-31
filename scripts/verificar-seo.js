@@ -229,10 +229,26 @@ function validarIndex() {
     const html = leer("index.html");
     const sinScripts = html.replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " ");
     const texto = decodificarEntidades(sinScripts.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ");
-    for (const t of ["Jireh Mayorista", "bazar", "regalería", "juguetes", "hogar", "al por mayor", "Av. Rivadavia 2555", "Once", "CABA", "Envíos a toda Argentina"]) {
-        if (!texto.includes(t)) err(`index.html: falta el texto visible "${t}"`);
+    const ficha = require("../js/empresa.js")(CFG.crudo);
+    const normalizar = v=>String(v).replace(/\s+/g," ").trim();
+    for (const t of [CFG.empresa, ficha.encabezado, ficha.presentacion, ficha.direccion, ficha.envio].filter(Boolean)) {
+        if (!texto.includes(normalizar(t))) err("index.html: falta información comercial de config.json");
     }
-    if (/<[^>]*(display\s*:\s*none|hidden)[^>]*>[^<]*Rivadavia/i.test(html)) err("index.html: la dirección está en un elemento oculto");
+    if (ficha.direccion && !/<div id="seo-direccion">/.test(html)) err("index.html: dirección comercial oculta");
+    const store=jsonLdDe(html).find(s=>s["@type"]==="Store");
+    if (JSON.stringify(store)!==JSON.stringify(ficha.schema)) err("index.html: los datos Store no corresponden al cliente");
+    const esperado = {author:CFG.empresa,description:ficha.descripcion,keywords:ficha.palabras,
+      "og:url":ficha.url,"og:title":ficha.titulo,"og:description":ficha.descripcion,"og:site_name":CFG.empresa,
+      "og:image":ficha.schema.image,"og:locale":ficha.idioma,"twitter:title":ficha.titulo,
+      "twitter:description":ficha.descripcion,"twitter:image":ficha.schema.image};
+    const metas=extraer(html,/<meta\b[^>]*>/gi).map(m=>m[0]);
+    for(const [k,v] of Object.entries(esperado)){
+        const encontrados=metas.filter(m=>(atributo(m,"name")||atributo(m,"property"))===k);
+        if(encontrados.length!==1 || atributo(encontrados[0],"content")!==v.replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;")) err("index.html: revisar "+k);
+    }
+    const canon=html.match(/<link rel="canonical"[^>]*>/i);
+    if(!canon || decodificarEntidades(atributo(canon[0],"href")||"")!==ficha.url) err("index.html: dominio incorrecto");
+    if(!html.includes("<title>"+C.escaparHtml(ficha.titulo).replace(/&#39;/g,"'")+"</title>")) err("index.html: título incorrecto");
 
     const ini = html.indexOf("<!-- SEO-ENLACES:INICIO");
     const fin = html.indexOf("<!-- SEO-ENLACES:FIN -->");

@@ -52,7 +52,8 @@ try {
 
 const empresa = String(c.empresa || "").trim();
 const nombreCorto = String(c.nombreCorto || empresa.split(/\s+/)[0] || "").trim();
-const descripcion = String(c.descripcion || ("Catálogo online de " + empresa + " con envíos a todo el país.")).trim();
+const datos = require("../js/empresa.js")(c);
+const descripcion = datos.descripcion;
 const sitioUrl = String(c.sitioUrl || "").trim().replace(/\/*$/, "/");
 const color = /^#[0-9a-f]{3,8}$/i.test(String(c.colorTema || "")) ? c.colorTema : "#0b1633";
 const verif = String(c.googleVerificacion || "").trim();
@@ -71,36 +72,48 @@ if (faltan.length) {
 // ------------------------------------------------------------------
 if (existe("index.html")) {
   let h = leer("index.html");
-  const titulo = empresa + " | Catálogo online";
-
-  const fijarMeta = (atributo, nombre, valor) => {
-    const re = new RegExp(`(<meta\\s+${atributo}="${nombre}"\\s+content=")[^"]*(")`, "i");
-    if (re.test(h)) h = h.replace(re, `$1${esc(valor)}$2`);
+  const anterior = h.match(/<link rel="canonical" href="([^"]*)"/i)?.[1];
+  if (anterior && anterior !== esc(sitioUrl)) {
+    h=h.replace(/(<!-- SEO-ENLACES:INICIO[^>]*-->)[\s\S]*?(<!-- SEO-ENLACES:FIN -->)/, "$1\n$2");
+  }
+  function cambiar(re, valor) {
+    if(!re.test(h)) throw Error("Falta un campo en index.html: "+re);
+    h=h.replace(re,(_,ini,fin)=>ini+valor+fin);
+  }
+  function campo(id, tag, valor){
+    cambiar(new RegExp('(<'+tag+'[^>]* id="'+id+'"[^>]*>)[\\s\\S]*?(</'+tag+'>)'),esc(valor));
+  }
+  cambiar(/(<title>)[\s\S]*?(<\/title>)/i,esc(datos.titulo));
+  const metas={
+    name:{description:descripcion,keywords:datos.palabras,author:empresa,
+      "twitter:title":datos.titulo,"twitter:description":descripcion,"twitter:image":datos.schema.image,"theme-color":color},
+    property:{"og:url":sitioUrl,"og:title":datos.titulo,"og:description":descripcion,"og:image":datos.schema.image,
+      "og:site_name":empresa,"og:locale":datos.idioma}
   };
-
-  h = h.replace(/<title>[^<]*<\/title>/i, `<title>${esc(titulo)}</title>`);
-  fijarMeta("name", "description", descripcion);
-  fijarMeta("name", "author", empresa);
-  fijarMeta("property", "og:url", sitioUrl);
-  fijarMeta("property", "og:title", empresa);
-  fijarMeta("property", "og:description", descripcion);
-  fijarMeta("property", "og:image", sitioUrl + "icon-512.png");
-  fijarMeta("property", "og:site_name", empresa);
-  fijarMeta("name", "twitter:title", empresa);
-  fijarMeta("name", "twitter:description", descripcion);
-  fijarMeta("name", "twitter:image", sitioUrl + "icon-512.png");
-  fijarMeta("name", "theme-color", color);
-  h = h.replace(/(<link\s+rel="canonical"\s+href=")[^"]*(")/i, `$1${esc(sitioUrl)}$2`);
-
-  // schema.org: nombre y URL del negocio
-  h = h.replace(/(<script type="application\/ld\+json" id="schema-negocio">[\s\S]*?"name":\s*)"[^"]*"/, `$1${JSON.stringify(empresa)}`);
-  h = h.replace(/(<script type="application\/ld\+json" id="schema-negocio">[\s\S]*?"url":\s*)"[^"]*"/, `$1${JSON.stringify(sitioUrl)}`);
-
+  for(const [tipo,entradas] of Object.entries(metas)) for(const [key,valor] of Object.entries(entradas)){
+    cambiar(new RegExp('(<meta '+tipo+'="'+key+'" content=")[^"]*(")','i'),esc(valor));
+  }
+  cambiar(/(<link rel="canonical" href=")[^"]*(")/i,esc(sitioUrl));
+  const json=JSON.stringify(datos.schema,null,2).replace(/</g,"\\u003c");
+  cambiar(/(<script type="application\/ld\+json" id="schema-negocio">)[\s\S]*?(<\/script>)/, "\n"+json+"\n    ");
+  campo("navbar-brand-texto","span",empresa);
+  h=h.replace(/<small id="subT"[^>]*>[\s\S]*?<\/small>/,'<small id="subT" hidden></small>');
+  campo("hero-titulo","h1",c.bannerTitulo || empresa);
+  campo("hero-subtitulo","p",c.bannerSubtitulo || [datos.direccion,datos.envio].filter(Boolean).join(" · "));
+  const seccion=(id,titulo,valor)=>'<div id="'+id+'"'+(valor?'':' hidden')+'><h3>'+titulo+'</h3><p>'+esc(valor)+'</p></div>';
+  cambiar(/(<div class="seo-info-inner">)[\s\S]*?(<!-- SEO-ENLACES:INICIO)/,
+    '\n        <h2 id="seo-info-titulo">'+esc(datos.encabezado)+'</h2>'+
+    '\n        <p id="seo-presentacion">'+esc(datos.presentacion)+'</p>'+
+    '\n        <div class="seo-info-cols">'+seccion("seo-direccion","Dónde estamos",datos.direccion)+
+      seccion("seo-envios","Envíos",datos.envio)+'</div>\n        ');
+  campo("footer-titulo-1","h3",c.footerTitulo1 || empresa);
+  for(const [i,v] of [datos.direccion,c.categoriasTexto,datos.envio].entries()) campo("footer-texto-"+(i+1),"p",c["footerTexto"+(i+1)] || v || "");
+  campo("footer-copyright","p",c.footerCopyright || "© "+empresa);
   // Verificación de Google Search Console por meta tag (si se cargó un código, no un archivo)
   const metaVerif = /\s*<meta name="google-site-verification" content="[^"]*">/i;
   if (verif && !/\.html$/i.test(verif)) {
     const tag = `<meta name="google-site-verification" content="${esc(verif)}">`;
-    if (metaVerif.test(h)) h = h.replace(metaVerif, "\n    " + tag);
+    if (metaVerif.test(h)) h = h.replace(metaVerif, () => "\n    " + tag);
     else h = h.replace(/(<meta name="robots"[^>]*>)/i, `$1\n    ${tag}`);
   } else {
     h = h.replace(metaVerif, "");
