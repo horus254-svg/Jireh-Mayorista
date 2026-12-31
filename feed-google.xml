@@ -10207,21 +10207,7 @@
   <g:product_type>LIBRERIA</g:product_type>
   <g:material>Plástico y acero</g:material>
   <g:custom_label_0>LIBRERIA</g:custom_label_0>
-</item>
-<item>
-  <g:id>6931692508823</g:id>
-  <g:title>Cutter LUO con Repuestos</g:title>
-  <g:description>Cutter LUO con Repuestos. Cutter para cortar papel, cartón y cintas. Material: plástico y acero. Cutter con traba deslizante, incluye hojas de repuesto.</g:description>
-  <g:link>https://horus254-svg.github.io/Jireh-Mayorista/producto/6931692508823-cutter-luo-con-repuestos/</g:link>
-  <g:image_link>https://lh3.googleusercontent.com/d/1QmC6-e53Zlg4cKE4iyvp7ThOO4h4-3B-</g:image_link>
-  <g:availability>in_stock</g:availability>
-  <g:price>1000.00 ARS</g:price>
-  <g:condition>new</g:condition>
-  <g:brand>Luo</g:brand>
-  <g:gtin>6931692508823</g:gtin>
-  <g:product_type>LIBRERIA</g:product_type>
-  <g:material>Plástico y acero</g:material>
-  <g:custom_label_0>LIBRERIA</g:custom_label_0>
+  <g:custom_label_1>destacado</g:custom_label_1>
 </item>
 <item>
   <g:id>PRD-1782580485918</g:id>
@@ -10235,6 +10221,7 @@
   <g:identifier_exists>no</g:identifier_exists>
   <g:product_type>LIBRERIA</g:product_type>
   <g:custom_label_0>LIBRERIA</g:custom_label_0>
+  <g:custom_label_1>destacado</g:custom_label_1>
 </item>
 <item>
   <g:id>PRD-1782580757834</g:id>
@@ -10248,6 +10235,7 @@
   <g:identifier_exists>no</g:identifier_exists>
   <g:product_type>LIBRERIA</g:product_type>
   <g:custom_label_0>LIBRERIA</g:custom_label_0>
+  <g:custom_label_1>destacado</g:custom_label_1>
 </item>
 <item>
   <g:id>PRD-1782580793777</g:id>
@@ -10261,6 +10249,7 @@
   <g:identifier_exists>no</g:identifier_exists>
   <g:product_type>LIBRERIA</g:product_type>
   <g:custom_label_0>LIBRERIA</g:custom_label_0>
+  <g:custom_label_1>destacado</g:custom_label_1>
 </item>
 <item>
   <g:id>PRD-1782580817511</g:id>
@@ -10274,6 +10263,7 @@
   <g:identifier_exists>no</g:identifier_exists>
   <g:product_type>LIBRERIA</g:product_type>
   <g:custom_label_0>LIBRERIA</g:custom_label_0>
+  <g:custom_label_1>destacado</g:custom_label_1>
 </item>
 <item>
   <g:id>PRD-1782580848742</g:id>
@@ -10287,6 +10277,7 @@
   <g:identifier_exists>no</g:identifier_exists>
   <g:product_type>LIBRERIA</g:product_type>
   <g:custom_label_0>LIBRERIA</g:custom_label_0>
+  <g:custom_label_1>destacado</g:custom_label_1>
 </item>
 <item>
   <g:id>PRD-1783091412672</g:id>
@@ -10301,6 +10292,7 @@
   <g:identifier_exists>no</g:identifier_exists>
   <g:product_type>LIBRERIA</g:product_type>
   <g:custom_label_0>LIBRERIA</g:custom_label_0>
+  <g:custom_label_1>destacado</g:custom_label_1>
 </item>
 <item>
   <g:id>PRD-1783782604134</g:id>
@@ -10314,6 +10306,7 @@
   <g:identifier_exists>no</g:identifier_exists>
   <g:product_type>LIBRERIA</g:product_type>
   <g:custom_label_0>LIBRERIA</g:custom_label_0>
+  <g:custom_label_1>destacado</g:custom_label_1>
 </item>
 <item>
   <g:id>7792138974249</g:id>
@@ -10330,6 +10323,7 @@
   <g:product_type>LIBRERIA</g:product_type>
   <g:color>1/2/3</g:color>
   <g:custom_label_0>LIBRERIA</g:custom_label_0>
+  <g:custom_label_1>destacado</g:custom_label_1>
 </item>
 <item>
   <g:id>7861098354993</g:id>
@@ -10344,6 +10338,7 @@
   <g:gtin>7861098354993</g:gtin>
   <g:product_type>LIBRERIA</g:product_type>
   <g:custom_label_0>LIBRERIA</g:custom_label_0>
+  <g:custom_label_1>destacado</g:custom_label_1>
 </item>
 <item>
   <g:id>7798159810504</g:id>
@@ -10358,6 +10353,7 @@
   <g:gtin>7798159810504</g:gtin>
   <g:product_type>LIBRERIA</g:product_type>
   <g:custom_label_0>LIBRERIA</g:custom_label_0>
+  <g:custom_label_1>destacado</g:custom_label_1>
 </item>
 <item>
   <g:id>6971026238026</g:id>
@@ -10372,6 +10368,7 @@
   <g:product_type>LIBRERIA</g:product_type>
   <g:material>Madera, metal y pelo sintético</g:material>
   <g:custom_label_0>LIBRERIA</g:custom_label_0>
+  <g:custom_label_1>destacado</g:custom_label_1>
 </item>
 <item>
   <g:id>7793876336412</g:id>
@@ -10387,6 +10384,7 @@
   <g:product_type>LIBRERIA</g:product_type>
   <g:material>Papel</g:material>
   <g:custom_label_0>LIBRERIA</g:custom_label_0>
+  <g:custom_label_1>destacado</g:custom_label_1>
 </item>
 <item>
   <g:id>7793876324419</g:id>
@@ -10402,6 +10400,7 @@
   <g:product_type>LIBRERIA</g:product_type>
   <g:material>Papel</g:material>
   <g:custom_label_0>LIBRERIA</g:custom_label_0>
+  <g:custom_label_1>destacado</g:custom_label_1>
 </item>
 <item>
   <g:id>7793876348415</g:id>
@@ -10417,6 +10416,7 @@
   <g:product_type>LIBRERIA</g:product_type>
   <g:material>Papel</g:material>
   <g:custom_label_0>LIBRERIA</g:custom_label_0>
+  <g:custom_label_1>destacado</g:custom_label_1>
 </item>
 <item>
   <g:id>7791762480188</g:id>
@@ -10425,13 +10425,14 @@
   <g:link>https://horus254-svg.github.io/Jireh-Mayorista/producto/7791762480188-repuesto-de-carpeta-exito-480-hojas-rayadas-n3-con-margen-reforzado-100-g-m2/</g:link>
   <g:image_link>https://lh3.googleusercontent.com/d/1UJ-exmKdExSNWZ18YtnhtpaWdvpQsTEP</g:image_link>
   <g:availability>in_stock</g:availability>
-  <g:price>23500.00 ARS</g:price>
+  <g:price>25900.00 ARS</g:price>
   <g:condition>new</g:condition>
   <g:brand>Éxito</g:brand>
   <g:gtin>7791762480188</g:gtin>
   <g:product_type>LIBRERIA</g:product_type>
   <g:material>Papel de caña de azúcar</g:material>
   <g:custom_label_0>LIBRERIA</g:custom_label_0>
+  <g:custom_label_1>destacado</g:custom_label_1>
 </item>
 <item>
   <g:id>7791762181177</g:id>
@@ -10440,13 +10441,14 @@
   <g:link>https://horus254-svg.github.io/Jireh-Mayorista/producto/7791762181177-repuesto-de-carpeta-gloria-400-hojas-rayadas-n3-65-g-m2/</g:link>
   <g:image_link>https://lh3.googleusercontent.com/d/1VCt5aiw5j1JhGSR1hiJfEbk9l6LnNQ53</g:image_link>
   <g:availability>in_stock</g:availability>
-  <g:price>7800.00 ARS</g:price>
+  <g:price>8600.00 ARS</g:price>
   <g:condition>new</g:condition>
   <g:brand>Gloria</g:brand>
   <g:gtin>7791762181177</g:gtin>
   <g:product_type>LIBRERIA</g:product_type>
   <g:material>Papel de caña de azúcar</g:material>
   <g:custom_label_0>LIBRERIA</g:custom_label_0>
+  <g:custom_label_1>destacado</g:custom_label_1>
 </item>
 <item>
   <g:id>7792216050179</g:id>
@@ -10455,12 +10457,13 @@
   <g:link>https://horus254-svg.github.io/Jireh-Mayorista/producto/7792216050179-repuesto-de-carpeta-rivadavia-480-hojas-cuadriculadas-n3-con-margen-reforzado-88-g-m2/</g:link>
   <g:image_link>https://lh3.googleusercontent.com/d/1NIACA-apkAmOCo4lceHcAYFX4KorIbn9</g:image_link>
   <g:availability>in_stock</g:availability>
-  <g:price>25500.00 ARS</g:price>
+  <g:price>28500.00 ARS</g:price>
   <g:condition>new</g:condition>
   <g:brand>Rivadavia</g:brand>
   <g:gtin>7792216050179</g:gtin>
   <g:product_type>LIBRERIA</g:product_type>
   <g:custom_label_0>LIBRERIA</g:custom_label_0>
+  <g:custom_label_1>destacado</g:custom_label_1>
 </item>
 <item>
   <g:id>PRD-1783184035943</g:id>
@@ -12518,11 +12521,12 @@
   <g:link>https://horus254-svg.github.io/Jireh-Mayorista/producto/7791762486180-repuesto-de-hojas-de-carpeta-exito-n3-rayadas-480-hojas-100g-m2/</g:link>
   <g:image_link>https://lh3.googleusercontent.com/d/1DJW3e17ml-xnGDuE4SwRqjT9dOn4IW5V</g:image_link>
   <g:availability>in_stock</g:availability>
-  <g:price>20000.00 ARS</g:price>
+  <g:price>21500.00 ARS</g:price>
   <g:condition>new</g:condition>
   <g:gtin>7791762486180</g:gtin>
   <g:product_type>LIBRERIA</g:product_type>
   <g:custom_label_0>LIBRERIA</g:custom_label_0>
+  <g:custom_label_1>destacado</g:custom_label_1>
 </item>
 <item>
   <g:id>7792216856108</g:id>
@@ -12536,6 +12540,7 @@
   <g:gtin>7792216856108</g:gtin>
   <g:product_type>LIBRERIA</g:product_type>
   <g:custom_label_0>LIBRERIA</g:custom_label_0>
+  <g:custom_label_1>destacado</g:custom_label_1>
 </item>
 <item>
   <g:id>7792216050650</g:id>
@@ -12549,6 +12554,7 @@
   <g:gtin>7792216050650</g:gtin>
   <g:product_type>LIBRERIA</g:product_type>
   <g:custom_label_0>LIBRERIA</g:custom_label_0>
+  <g:custom_label_1>destacado</g:custom_label_1>
 </item>
 <item>
   <g:id>7791762378072</g:id>
@@ -12557,11 +12563,12 @@
   <g:link>https://horus254-svg.github.io/Jireh-Mayorista/producto/7791762378072-cuaderno-exito-n3-tapa-dura-lunares-48-hojas-rayadas-100g-m2/</g:link>
   <g:image_link>https://lh3.googleusercontent.com/d/1-qgNLWOA5dH5YR8dAnrCxgaLzvDJAsa-</g:image_link>
   <g:availability>in_stock</g:availability>
-  <g:price>5800.00 ARS</g:price>
+  <g:price>6400.00 ARS</g:price>
   <g:condition>new</g:condition>
   <g:gtin>7791762378072</g:gtin>
   <g:product_type>LIBRERIA</g:product_type>
   <g:custom_label_0>LIBRERIA</g:custom_label_0>
+  <g:custom_label_1>destacado</g:custom_label_1>
 </item>
 <item>
   <g:id>7796569409110</g:id>
@@ -12575,6 +12582,7 @@
   <g:gtin>7796569409110</g:gtin>
   <g:product_type>LIBRERIA</g:product_type>
   <g:custom_label_0>LIBRERIA</g:custom_label_0>
+  <g:custom_label_1>destacado</g:custom_label_1>
 </item>
 <item>
   <g:id>7791762428135</g:id>
@@ -12583,11 +12591,12 @@
   <g:link>https://horus254-svg.github.io/Jireh-Mayorista/producto/7791762428135-cuaderno-exito-n1-100-hojas-rayadas-tapa-dura-arana-100g-m2/</g:link>
   <g:image_link>https://lh3.googleusercontent.com/d/18WYhUJ16IrhYG2ktMvX4h2-SoO_OoHm4</g:image_link>
   <g:availability>in_stock</g:availability>
-  <g:price>8300.00 ARS</g:price>
+  <g:price>9200.00 ARS</g:price>
   <g:condition>new</g:condition>
   <g:gtin>7791762428135</g:gtin>
   <g:product_type>LIBRERIA</g:product_type>
   <g:custom_label_0>LIBRERIA</g:custom_label_0>
+  <g:custom_label_1>destacado</g:custom_label_1>
 </item>
 <item>
   <g:id>7796893001042</g:id>
@@ -12596,11 +12605,12 @@
   <g:link>https://horus254-svg.github.io/Jireh-Mayorista/producto/7796893001042-repuesto-de-papel-para-dibujo-canson-luma-n3-6-hojas-color-19x24-cm-118g-m2/</g:link>
   <g:image_link>https://lh3.googleusercontent.com/d/1UjU4IGI2ZV724OKTr3DWn183T3USKbva</g:image_link>
   <g:availability>in_stock</g:availability>
-  <g:price>600.00 ARS</g:price>
+  <g:price>800.00 ARS</g:price>
   <g:condition>new</g:condition>
   <g:gtin>7796893001042</g:gtin>
   <g:product_type>LIBRERIA</g:product_type>
   <g:custom_label_0>LIBRERIA</g:custom_label_0>
+  <g:custom_label_1>destacado</g:custom_label_1>
 </item>
 <item>
   <g:id>7796893001035</g:id>
@@ -12609,11 +12619,12 @@
   <g:link>https://horus254-svg.github.io/Jireh-Mayorista/producto/7796893001035-repuesto-de-papel-para-dibujo-canson-luma-n3-8-hojas-blanco-19x24-cm-118g-m2/</g:link>
   <g:image_link>https://lh3.googleusercontent.com/d/1JL7d1HNvPz1ntAu5g71rOTsfa_Ta5OBo</g:image_link>
   <g:availability>in_stock</g:availability>
-  <g:price>600.00 ARS</g:price>
+  <g:price>700.00 ARS</g:price>
   <g:condition>new</g:condition>
   <g:gtin>7796893001035</g:gtin>
   <g:product_type>LIBRERIA</g:product_type>
   <g:custom_label_0>LIBRERIA</g:custom_label_0>
+  <g:custom_label_1>destacado</g:custom_label_1>
 </item>
 </channel>
 </rss>
