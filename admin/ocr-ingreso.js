@@ -130,9 +130,10 @@
     card.innerHTML = `
       <h6 class="mb-2">📷 Cargar desde foto de la lista del proveedor <span class="badge bg-secondary">OCR gratis</span></h6>
       <div class="d-flex gap-2 flex-wrap align-items-center">
-        <input type="file" id="ocrArchivo" accept="image/*" class="form-control" style="max-width:340px" onchange="ocrProcesarArchivo(event)">
+        <input type="file" id="ocrArchivo" aria-describedby="guia-ocrArchivo" accept="image/*" class="form-control" style="max-width:340px" onchange="ocrProcesarArchivo(event)">
         <span id="ocrEstado" class="text-muted" style="font-size:13px;"></span>
       </div>
+      <div class="form-text guia-imagen" id="guia-ocrArchivo"><strong>Se recomienda 1600 × 2200 px</strong> · JPG/JPEG, PNG y WebP. </div>
       <div class="progress mt-2" id="ocrProgWrap" style="height:6px; display:none;"><div class="progress-bar" id="ocrProg" style="width:0%"></div></div>
       <div class="form-text" style="font-size:11.5px;">Sacá la foto de frente, con buena luz y sin sombras. Siempre vas a poder revisar y corregir antes de agregar a la boleta.</div>`;
     ref.closest(".card").after(card);

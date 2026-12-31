@@ -12,7 +12,7 @@
   function modo(){
     const m=$("cfgPortada").value;
     $("editorCampanas").hidden=m!=="auto";
-    $("modoInfo").textContent=m==="auto"?"Si no hay una portada vigente, se muestra el banner principal.":"sin"===m?"El contenido queda guardado y oculto.":"Se muestra el banner principal de abajo. Las campañas quedan pausadas.";
+    $("modoInfo").textContent=m==="auto"?($("incluirPrincipal").checked?"La rotación comienza con la imagen del banner principal si está disponible.":"Si no hay una portada vigente, se muestra el banner principal."):"sin"===m?"El contenido queda guardado y oculto.":"Se muestra el banner principal de abajo. Las campañas quedan pausadas.";
   }
   function mensajes(){
     clearInterval(temporizador);
@@ -154,15 +154,28 @@
     img.onerror=()=>{if(img.isConnected)vista.textContent="No se pudo cargar la vista previa del logo. Probá abrir la URL en otra pestaña."};
     img.src=src;vista.replaceChildren(img);
   }
+  function indicadores(){
+    const principal=$("incluirPrincipal").checked && $("cfgBannerImagen").value.trim()?1:0;
+    const activas=filas().filter(f=>dato(f,"activa").checked && dato(f,"imagen").value.trim());
+    const total=activas.length+principal;
+    for(const f of filas()){
+      const i=activas.indexOf(f),barra=f.querySelector(".barraVista");
+      barra.hidden=i<0 || total<2;
+      barra.querySelector("span").textContent=(i+1+principal)+" / "+total;
+    }
+  }
   function numerar(){
+    indicadores();
     filas().forEach((fila,i)=>{
       fila.querySelector("strong").textContent="Portada "+(i+1);
       fila.querySelector(".arriba").disabled=i===0;
       fila.querySelector(".abajo").disabled=i===lista.childElementCount-1;
     });
   }
+  let secuenciaGuia=0;
   function agregar(c={},enfocar=false){
     if(lista.childElementCount>=12){toast("Podés configurar hasta 12 portadas.","error");return}
+    const guiaId="guia-portada-"+(++secuenciaGuia);
     const f=document.createElement("fieldset");
     f.className="border rounded p-3 mb-3";
     f.innerHTML=`<div class="d-flex gap-2 align-items-center flex-wrap mb-2">
@@ -170,12 +183,34 @@
       <button type="button" class="btn btn-outline-secondary btn-sm arriba">Subir</button>
       <button type="button" class="btn btn-outline-secondary btn-sm abajo">Bajar</button>
       <button type="button" class="btn btn-outline-danger btn-sm quitar">Eliminar</button></div>
-      <div class="vista mb-2" style="position:relative;overflow:hidden;border-radius:10px;background:#e8eef5">
-        <img alt="Vista de la portada" style="width:100%;max-height:220px;object-fit:contain">
-        <div style="position:absolute;top:10%;left:4%;max-width:70%;pointer-events:none"><b style="background:#fff;color:#142348"></b><br><span class="badge mt-2" style="background:#142348;color:white"></span></div>
+      <div class="edicionPortada mb-3" hidden>
+        <div class="d-flex gap-2 flex-wrap align-items-center mb-2">
+          <span class="small me-auto">Vista previa de la tienda</span>
+          <select class="form-select form-select-sm w-auto dispositivo" aria-label="Tamaño de la vista previa">
+            <option value="pc">Computadora</option><option value="movil">Celular</option>
+          </select>
+        </div>
+        <div class="portadaMarco" tabindex="0" role="group" aria-label="Mover imagen con el mouse o las flechas">
+          <div class="portadaArea"><div class="portadaPlano"><img alt="Vista de la portada" draggable="false"></div>
+            <div class="portadaCopy"><strong></strong><span class="portadaBoton"></span></div>
+          </div>
+          <div class="barraVista" hidden aria-hidden="true"><i>‹</i><i>Ⅱ</i><span></span><i>›</i></div>
+        </div>
+        <div class="d-flex gap-2 align-items-center flex-wrap mt-2">
+          <span class="small">Zoom</span>
+          <button type="button" class="btn btn-sm btn-outline-secondary menos" aria-label="Alejar">−</button>
+          <input type="range" min="100" max="500" step="1" class="form-range zoomPortada" aria-label="Zoom de la portada">
+          <button type="button" class="btn btn-sm btn-outline-secondary mas" aria-label="Acercar">+</button>
+          <output class="small porcentaje"></output>
+          <button type="button" class="btn btn-sm btn-outline-secondary llenar">Llenar marco</button>
+          <button type="button" class="btn btn-sm btn-outline-secondary centrar">Centrar</button>
+          <button type="button" class="btn btn-sm btn-outline-secondary reiniciar">Restablecer</button>
+        </div>
+        <div class="form-text">Arrastrá la foto para moverla. Si ocupa justo el marco, acercala primero. El título y el botón quedan fijos. Guardá la apariencia para publicar.</div>
       </div>
-      <label class="d-block">Subir imagen panorámica<input type="file" class="form-control form-control-sm" accept="image/jpeg,image/png,image/webp"></label>
-      <label class="d-block mt-2">Imagen · URL HTTPS o plantilla «verano»<input name="imagen" maxlength="2048" class="form-control"></label>
+      <label class="d-block">Subir imagen panorámica<input type="file" aria-describedby="${guiaId}" class="form-control form-control-sm" accept="image/jpeg,image/png,image/webp"></label>
+      <div class="form-text guia-imagen" id="${guiaId}"><strong>Se recomienda 2240 × 560 px (4:1)</strong> · JPG/JPEG, PNG y WebP · hasta 12 MB por archivo. Dejá espacio a la izquierda para el título y el botón. Al subir el archivo, el lado mayor se reduce a 1800 px si lo supera.</div>
+      <label class="d-block mt-2">Imagen · URL HTTPS o plantilla «verano»<input name="imagen" aria-describedby="${guiaId}" maxlength="2048" class="form-control"></label>
       <div role="status" class="small mb-1"></div>
       <div class="row g-2">
         <label class="col-sm-6">Título opcional<input name="titulo" maxlength="100" class="form-control"></label>
@@ -187,18 +222,71 @@
     campos.forEach(k=>dato(f,k).value=c[k]||"");
     dato(f,"activa").checked=c.activa!==false;
     const img=f.querySelector("img"),info=f.querySelector('[role="status"]');
+    const marco=f.querySelector(".portadaMarco"),plano=f.querySelector(".portadaPlano");
+    const zoom=f.querySelector(".zoomPortada"),editor=f.querySelector(".edicionPortada");
+    let ajuste=EncuadrePortada.leer(c.encuadre),anterior=null,arrastre=null;
+    f.leerEncuadre=()=>({...ajuste});
+    const dibujar=()=>{
+      zoom.value=Math.round(ajuste.zoom*100);
+      f.querySelector(".porcentaje").value=zoom.value+"%";
+      f.querySelector(".menos").disabled=ajuste.zoom<=1;
+      f.querySelector(".mas").disabled=ajuste.zoom>=5;
+      return EncuadrePortada.aplicar(img,ajuste);
+    };
+    const escalar=z=>{ajuste.zoom=EncuadrePortada.limitar(Math.round(z*100)/100,1,5);dibujar()};
+    function desplazar(dx,dy){
+      const {w,h}=dibujar(),r=plano.getBoundingClientRect();
+      if(Math.abs(1-w)*r.width>0.5)ajuste.x=EncuadrePortada.limitar(ajuste.x+dx/((1-w)*r.width),0,1);
+      if(Math.abs(1-h)*r.height>0.5)ajuste.y=EncuadrePortada.limitar(ajuste.y+dy/((1-h)*r.height),0,1);
+      dibujar();
+    }
+    marco.onpointerdown=e=>{
+      if(e.button!==0 || !e.isPrimary)return;
+      marco.setPointerCapture(e.pointerId);
+      arrastre={id:e.pointerId,x:e.clientX,y:e.clientY};
+    };
+    marco.onpointermove=e=>{
+      if(arrastre?.id!==e.pointerId)return;
+      desplazar(e.clientX-arrastre.x,e.clientY-arrastre.y);
+      arrastre.x=e.clientX;arrastre.y=e.clientY;
+    };
+    marco.onpointerup=marco.onlostpointercapture=marco.onpointercancel=()=>{arrastre=null};
+    marco.onkeydown=e=>{
+      const v={ArrowLeft:[-5,0],ArrowRight:[5,0],ArrowUp:[0,-5],ArrowDown:[0,5]}[e.key];
+      if(v){e.preventDefault();desplazar(...v)}
+    };
+    zoom.oninput=()=>escalar(+zoom.value/100);
+    f.querySelector(".menos").onclick=()=>escalar(ajuste.zoom-.1);
+    f.querySelector(".mas").onclick=()=>escalar(ajuste.zoom+.1);
+    f.querySelector(".centrar").onclick=()=>{ajuste.x=ajuste.y=.5;dibujar()};
+    f.querySelector(".reiniciar").onclick=()=>{ajuste=EncuadrePortada.leer();dibujar()};
+    f.querySelector(".llenar").onclick=()=>{
+      if(!img.naturalWidth)return;
+      const r=img.naturalWidth/img.naturalHeight/4;
+      escalar(Math.ceil(Math.max(r,1/r)*100)/100);
+    };
+    f.querySelector(".dispositivo").onchange=e=>marco.classList.toggle("movil",e.target.value==="movil");
     const pintar=()=>{
       const src=dato(f,"imagen").value.trim();
       const path=src==="verano"?"verano.webp":https(src)?src:"";
-      if(img.getAttribute("src")!==path){
+      if(anterior!==path){
+        if(anterior!==null)ajuste=EncuadrePortada.leer();
+        anterior=path;
+        info.textContent="";
         if(path)img.src=path;else img.removeAttribute("src");
+        dibujar();
       }
-      f.querySelector(".vista").hidden=!path;
-      f.querySelector(".vista b").textContent=dato(f,"titulo").value;
-      f.querySelector(".badge").textContent=dato(f,"texto").value||"Ver colección";
+      editor.hidden=!path;
+      marco.style.setProperty("--acento-portada",$("cfgAcentoTienda").value);
+      marco.querySelector("strong").textContent=dato(f,"titulo").value.trim();
+      marco.querySelector(".portadaBoton").textContent=dato(f,"texto").value.trim()||"Ver colección";
     };
+    img.onload=dibujar;
     img.onerror=()=>{info.textContent="No se pudo ver esta imagen. Revisá el enlace."};
-    f.oninput=pintar;
+    f.oninput=e=>{
+      if(e.target!==zoom)pintar();
+      if(["activa","imagen"].includes(e.target.name))indicadores();
+    };
     f.querySelector('input[type="file"]').onchange=e=>subir(e.target,dato(f,"imagen"),info,false);
     f.querySelector(".arriba").onclick=()=>{if(f.previousElementSibling)lista.insertBefore(f,f.previousElementSibling);numerar()};
     f.querySelector(".abajo").onclick=()=>{if(f.nextElementSibling)lista.insertBefore(f.nextElementSibling,f);numerar()};
@@ -219,12 +307,20 @@
       campos.forEach(k=>c[k]=dato(f,k).value.trim());
       if(!https(c.imagen)&&c.imagen!=="verano")throw Error("Falta la imagen de la portada "+(i+1)+".");
       if(c.desde && c.hasta && c.hasta<c.desde)throw Error("Revisá las fechas de la portada "+(i+1)+".");
+      const v=f.leerEncuadre();
+      if(v.zoom!==1 || v.x!==.5 || v.y!==.5)c.encuadre=v;
       return c;
     });
-    return {logoTienda,campanasTienda};
+    // Usar el campo de modo existente sin consumir una campaña.
+    const m=$("cfgPortada").value;
+    const portada=m==="auto" && $("incluirPrincipal").checked?"autoPrincipal":m;
+    return {logoTienda,campanasTienda,portada};
   }
+  $("cfgAcentoTienda").addEventListener("input",e=>lista.querySelectorAll(".portadaMarco").forEach(m=>m.style.setProperty("--acento-portada",e.target.value)));
   $("atajosWeb").onclick=e=>{const id=e.target.dataset.salto;if(id)$(id).scrollIntoView({block:"start"})};
   $("cfgPortada").onchange=modo;
+  $("incluirPrincipal").onchange=()=>{modo();indicadores()};
+  $("cfgBannerImagen").addEventListener("input",indicadores);
   $("cfgBannerTopMensajes").addEventListener("input",mensajes);
   $("nuevaPortada").onclick=()=>agregar({},true);
   $("plantillaVerano").onclick=()=>agregar(plantilla,true);
@@ -240,9 +336,10 @@
       $("logoUrl").value=cfg.logoTienda||"";$("logoInfo").textContent="";
       lista.replaceChildren();
       const anterior=cfg.portada==="verano";
-      $("cfgPortada").value=anterior?"auto":cfg.portada||"auto";
+      $("incluirPrincipal").checked=cfg.portada==="autoPrincipal";
+      $("cfgPortada").value=anterior || $("incluirPrincipal").checked?"auto":cfg.portada||"auto";
       (anterior?[plantilla]:listo?cfg.campanasTienda:[]).forEach(c=>agregar(c));
-      modo();logo();mensajes();
+      modo();logo();mensajes();indicadores();
       if(!$("destinosTienda").children.length && API_URL){
         fetchAPI(API_URL+"?action=categorias").then(r=>r.json()).then(d=>{
           if(Array.isArray(d.categorias))$("destinosTienda").replaceChildren(...d.categorias.filter(Boolean).map(t=>new Option(t,t)));

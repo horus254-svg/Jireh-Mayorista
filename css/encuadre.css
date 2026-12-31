@@ -1,0 +1,41 @@
+/* Vista compartida entre el catálogo y el editor de portadas. */
+.portadaMarco{display:block;container-type:inline-size;position:relative;overflow:hidden;width:100%;max-width:1220px;margin:auto;border-radius:16px;background:#fff5ea;text-align:left;font-family:Inter,system-ui,sans-serif}
+.portadaMarco .portadaArea{position:relative;display:flex;align-items:center;width:100%;min-height:120px}
+.portadaMarco .portadaPlano{position:relative;display:block;aspect-ratio:4/1;width:100%;overflow:hidden}
+.portadaMarco .portadaPlano img{position:absolute;display:block;max-width:none;max-height:none;width:100%;height:100%;object-fit:contain;user-select:none;pointer-events:none}
+.portadaMarco .portadaCopy:not([hidden]){position:absolute;inset:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:0 4%;gap:clamp(6px,1.48cqw,18px);background:linear-gradient(90deg,#edfbffb0,transparent 64%);pointer-events:none}
+.portadaMarco .portadaCopy:has(strong:empty){background:none;justify-content:flex-end;padding-bottom:2%}
+.portadaMarco .portadaCopy strong{color:#071b46;font-weight:700;line-height:1.05;font-size:clamp(17px,4.92cqw,60px);max-width:55%;text-wrap:balance;overflow-wrap:anywhere;text-shadow:0 1px 7px white;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.portadaMarco .portadaCopy strong:empty{display:none}
+.portadaMarco .portadaBoton{font-weight:700;background:var(--acento-portada,var(--rojo,#d90422));color:white;font-size:clamp(12px,1.7cqw,20px);line-height:1.5;border-radius:9px;padding:.45em 1em;max-width:58%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@container(max-width:800px){.portadaMarco .portadaBoton{max-width:49%}}
+@container(min-width:481px) and (max-width:620px){.portadaMarco .portadaCopy strong{font-size:4cqw}}
+
+/* La superficie visible es más fina que la zona de pulsación. */
+:is(#controlCampana,.barraVista):not([hidden]){
+  position:absolute;right:10px;bottom:4px;display:flex;align-items:center;
+  color:#233653;font:700 11px/1 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;
+  isolation:isolate;white-space:nowrap;user-select:none;
+}
+:is(#controlCampana,.barraVista):not([hidden])::before{
+  content:"";position:absolute;inset:6px 2px;border-radius:24px;z-index:-1;
+  background:rgba(255,255,255,.79);box-shadow:0 0 0 1px #10234114;
+  backdrop-filter:blur(5px);
+}
+:is(#controlCampana,.barraVista)>:is(button,i){
+  display:grid;place-items:center;border:0;background:transparent;color:inherit;
+  padding:0;width:29px;height:36px;font:normal 18px/1 Inter,system-ui,sans-serif;
+}
+:is(#controlCampana,.barraVista)>:nth-child(2){font-size:11px;order:1}
+:is(#controlCampana,.barraVista)>span{padding:0 2px}
+.barraVista{pointer-events:none}
+#controlCampana button:focus-visible{outline:2px solid #154793;outline-offset:-3px;border-radius:10px}
+@media(hover:hover){
+  #controlCampana:hover::before{background:white}
+  #controlCampana button:hover{color:var(--rojo)}
+}
+@container(max-width:800px){
+  :is(#controlCampana,.barraVista):not([hidden]){right:4px;bottom:0;font-size:10px}
+  :is(#controlCampana,.barraVista):not([hidden])::before{inset:6px 3px}
+  :is(#controlCampana,.barraVista)>:is(button,i){height:32px}
+}

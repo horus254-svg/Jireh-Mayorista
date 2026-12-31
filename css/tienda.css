@@ -113,26 +113,15 @@ body:not(.interiorT) .categorias-section,body:not(.interiorT) #resultados-info{d
 #tienda #marcaT.conLogo{width:clamp(105px,15vw,200px)}
 #logoLocal{display:block;object-fit:contain;width:100%;height:62px}
 #navbar-brand-icono{font-size:.65em}
-#campanas{position:relative;overflow:hidden;border-radius:16px;width:min(94%,var(--ancho));margin:14px auto 0;background:#eef3fa}
+#campanas{container-type:inline-size;position:relative;overflow:hidden;border-radius:16px;width:min(94%,var(--ancho));margin:14px auto 0;background:#eef3fa}
 .sinPortadaT #campanas{display:none}
-#destinoCampana{position:relative;display:block;width:100%;border:0;padding:0;background:none;color:var(--azul);text-align:left}
-#fotoCampana{width:100%;display:block;max-height:clamp(200px,31vw,412px);object-fit:contain}
-#copyCampana{position:absolute;inset:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:0 4%;gap:clamp(6px,1.2vw,18px);background:linear-gradient(90deg,#edfbffb0,transparent 64%)}
-#copyCampana:has(strong:empty){background:none;justify-content:flex-end;padding-bottom:2%}
-#tituloCampana{font-weight:900;line-height:1.05;font-size:clamp(18px,4.3vw,60px);max-width:55%;text-wrap:balance;overflow-wrap:anywhere;text-shadow:0 1px 7px white;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
-#tituloCampana:empty{display:none}
-#botonCampana{font-weight:700;background:var(--rojo);color:white;font-size:clamp(12px,1.6vw,20px);border-radius:9px;padding:.45em 1em;max-width:58%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#controlCampana{position:absolute;right:10px;bottom:10px;background:#05142ed9;color:white;border-radius:30px;display:flex;align-items:center;padding:0 5px;font-size:13px}
-#controlCampana button{background:none;border:0;color:white;width:36px;height:36px;font-size:21px}
-#controlCampana #pausaCampana{font-size:14px}
+#destinoCampana{position:relative;display:block;width:100%;border:0;padding:0;background:#fff5ea;color:var(--azul);text-align:left}
+#destinoCampana:disabled{opacity:1;cursor:default}
 @media(max-width:850px){
  #top-banner .top-banner-track{font-size:12px;min-height:28px}
  #logoLocal{height:42px}
  #tienda #marcaT.conLogo{width:26%}
- #controlCampana{bottom:4px;right:4px;font-size:11px}
- #controlCampana button{width:29px;height:30px}
- #botonCampana{max-width:49%}
- #fotoCampana{min-height:120px}
+
 }
 
 @media(max-width:520px){#portadaCats{gap:10px 2px}#portadaCats a{padding:3px 1px;font-size:clamp(11px,3vw,13px)}}

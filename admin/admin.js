@@ -997,11 +997,12 @@ function _urlLogoNegocio(cfg) {
 function marcaPanelDesdeConfig(cfg) {
   cfg = cfg || {};
   const nombre = String(cfg.sidebarTexto || cfg.nombre || "").trim();
+  const logoTienda = String(cfg.logoTienda || "").trim();
   const letra  = String(cfg.sidebarMark || "").trim() || (nombre ? nombre.charAt(0) : "");
   return {
     nombre,
     letra: letra.toUpperCase(),
-    logo: cfg.sidebarMark ? "" : _urlLogoNegocio(cfg) // si eligió letra a mano, se respeta
+    logo: /^https:\/\/[^\s]+$/i.test(logoTienda) ? logoTienda : (cfg.sidebarMark ? "" : _urlLogoNegocio(cfg))
   };
 }
 
@@ -1012,17 +1013,22 @@ function pintarMarcaPanel(markEl, textoEl, marca) {
     textoEl.title = marca.nombre;
   }
   if (!markEl) return;
+  // Evitar que una imagen anterior reemplace la nueva al terminar de cargar.
+  const solicitud = Symbol();
+  markEl._solicitudLogo = solicitud;
+  markEl.classList.remove("con-logo");
   markEl.textContent = marca.letra || "";
-  if (marca.logo) {
-    const img = document.createElement("img");
-    img.className = "sidebar-brand-logo-img";
-    img.alt = "";
-    img.onload = () => { markEl.textContent = ""; markEl.appendChild(img); markEl.classList.add("con-logo"); };
-    img.onerror = () => { markEl.classList.remove("con-logo"); };
-    img.src = marca.logo;
-  } else {
-    markEl.classList.remove("con-logo");
-  }
+  if (!marca.logo) return;
+  const img = new Image();
+  img.className = "sidebar-brand-logo-img";
+  img.alt = "";
+  img.referrerPolicy = "no-referrer";
+  img.onload = () => {
+    if (markEl._solicitudLogo !== solicitud) return;
+    markEl.replaceChildren(img);
+    markEl.classList.add("con-logo");
+  };
+  img.src = marca.logo;
 }
 
 function aplicarSidebarBrand(cfg) {
@@ -1539,7 +1545,7 @@ function cargarAparienciaForm(cfg) {
   try { cargarTemporadaForm(cfg); } catch (e) { console.warn("Tema de temporada:", e); }
   document.getElementById("cfgNavbarTexto").value     = cfg.navbarTexto     ?? APARIENCIA_DEFAULT.navbarTexto;
   document.getElementById("cfgNavbarIcono").value     = cfg.navbarIcono     ?? APARIENCIA_DEFAULT.navbarIcono;
-  document.getElementById("cfgPortada").value = cfg.portada || "auto";
+  document.getElementById("cfgPortada").value = cfg.portada==="autoPrincipal" ? "auto" : cfg.portada || "auto";
   document.getElementById("cfgAcentoTienda").value = cfg.acentoTienda || "#d90422";
   document.getElementById("cfgBannerTitulo").value    = cfg.bannerTitulo    ?? APARIENCIA_DEFAULT.bannerTitulo;
   document.getElementById("cfgBannerSubtitulo").value = cfg.bannerSubtitulo ?? APARIENCIA_DEFAULT.bannerSubtitulo;
@@ -1869,7 +1875,7 @@ async function guardarAparienciaForm() {
     telefono2: document.getElementById("cfgTelefono2").value.trim(),
     pie:       document.getElementById("cfgPie").value.trim(),
 
-    portada: document.getElementById("cfgPortada").value,
+    portada: visual.portada || document.getElementById("cfgPortada").value,
     acentoTienda: document.getElementById("cfgAcentoTienda").value,
     bannerTitulo: document.getElementById("cfgBannerTitulo").value.trim(),
     bannerSubtitulo: document.getElementById("cfgBannerSubtitulo").value.trim(),
@@ -1917,6 +1923,7 @@ async function guardarAparienciaForm() {
     }
 
     configNegocioCache = { ...configNegocioCache, ...cfg };
+    aplicarSidebarBrand(configNegocioCache);
     if(window.posOffline?.guardarConfigNegocioCache) await window.posOffline.guardarConfigNegocioCache(configNegocioCache).catch(()=>{});
     aplicarTemaAdmin(configNegocioCache);
     toast("Apariencia guardada. La tienda puede tardar unos minutos en actualizarse.", "success");
@@ -6664,10 +6671,11 @@ function agregarFilaGaleria(color, url) {
           <input type="text" class="form-control form-control-sm" id="pmGalColor_${n}" placeholder="Color (ej: Rojo)" value="${escapeHtml(color || "")}">
         </div>
         <div class="col-6">
-          <input type="file" class="form-control form-control-sm" accept="image/*" onchange="onSeleccionarArchivoImagenGaleria(event, ${n})">
+          <input type="file" class="form-control form-control-sm" aria-describedby="guia-galeria-${n}" accept="image/*" onchange="onSeleccionarArchivoImagenGaleria(event, ${n})">
         </div>
       </div>
-      <input type="text" class="form-control form-control-sm mt-1" id="pmGalUrl_${n}" placeholder="o pegá una URL de imagen" value="${escapeHtml(url || "")}" oninput="actualizarPreviewGaleria(${n})">
+      <input type="text" class="form-control form-control-sm mt-1" id="pmGalUrl_${n}" aria-describedby="guia-galeria-${n}" placeholder="o pegá una URL de imagen" value="${escapeHtml(url || "")}" oninput="actualizarPreviewGaleria(${n})">
+      <div class="form-text guia-imagen" id="guia-galeria-${n}"><strong>Se recomienda 1000 × 1000 px</strong> · JPG/JPEG, PNG y WebP · hasta 20 MB por archivo. Recorte cuadrado.</div>
       <div class="pm-image-status" id="pmGalStatus_${n}"></div>
     </div>
     <button type="button" class="btn btn-sm btn-outline-danger pm-galeria-quitar" onclick="quitarFilaGaleria(${n})" title="Quitar este color">✕</button>
@@ -19575,7 +19583,7 @@ const ESTILOS_PANEL = [
   { id: "recibo",    nombre: "Escáner y recibo",   desc: "Productos en lista, para escanear rápido. El ticket parece un recibo impreso." },
   { id: "centro",    nombre: "Ticket al centro",   desc: "El ticket ocupa la parte principal; los productos quedan al costado." },
   { id: "pizarron",  nombre: "Pizarrón de almacén",desc: "Pizarra verde con precios a tiza y el ticket en papel madera." },
-  { id: "minimal",   nombre: "Minimalista",        desc: "Blanco y gris, mucho aire y un solo color para lo importante." },
+  { id: "minimal",   nombre: "Minimalista",        desc: "Blanco y verde petróleo, con accesos destacados y tarjetas claras." },
   { id: "contraste", nombre: "Alto contraste",     desc: "Letras grandes, bordes marcados y foco amarillo. Colores fijos." },
   { id: "celeste",   nombre: "Celeste y blanco",   desc: "Colores fijos celeste y dorado. El ticket va en una barra abajo." },
   { id: "degrade",   nombre: "Degradé",            desc: "Oscuro con degradé en los colores del negocio." }
@@ -19608,7 +19616,7 @@ function renderSelectorEstilosPanel() {
   const actual = obtenerEstiloPanel();
   cont.innerHTML = ESTILOS_PANEL.map(e => `
     <button type="button" class="estilo-opcion" aria-pressed="${e.id === actual}" onclick="elegirEstiloPanel('${e.id}')">
-      <img src="estilos/vista-${e.id}.jpg" alt="" loading="lazy">
+      <img src="estilos/vista-${e.id}.jpg?v=3.2.11-minimal" alt="" loading="lazy">
       <b>${escapeHtml(e.nombre)}${e.id === actual ? " ✓" : ""}</b>
       <small>${escapeHtml(e.desc)}</small>
     </button>`).join("");

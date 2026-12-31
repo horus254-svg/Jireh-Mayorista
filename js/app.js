@@ -731,22 +731,26 @@ function ordenarProductos(){
 }
 
 function buscarProductos(){
-
     clearTimeout(debounceTimer);
-
-    debounceTimer = setTimeout(()=>{
-
-        const texto = document.getElementById("search").value.toLowerCase().trim();
-
-        estado.busqueda = texto;
-        if(texto){tienda.modo="all";window.scrollTo(0,0);}
-
-        document.getElementById("search-clear").classList.toggle("visible", texto.length > 0);
-
-        aplicarFiltros();
-
-    }, 250);
+    debounceTimer = setTimeout(aplicarBusqueda, 250);
 }
+
+function aplicarBusqueda(){
+    const texto = document.getElementById("search").value.toLowerCase().trim();
+    estado.busqueda = texto;
+    if(texto) tienda.modo = "all";
+    document.getElementById("search-clear").classList.toggle("visible", !!texto);
+    aplicarFiltros();
+    if(texto) tienda.irAResultados();
+}
+
+document.getElementById("search").addEventListener("keydown", event => {
+    if(event.key !== "Enter" || event.isComposing) return;
+    event.preventDefault();
+    clearTimeout(debounceTimer);
+    event.currentTarget.blur();
+    aplicarBusqueda();
+});
 
 function limpiarBusqueda(){
 

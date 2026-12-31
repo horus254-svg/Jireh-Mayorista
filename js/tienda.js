@@ -17,6 +17,13 @@ const tienda = (() => {
     const url=urlCategoria(cat);
     if(location.href!==url)history.pushState({categoria:cat},"",url);
   }
+  // La grilla reserva el alto de la cabecera y del aviso mediante scroll-margin.
+  function irAResultados(){
+    el("grillaT").scrollIntoView({
+      block:"start", inline:"nearest",
+      behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"
+    });
+  }
   function seleccionar(cat,escribir=true){
     clearTimeout(debounceTimer);
     clearTimeout(precioDebounceTimer);
@@ -26,7 +33,8 @@ const tienda = (() => {
     api.modo=cat?"all":"home";
     if(escribir)actualizarEnlace(cat);
     aplicarFiltros();
-    window.scrollTo(0,0);
+    if(cat)irAResultados();
+    else window.scrollTo(0,0);
     requestAnimationFrame(()=>{
       const activa=fila.querySelector('[aria-current="page"]');
       if(activa)fila.scrollLeft=activa.offsetLeft-fila.offsetLeft-(fila.clientWidth-activa.offsetWidth)/2;
@@ -66,6 +74,7 @@ const tienda = (() => {
   };
   function rotar(delta=0){
     clearInterval(reloj);
+    const revision=++generacion;
     const N=activas.length;
     el("campanas").hidden=!N;
     el("controlCampana").hidden=N<2;
@@ -73,16 +82,22 @@ const tienda = (() => {
     if(!N)return;
     indice=(indice+delta+N)%N;
     const c=activas[indice],foto=el("fotoCampana");
-    const revision=++generacion;
+
     foto.onerror=()=>{
       if(revision!==generacion)return;
-      activas.splice(indice,1);rotar();
+      activas.splice(indice,1);
+      rotar();
     };
+    foto.onload=()=>{if(revision===generacion) EncuadrePortada.aplicar(foto,c.encuadre)};
     foto.src=c.imagen==="verano"?"img/verano.webp":c.imagen;
+    if(foto.complete && foto.naturalWidth)foto.onload();
     el("tituloCampana").textContent=c.titulo||"";
     el("botonCampana").textContent=c.texto||"Ver colección";
-    el("destinoCampana").setAttribute("aria-label",[c.titulo,c.texto||"Ver colección",c.categoria].filter(Boolean).join(" · "));
-    el("destinoCampana").onclick=()=>{
+    const destino=el("destinoCampana"),principal=c.principal===true;
+    el("copyCampana").hidden=principal;
+    destino.disabled=principal;
+    destino.setAttribute("aria-label",principal?(cfg.nombre||"Banner principal"):[c.titulo,c.texto||"Ver colección",c.categoria].filter(Boolean).join(" · "));
+    destino.onclick=principal?null:()=>{
       if(c.categoria)seleccionar(c.categoria);
       else navegar("all");
     };
@@ -109,6 +124,10 @@ const tienda = (() => {
         if(c.categoria && !dest)continue;
         activas.push({...c,categoria:dest||""});
       }
+    }
+    const principal=String(cfg.bannerImagen||"").trim();
+    if(cfg.portada==="autoPrincipal" && (/^https?:\/\//i.test(principal) || /^\/?img\//.test(principal))){
+      activas.unshift({principal:true,imagen:principal});
     }
     indice=0;
     rotar();
@@ -141,7 +160,8 @@ const tienda = (() => {
 
     api.modo=v==="inicio"?"home":v;
     aplicarFiltros();
-    window.scrollTo(0,0);
+    if(v==="all")irAResultados();
+    else window.scrollTo(0,0);
   }
   document.addEventListener("click",e=>{
     const button=e.target.closest("[data-view]");
@@ -214,7 +234,7 @@ const tienda = (() => {
   else window.addEventListener("resize",actualizarFlechas);
   const api={
     modo:"home",
-    seleccionar,actualizarEnlace,urlCategoria,
+    seleccionar,actualizarEnlace,urlCategoria,irAResultados,
     desdeParametro(valor){
       return categorias.find(c=>claves.get(c)===valor) || categorias.find(c=>c===valor) ||
         categorias.find(c=>generarSlug(c) && generarSlug(c)===generarSlug(valor));
