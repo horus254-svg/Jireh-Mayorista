@@ -333,3 +333,85 @@ html[data-estilo="minimal"] .modo-deposito .pos-action-btn .pos-action-lbl{font-
  html[data-estilo="minimal"] body.modo-deposito .pos-action-bar{grid-template-columns:repeat(5,minmax(0,1fr))}
  html[data-estilo="minimal"] body.modo-deposito #btnFinalizarVenta{grid-column:1/-1}
 }
+
+/* Importes y horas completos. El texto de los artículos absorbe el ajuste de ancho. */
+.table-responsive .table td.money,
+#tablaVentasPOSHistorial tr>td:is(:nth-child(2),:nth-child(3),:nth-child(6)),
+#tablaPOSRecientes tr>td:nth-child(2),
+#tablaMovimientosCaja tr>td:first-child:not([colspan]),
+#tablaCierresCaja tr>td:first-child:not([colspan]){
+ white-space:nowrap;word-break:normal;overflow-wrap:normal;font-variant-numeric:tabular-nums
+}
+:is(#tablaVentasPOSHistorial,#tablaPOSRecientes) td.money{width:1%;text-align:right}
+:is(#tablaVentasPOSHistorial,#tablaPOSRecientes) td.mono{white-space:nowrap}
+:is(#tablaVentasPOSHistorial,#tablaPOSRecientes) td.mono .badge{display:block;white-space:normal;overflow-wrap:anywhere;max-width:18ch;margin:4px 0 0!important}
+#tablaVentasPOSHistorial td:nth-child(4),#tablaPOSRecientes td:nth-child(3),
+#tablaMovimientosCaja td:nth-child(3){min-width:16ch;overflow-wrap:anywhere}
+:is(#ventasPOS,#dashboard) table:has(:is(#tablaVentasPOSHistorial,#tablaPOSRecientes)) th:nth-last-child(2){text-align:right}
+#tablaVentasPOSHistorial td:last-child:not([colspan]){width:1%}
+#tablaVentasPOSHistorial td:last-child .btn{margin:2px 0!important}
+@media(min-width:641px){
+ #productos .tabla-productos-fixed{table-layout:auto}
+ #productos .col-p-precio{width:auto}
+ #productos .tabla-productos-fixed td:is(:nth-child(3),:nth-child(5)){overflow-wrap:anywhere}
+ #productos .tabla-productos-fixed td.money{min-width:9ch}
+}
+@media(max-width:640px){
+ #productos .tabla-productos-fixed tr:not(:has(td[colspan])){
+  grid-template-columns:56px minmax(0,1fr) minmax(0,1fr);
+  grid-template-areas:"foto nombre nombre" "foto codigo categoria" "check precio precio" "check stock stock" "estado estado estado" "acciones acciones acciones"
+ }
+ #productos .tabla-productos-fixed tr td:nth-child(5){overflow-wrap:anywhere}
+ #productos .tabla-productos-fixed tr td.money{text-align:right}
+}
+#rcSemaforoCard table{table-layout:auto}
+#rcSemaforoCard .rc-tabla-semaforo :is(th,td.money){text-overflow:clip;overflow:visible}
+#rcSemaforoCard td:nth-child(3){overflow-wrap:anywhere;min-width:14ch}
+@media(min-width:769px){
+ #rcSemaforoCard td:nth-child(2){white-space:nowrap}
+ #rcSemaforoCard td:nth-child(4){white-space:normal;overflow-wrap:anywhere}
+}
+@media(max-width:768px){
+ #rcSemaforoCard td.money{flex:1 1 calc(50% - 6px);min-width:max-content}
+}
+
+/* Las etiquetas pueden pasar a una línea propia. Los montos se mantienen juntos. */
+.product-tile .tile-right,.ticket-totals .trow,.cc-card .cc-row,.mc-summary-row .mc-summary-card,.cc-total-row>div{flex-wrap:wrap}
+.ticket-row .ti-sub{width:auto;min-width:68px;white-space:nowrap}
+.ticket-row .ti-price{width:max-content;max-width:100%}
+.ticket-totals .trow .money{white-space:nowrap;margin-inline-start:auto}
+.ticket-totals .trow.grand{container-type:inline-size}
+.ticket-totals .trow.grand .money{font-size:min(1em,10.8cqi)}
+@media(min-width:1101px){
+ html[data-estilo="celeste"] .ticket-row{max-width:none;width:max-content;min-width:244px}
+ html[data-estilo="celeste"] .ticket-row .ti-name{max-width:220px}
+ html[data-estilo="celeste"] .ticket-totals{min-width:0}
+}
+.cc-card .cc-row strong,.cc-total-row .cc-total-value,.mc-summary-row .mc-summary-value,#mfvTotal,
+.metric-card h2,.pos-summary-card .ps-value,#repVentasPeriodoResumen .money{
+ white-space:nowrap;overflow-wrap:normal;max-width:100%;overflow-x:auto;font-variant-numeric:tabular-nums
+}
+.cc-card .cc-row strong,.cc-card .cc-input{margin-inline-start:auto}
+.mc-summary-row .mc-summary-card,.cc-total-row>div,.metric-card,#repVentasPeriodoResumen .card,.pos-summary-card>div:has(.ps-value){container-type:inline-size}
+.mc-summary-row .mc-summary-value,.cc-total-row .cc-total-value{font-size:min(23px,10.5cqi)}
+#dashboard .metric-card h2:not(#cantidadMasVendidos),#reportes .metric-card h2,#dashboard .ps-value{font-size:min(25px,10.5cqi)}
+#repVentasPeriodoResumen .money{font-size:min(16px,10.5cqi)}
+.pos-summary-card>div:has(.ps-value){flex:1 1 180px;min-width:0}
+@media(min-width:769px){
+ .mc-summary-row{grid-template-columns:repeat(auto-fit,minmax(min(100%,218px),1fr))}
+}
+@media(max-width:1000px){
+ #dashboard .row>.col-md-3:has(.metric-card),#reportes .row>.col-md-4:has(.metric-card),#repVentasPeriodoResumen>.col-md-3{width:50%}
+}
+@media(max-width:425px){
+ #reportes .row>.col-md-4:has(.metric-card),#repVentasPeriodoResumen>.col-md-3{width:100%}
+}
+#cierreCaja .cc-total-row>div{min-width:min(100%,195px)}
+#cierreCaja .cc-total-row .cc-total-value{font-size:min(23px,9.7cqi)}
+#cierreCaja .cc-row strong{white-space:nowrap}
+#reportes .rc-tabla-semaforo td.money{white-space:nowrap}
+#reportes .metric-card h2{font-size:min(24px,10cqi)}
+@media(max-width:425px){
+ #dashboard .row>.col-md-3:has(.metric-card h2:is(#ventasPedidosHoy,#ventasPedidosMes)),
+ #reportes .row>.col-md-3:has(.metric-card){width:100%}
+}
