@@ -2,7 +2,7 @@
  "_LEEME": "Lo usa generar-sitemap.js para que lastmod sea la fecha real del último cambio de cada página. No editar.",
  "urls": {
   "https://horus254-svg.github.io/Jireh-Mayorista/": {
-   "huella": "ce1801d29eccdbc30bd4",
+   "huella": "b9665565765aba2366de",
    "fecha": "2026-12-31"
   },
   "https://horus254-svg.github.io/Jireh-Mayorista/categoria/accesorios/": {
@@ -14,8 +14,8 @@
    "fecha": "2026-12-28"
   },
   "https://horus254-svg.github.io/Jireh-Mayorista/categoria/bombillas/": {
-   "huella": "36966c806547ed74fe85",
-   "fecha": "2026-12-28"
+   "huella": "bded1df01c3d805e4200",
+   "fecha": "2026-12-31"
   },
   "https://horus254-svg.github.io/Jireh-Mayorista/categoria/ceramica/": {
    "huella": "00ffa94e5dc3da391b37",
@@ -42,8 +42,8 @@
    "fecha": "2026-12-30"
   },
   "https://horus254-svg.github.io/Jireh-Mayorista/categoria/libreria/": {
-   "huella": "c0add42cff6a3680d0cb",
-   "fecha": "2026-12-30"
+   "huella": "24362253e972c755282d",
+   "fecha": "2026-12-31"
   },
   "https://horus254-svg.github.io/Jireh-Mayorista/categoria/maquillaje/": {
    "huella": "e71defdd91ab73fc2713",
@@ -2110,20 +2110,40 @@
    "fecha": "2026-12-30"
   },
   "https://horus254-svg.github.io/Jireh-Mayorista/producto/7791762181177-repuesto-de-carpeta-gloria-400-hojas-rayadas-n3-65-g-m2/": {
-   "huella": "120c22890cb7af299745",
-   "fecha": "2026-12-28"
+   "huella": "4b1929fc5fc2ca6c7881",
+   "fecha": "2026-12-31"
+  },
+  "https://horus254-svg.github.io/Jireh-Mayorista/producto/7791762378072-cuaderno-exito-n3-tapa-dura-lunares-48-hojas-rayadas-100g-m2/": {
+   "huella": "773d9ba82b704ddccb61",
+   "fecha": "2026-12-31"
+  },
+  "https://horus254-svg.github.io/Jireh-Mayorista/producto/7791762428135-cuaderno-exito-n1-100-hojas-rayadas-tapa-dura-arana-100g-m2/": {
+   "huella": "d1e8d7a23b7c0db68a78",
+   "fecha": "2026-12-31"
   },
   "https://horus254-svg.github.io/Jireh-Mayorista/producto/7791762480188-repuesto-de-carpeta-exito-480-hojas-rayadas-n3-con-margen-reforzado-100-g-m2/": {
-   "huella": "d58e932afafc698b9687",
-   "fecha": "2026-12-28"
+   "huella": "61b155023f954a1e977f",
+   "fecha": "2026-12-31"
+  },
+  "https://horus254-svg.github.io/Jireh-Mayorista/producto/7791762486180-repuesto-de-hojas-de-carpeta-exito-n3-rayadas-480-hojas-100g-m2/": {
+   "huella": "09d296654f42ae76bdae",
+   "fecha": "2026-12-31"
   },
   "https://horus254-svg.github.io/Jireh-Mayorista/producto/7792138974249-super-librito-para-pintar-lleno-de-sorpresas/": {
    "huella": "fc9e7743c7a8f151f0b6",
    "fecha": "2026-12-28"
   },
   "https://horus254-svg.github.io/Jireh-Mayorista/producto/7792216050179-repuesto-de-carpeta-rivadavia-480-hojas-cuadriculadas-n3-con-margen-reforzado-88-g-m2/": {
-   "huella": "077b8cdf58d8cba98146",
-   "fecha": "2026-12-28"
+   "huella": "730dbe463fdcd3172b34",
+   "fecha": "2026-12-31"
+  },
+  "https://horus254-svg.github.io/Jireh-Mayorista/producto/7792216050650-cuaderno-rivadavia-abc-50-hojas-cuadriculadas-tapa-dura-arana-88g-m2/": {
+   "huella": "6e55d71d1980cc9a22f3",
+   "fecha": "2026-12-31"
+  },
+  "https://horus254-svg.github.io/Jireh-Mayorista/producto/7792216856108-repuesto-de-hojas-de-carpeta-rivadavia-n3-rayadas-480-hojas-88g-m2/": {
+   "huella": "2195d70ceeed729c2cdf",
+   "fecha": "2026-12-31"
   },
   "https://horus254-svg.github.io/Jireh-Mayorista/producto/7792281025201-vaso-de-vidrio-doble-200-ml-carol/": {
    "huella": "44e3c1328823ea3d28b2",
@@ -2154,16 +2174,16 @@
    "fecha": "2026-12-30"
   },
   "https://horus254-svg.github.io/Jireh-Mayorista/producto/7793876324419-cinta-de-papel-24mmx40-m/": {
-   "huella": "12a32f183812bc8ba85f",
-   "fecha": "2026-12-28"
+   "huella": "e0acf27bbb909335af41",
+   "fecha": "2026-12-31"
   },
   "https://horus254-svg.github.io/Jireh-Mayorista/producto/7793876336412-cinta-de-papel-36mmx40-m/": {
-   "huella": "d13a031a663960250b7d",
-   "fecha": "2026-12-28"
+   "huella": "a52bce5abc62a4c815b7",
+   "fecha": "2026-12-31"
   },
   "https://horus254-svg.github.io/Jireh-Mayorista/producto/7793876348415-cinta-de-papel-48mmx40/": {
-   "huella": "548d815afa7340c83575",
-   "fecha": "2026-12-28"
+   "huella": "e728050906b9f878bd15",
+   "fecha": "2026-12-31"
   },
   "https://horus254-svg.github.io/Jireh-Mayorista/producto/7795224315544-set-de-azucarera-y-yerbera-plasticas/": {
    "huella": "b39ba8ac4f6af2c21601",
@@ -2180,6 +2200,18 @@
   "https://horus254-svg.github.io/Jireh-Mayorista/producto/7795224367222-botella-de-aluminio-500-ml-seleccion-argentina/": {
    "huella": "989ee17affa71e8dae25",
    "fecha": "2026-12-28"
+  },
+  "https://horus254-svg.github.io/Jireh-Mayorista/producto/7796569409110-cuaderno-potosi-48-tapa-blanda-hojas-rayadas-55g-m2-16x21-cm/": {
+   "huella": "07f421e624016144f794",
+   "fecha": "2026-12-31"
+  },
+  "https://horus254-svg.github.io/Jireh-Mayorista/producto/7796893001035-repuesto-de-papel-para-dibujo-canson-luma-n3-8-hojas-blanco-19x24-cm-118g-m2/": {
+   "huella": "6fa9bda930c53b585a60",
+   "fecha": "2026-12-31"
+  },
+  "https://horus254-svg.github.io/Jireh-Mayorista/producto/7796893001042-repuesto-de-papel-para-dibujo-canson-luma-n3-6-hojas-color-19x24-cm-118g-m2/": {
+   "huella": "132b01c4904649bca12b",
+   "fecha": "2026-12-31"
   },
   "https://horus254-svg.github.io/Jireh-Mayorista/producto/7796988000714-mate-plastico-con-bombilla-motivos-varios-equipos-de-futbol-animales-dia-del-padre-argentina/": {
    "huella": "18fea530513c560012e0",
@@ -2642,15 +2674,11 @@
    "fecha": "2026-12-28"
   },
   "https://horus254-svg.github.io/Jireh-Mayorista/producto/BCORB-bombilla-corazon-en-blister/": {
-   "huella": "513318bf9a0c9f25d334",
-   "fecha": "2026-12-28"
+   "huella": "697ca4e8b5f7df3fab23",
+   "fecha": "2026-12-31"
   },
   "https://horus254-svg.github.io/Jireh-Mayorista/producto/BIHOM-billetera-de-cuero-para-hombre-colores-sujetos-a-disponibilidad/": {
    "huella": "0c0db29f591d5a309605",
-   "fecha": "2026-12-28"
-  },
-  "https://horus254-svg.github.io/Jireh-Mayorista/producto/BOCO-bombilla-de-acero-tipo-coco/": {
-   "huella": "ab57b37c665ea7828d37",
    "fecha": "2026-12-28"
   },
   "https://horus254-svg.github.io/Jireh-Mayorista/producto/BOLITA100-bolita-de-cristar-x100-tinka/": {
@@ -3230,8 +3258,8 @@
    "fecha": "2026-12-30"
   },
   "https://horus254-svg.github.io/Jireh-Mayorista/producto/PRD-1783689019569-bombilla-chata-de-colores/": {
-   "huella": "3f82b1b23a87f18f4455",
-   "fecha": "2026-12-28"
+   "huella": "562cdf48ea2737ede6e3",
+   "fecha": "2026-12-31"
   },
   "https://horus254-svg.github.io/Jireh-Mayorista/producto/PRD-1783701448659-vaso-de-aluminio-un-poco-de-ruido/": {
    "huella": "98a5d3efdae4fb64bd28",
