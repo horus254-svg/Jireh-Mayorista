@@ -27,6 +27,7 @@ on:
 
 permissions:
   contents: write
+  pages: write
 
 jobs:
   seo:
@@ -71,7 +72,10 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add -A producto categoria sitemap.xml index.html manifest-catalogo.json Reportes/manifest.json robots.txt config.json
+          git add -A producto categoria sitemap.xml index.html robots.txt config.json
+          for archivo in manifest-catalogo.json Reportes/manifest.json; do
+            if [ -f "$archivo" ]; then git add -- "$archivo"; fi
+          done
           git add -A -- 'google*.html' || true
           git add -A -- ':(glob)*.txt' || true
           git add -A .github/sitemap-fechas.json || true
@@ -80,6 +84,19 @@ jobs:
           git add -A robots-raiz.txt || true
           git diff --cached --quiet || git commit -m "chore: regenerar SEO de productos [automático]"
           git push
+
+      # Los commits del bot pueden no activar la publicación desde una rama.
+      - name: Actualizar GitHub Pages si publica desde main
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(git rev-parse HEAD)" != "$GITHUB_SHA" ]; then
+            origen=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq 'select(.build_type=="legacy") | .source.branch' || true)
+            if [ "$origen" = main ]; then
+              gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" || echo "::warning::Comprobá la publicación de Pages"
+            fi
+          fi
 
       - name: Avisar a buscadores por IndexNow (Bing, Yandex…)
         continue-on-error: true
