@@ -2,7 +2,7 @@
  "_LEEME": "Lo usa scripts/indexnow.js para avisar solo lo que cambió. No editar.",
  "urls": {
   "https://horus254-svg.github.io/Jireh-Mayorista/": "61139ba1ccb2297e4911",
-  "https://horus254-svg.github.io/Jireh-Mayorista/categoria/accesorios/": "971af17d1d6db5cf1108",
+  "https://horus254-svg.github.io/Jireh-Mayorista/categoria/accesorios/": "16ce9d8150d500e68bd7",
   "https://horus254-svg.github.io/Jireh-Mayorista/categoria/aluminio/": "548b373a9abd9a7b2986",
   "https://horus254-svg.github.io/Jireh-Mayorista/categoria/bombillas/": "93667b069657ff5f3af2",
   "https://horus254-svg.github.io/Jireh-Mayorista/categoria/ceramica/": "5468bc7ecc82090ff294",
@@ -828,9 +828,9 @@
   "https://horus254-svg.github.io/Jireh-Mayorista/producto/PRD-1783535092134-lentes-de-lectura/": "aed9878b7c1153626fe6",
   "https://horus254-svg.github.io/Jireh-Mayorista/producto/PRD-1783689019569-bombilla-chata-de-colores/": "562cdf48ea2737ede6e3",
   "https://horus254-svg.github.io/Jireh-Mayorista/producto/PRD-1783701448659-vaso-de-aluminio-un-poco-de-ruido/": "98a5d3efdae4fb64bd28",
-  "https://horus254-svg.github.io/Jireh-Mayorista/producto/PRD-1783705255908-munequera/": "821797804aa7885785c2",
-  "https://horus254-svg.github.io/Jireh-Mayorista/producto/PRD-1783705298785-rodillera/": "74ce9298babcc3c5c0c2",
-  "https://horus254-svg.github.io/Jireh-Mayorista/producto/PRD-1783775183881-colgante-para-celular/": "741cb7bf9a86d6008459",
+  "https://horus254-svg.github.io/Jireh-Mayorista/producto/PRD-1783705255908-munequera/": "d6244bd102e748b3d5b2",
+  "https://horus254-svg.github.io/Jireh-Mayorista/producto/PRD-1783705298785-rodillera/": "70a3a03ecdd7f6ce5d30",
+  "https://horus254-svg.github.io/Jireh-Mayorista/producto/PRD-1783775183881-colgante-para-celular/": "0dd9eee0db3c8234f0a2",
   "https://horus254-svg.github.io/Jireh-Mayorista/producto/PRD-1783776204585-vaso-de-aluminio-grabado/": "eaed228d1757e18d69dc",
   "https://horus254-svg.github.io/Jireh-Mayorista/producto/PRD-1783782604134-libro-para-colorear/": "9d83ce0f354b65757256",
   "https://horus254-svg.github.io/Jireh-Mayorista/producto/PRD-1783784766353-vaso-de-aluminio-color/": "cb1ae203d7f352efdbda",
@@ -839,7 +839,7 @@
   "https://horus254-svg.github.io/Jireh-Mayorista/producto/PRD-1783965724200-auto-f1-arizona/": "e463db7071c37dbf99cc",
   "https://horus254-svg.github.io/Jireh-Mayorista/producto/PRD-1783971913438-dinosaurio-de-goma-super-gigante/": "37e859bd8b5187be68bb",
   "https://horus254-svg.github.io/Jireh-Mayorista/producto/PRD-1783972650917-pelota-de-goma-10/": "55ae33025f8e14593464",
-  "https://horus254-svg.github.io/Jireh-Mayorista/producto/PRD-1784040269811-pulsera-labubu/": "e78c68dd7991229a7ffd",
+  "https://horus254-svg.github.io/Jireh-Mayorista/producto/PRD-1784040269811-pulsera-labubu/": "54d21a9bcec963c4b36d",
   "https://horus254-svg.github.io/Jireh-Mayorista/producto/PRD-1784040554890-bebe-plastico-pequeno/": "cf573da298fa78b4b323",
   "https://horus254-svg.github.io/Jireh-Mayorista/producto/PRD-1784042844969-bebe-plastico-con-ropa/": "5a2e6bbd3bb423d75cc5",
   "https://horus254-svg.github.io/Jireh-Mayorista/producto/PRD-1784228558190-taza-ceramica-perrito-con-cuchara/": "e689664c42b942221469",
@@ -863,7 +863,7 @@
   "https://horus254-svg.github.io/Jireh-Mayorista/producto/PRD-1787344249848-mate-autocebante-plastico-estampado/": "0504152940543fe9e06f",
   "https://horus254-svg.github.io/Jireh-Mayorista/producto/PRD-1787418685702-vaso-cafetero-estampado-oink/": "4bd64b443881452afce9",
   "https://horus254-svg.github.io/Jireh-Mayorista/producto/PRD-1787418750038-vaso-cafetero-estampado-473-ml/": "fecfd9d385b790e25e51",
-  "https://horus254-svg.github.io/Jireh-Mayorista/producto/PRD-1787580852908-rinonera-con-lentejuelas/": "c5bd87f92fce7356ce9b",
+  "https://horus254-svg.github.io/Jireh-Mayorista/producto/PRD-1787580852908-rinonera-con-lentejuelas/": "7c90664b9b27afb77d48",
   "https://horus254-svg.github.io/Jireh-Mayorista/producto/PRD-1787580955681-rinonera-de-cuerina/": "0a4356151210959368dd",
   "https://horus254-svg.github.io/Jireh-Mayorista/producto/PRD-1787854299653-raviolera-de-plastico-para-18-ravioles/": "3f884246a1446ca791c1",
   "https://horus254-svg.github.io/Jireh-Mayorista/producto/PRD-1787864915913-lata-alcancia/": "bc6c3c15c808fe2727d8",
@@ -903,7 +903,7 @@
   "https://horus254-svg.github.io/Jireh-Mayorista/producto/VPBR-vaso-de-vidrio-tipo-pinta-boca-y-river/": "eac284b724934dea828d",
   "https://horus254-svg.github.io/Jireh-Mayorista/producto/VTDDP3-vaso-termico-cafetero-520-ml-doble-pico/": "ad272711bf8d29fedd34",
   "https://horus254-svg.github.io/Jireh-Mayorista/producto/VTQDS4-vaso-termico-tipo-quencher-1200-ml-marmolado-con-sorbete/": "03a5643d5e8a4ce09fb5",
-  "https://horus254-svg.github.io/Jireh-Mayorista/producto/X2105-billetera-1-cierre-x2105-de-cuero-colores-sujetos-a-disponibilidad/": "1a643de9ac55a6b1620f",
-  "https://horus254-svg.github.io/Jireh-Mayorista/producto/X2106-billetera-dama-doble-cierre-x2106-colores-sujetos-a-disponibilidad/": "d09a525992e8acac9460"
+  "https://horus254-svg.github.io/Jireh-Mayorista/producto/X2105-billetera-1-cierre-x2105-de-cuero-colores-sujetos-a-disponibilidad/": "7199a9bf47bc785e709f",
+  "https://horus254-svg.github.io/Jireh-Mayorista/producto/X2106-billetera-dama-doble-cierre-x2106-colores-sujetos-a-disponibilidad/": "f5a7230e33b73d9b47f7"
  }
 }
